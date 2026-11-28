@@ -6,6 +6,7 @@
 #include "net.minecraft.world.level.h"
 #include "net.minecraft.world.level.tile.h"
 #include "net.minecraft.world.level.tile.entity.h"
+#include "net.minecraft.world.item.h"
 #include "MobSpawnerTileEntity.h"
 #include "ChestTileEntity.h"
 #include "ItemInstance.h"
