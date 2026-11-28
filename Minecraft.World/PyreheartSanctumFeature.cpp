@@ -5,6 +5,10 @@
 #include "Direction.h"
 #include "net.minecraft.world.level.h"
 #include "net.minecraft.world.level.tile.h"
+#include "net.minecraft.world.level.tile.entity.h"
+#include "MobSpawnerTileEntity.h"
+#include "ChestTileEntity.h"
+#include "ItemInstance.h"
 
 PyreheartSanctumFeature::PyreheartSanctumFeature() : StructureFeature(), isSpotSelected(false), sanctumChunk(nullptr) {}
 PyreheartSanctumFeature::~PyreheartSanctumFeature() { delete sanctumChunk; }
@@ -70,6 +74,63 @@ bool PyreheartSanctumFeature::SanctumPiece::postProcess(Level *level, Random *ra
         for (int z = cz - 11; z <= cz + 11; ++z)
             if (abs(x - cx) == 11 || abs(z - cz) == 11)
                 placeBlock(level, Tile::chiseled_warped_nether_bricks_Id, 0, x, floorY + 1, z, chunkBB);
+    // Four hidden side chambers sit in the corners of the Sanctum's outer ring.
+    // Each room is 7x7, has a three-block-wide, two-block-high inward doorway
+    // sealed by six cracked bricks, a Nether guardian spawner, and a chest
+    // containing exactly one Cinder Sigil. The rooms fit inside the original
+    // 35x35 footprint and do not overlap the cardinal pillars or the south
+    // entrance corridor.
+    auto buildSigilRoom = [&](int roomX, int roomZ, bool roomIsWest, const wstring &guardian, int chestX, int chestZ)
+    {
+        for (int dx = -3; dx <= 3; ++dx)
+            for (int dz = -3; dz <= 3; ++dz)
+            {
+                int wx = roomX + dx, wz = roomZ + dz;
+                bool boundary = abs(dx) == 3 || abs(dz) == 3;
+                bool doorway = roomIsWest ? (dx == 3 && abs(dz) <= 1) : (dx == -3 && abs(dz) <= 1);
+
+                placeBlock(level, Tile::blackstone_block_Id, 0, wx, floorY + 5, wz, chunkBB);
+                for (int wy = floorY + 1; wy <= floorY + 4; ++wy)
+                {
+                    // The doorway is open only where the seal goes (floorY+1..2);
+                    // above the seal it is walled with crimson brick so nothing
+                    // can slip out over the top.
+                    if (boundary && (!doorway || wy > floorY + 2))
+                        placeBlock(level, Tile::crimson_nether_bricks_Id, 0, wx, wy, wz, chunkBB);
+                    else
+                        placeBlock(level, 0, 0, wx, wy, wz, chunkBB);
+                }
+            }
+
+        // A six-block cracked-brick seal (3 wide x 2 high) fills the whole
+        // doorway. Players can mine through it to discover the guardian chamber.
+        const int doorX = roomX + (roomIsWest ? 3 : -3);
+        for (int dz = -1; dz <= 1; ++dz)
+        {
+            placeBlock(level, Tile::cracked_warped_nether_bricks_Id, 0, doorX, floorY + 1, roomZ + dz, chunkBB);
+            placeBlock(level, Tile::cracked_warped_nether_bricks_Id, 0, doorX, floorY + 2, roomZ + dz, chunkBB);
+        }
+
+        const int spawnerY = floorY + 1;
+        if (chunkBB->isInside(roomX, spawnerY, roomZ))
+        {
+            level->setTileAndData(roomX, spawnerY, roomZ, Tile::mob_spawner_Id, 0, Tile::UPDATE_CLIENTS);
+            shared_ptr<MobSpawnerTileEntity> spawner = dynamic_pointer_cast<MobSpawnerTileEntity>(level->getTileEntity(roomX, spawnerY, roomZ));
+            if (spawner != nullptr) spawner->setEntityId(guardian);
+        }
+        if (chunkBB->isInside(chestX, spawnerY, chestZ))
+        {
+            level->setTileAndData(chestX, spawnerY, chestZ, Tile::chest_Id, 0, Tile::UPDATE_CLIENTS);
+            shared_ptr<ChestTileEntity> chest = dynamic_pointer_cast<ChestTileEntity>(level->getTileEntity(chestX, spawnerY, chestZ));
+            if (chest != nullptr)
+                chest->setItem(0, std::make_shared<ItemInstance>(Item::cinder_sigil, 1));
+        }
+    };
+    buildSigilRoom(cx - 14, cz - 14, true,  L"Blaze",     cx - 14, cz - 12); // northwest
+    buildSigilRoom(cx + 14, cz - 14, false, L"PigZombie", cx + 14, cz - 16); // northeast
+    buildSigilRoom(cx - 14, cz + 14, true,  L"LavaSlime", cx - 14, cz + 16); // southwest
+    buildSigilRoom(cx + 14, cz + 14, false, L"Skeleton",  cx + 14, cz + 12); // southeast
+
     // Four cardinal pillars: red core + iron chain + Soul Lantern. The core is the sigil/anchor.
     const int px[4] = {cx, cx, cx - 11, cx + 11};
     const int pz[4] = {cz - 11, cz + 11, cz, cz};
@@ -98,11 +159,11 @@ bool PyreheartSanctumFeature::SanctumPiece::postProcess(Level *level, Random *ra
             if (x == cx - 3 || x == cx + 3)
                 for (int y = floorY + 1; y <= floorY + 5; ++y) placeBlock(level, Tile::blackstone_block_Id, 0, x, y, z, chunkBB);
         }
-    // Four corner lamps and the central altar plinth.
+    // Four Soul Lanterns in the main arena and the central altar plinth.
     for (int sx = -1; sx <= 1; sx += 2)
         for (int sz = -1; sz <= 1; sz += 2)
         {
-            int lx = cx + sx * 14, lz = cz + sz * 14;
+            int lx = cx + sx * 8, lz = cz + sz * 8;
             placeBlock(level, Tile::soul_lantern_Id, 0, lx, floorY + 2, lz, chunkBB);
             placeBlock(level, Tile::iron_chain_Id, 0, lx, floorY + 3, lz, chunkBB);
             placeBlock(level, Tile::blackstone_block_Id, 0, lx, floorY + 4, lz, chunkBB);

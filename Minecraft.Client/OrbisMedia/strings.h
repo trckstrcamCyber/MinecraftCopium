@@ -2194,6 +2194,8 @@
 #define IDS_ITEM_SWORD_CMONSTER                           2155
 #define IDS_ITEM_JDEMON_FRAGMENT                         2156
 #define IDS_DESC_JDEMON_FRAGMENT                         2157
+#define IDS_ITEM_CINDER_SIGIL                            2169
+#define IDS_DESC_CINDER_SIGIL                            2170
 #define IDS_HELLFIRE_BOSS                                2158
 #define IDS_TILE_CRIMSON_NETHER_BRICKS                   2159
 #define IDS_TILE_CRACKED_CRIMSON_NETHER_BRICKS           2160

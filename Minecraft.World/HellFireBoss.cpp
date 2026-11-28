@@ -74,7 +74,7 @@ int HellFireBoss::findActiveAnchors() const
     for (int bx = cx - 18; bx <= cx + 18; ++bx)
         for (int bz = cz - 18; bz <= cz + 18; ++bz)
             for (int by = cy - 8; by <= cy + 14; ++by)
-                if (level->getTile(bx, by, bz) == wanted) ++count;
+                if (level->getTile(bx, by, bz) == wanted && level->getData(bx, by, bz) == 1) ++count;
     return count;
 }
 
@@ -87,8 +87,8 @@ void HellFireBoss::convertAnchorsToSoulAnchors()
     for (int bx = cx - 18; bx <= cx + 18; ++bx)
         for (int bz = cz - 18; bz <= cz + 18; ++bz)
             for (int by = cy - 8; by <= cy + 14; ++by)
-                if (level->getTile(bx, by, bz) == Tile::hellfire_anchor_Id)
-                    level->setTileAndData(bx, by, bz, Tile::soul_anchor_Id, 0, Tile::UPDATE_CLIENTS);
+                if (level->getTile(bx, by, bz) == Tile::hellfire_anchor_Id && level->getData(bx, by, bz) == 1)
+                    level->setTileAndData(bx, by, bz, Tile::soul_anchor_Id, 1, Tile::UPDATE_CLIENTS);
 }
 
 void HellFireBoss::awakenSoulfire()

@@ -18,7 +18,7 @@ bool PyreheartAltarTile::use(Level *level, int x, int y, int z, shared_ptr<Playe
     for (int bx = x - 18; bx <= x + 18; ++bx)
         for (int bz = z - 18; bz <= z + 18; ++bz)
             for (int by = y - 8; by <= y + 14; ++by)
-                if (level->getTile(bx, by, bz) == Tile::hellfire_anchor_Id) ++anchors;
+                if (level->getTile(bx, by, bz) == Tile::hellfire_anchor_Id && level->getData(bx, by, bz) == 1) ++anchors;
     if (anchors < 4) return true;
     shared_ptr<HellFireBoss> boss = std::make_shared<HellFireBoss>(level);
     boss->setPos(x + 0.5, y + 1.0, z + 0.5);

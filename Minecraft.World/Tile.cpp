@@ -46,6 +46,7 @@
 #include "CopperThinTile.h"	// neoLegacy - Copper Age (playtest fix, 2026-11-20)
 #include "IronThinTile.h"	// neoLegacy - Iron additions (2026-11-22)
 #include "PyreheartAltarTile.h"
+#include "CinderSigilAnchorTile.h"
 #include "CopperTile.h"	// neoLegacy - Copper Age (Phase 3)
 #include "CopperGolemStatueBlock.h"	// neoLegacy - Copper Age (Phase 5)
 #include "ShelfTile.h"	// neoLegacy - Copper Age (Phase 3)
@@ -630,7 +631,7 @@ void Tile::staticCtor()
 
 	// Encounter-only cores. Anchors are breakable in the arena; the altar
 	// is an interactive Flint-and-Steel summon point.
-	Tile::hellfireAnchor = (new Tile(Tile::hellfire_anchor_Id, Material::stone))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(3.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_STONE)->setLightEmission(0.8f)->setIconName(L"hellfire_anchor")->setDescriptionId(IDS_TILE_HELLFIRE_ANCHOR)->sendTileData();
+	Tile::hellfireAnchor = (new CinderSigilAnchorTile(Tile::hellfire_anchor_Id, Material::stone))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(3.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_STONE)->setLightEmission(0.8f)->setIconName(L"hellfire_anchor")->setDescriptionId(IDS_TILE_HELLFIRE_ANCHOR)->sendTileData();
 	Tile::soulAnchor = (new Tile(Tile::soul_anchor_Id, Material::stone))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(3.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_STONE)->setLightEmission(1.0f)->setIconName(L"soul_anchor")->setDescriptionId(IDS_TILE_SOUL_ANCHOR)->sendTileData();
 	Tile::pyreheartAltar = (new PyreheartAltarTile(Tile::pyreheart_altar_Id))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(5.0f)->setExplodeable(1200)->setSoundType(Tile::SOUND_STONE)->setIconName(L"pyreheart_altar")->setDescriptionId(IDS_TILE_PYREHEART_ALTAR)->sendTileData();
 
