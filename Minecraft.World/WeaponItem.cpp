@@ -230,26 +230,19 @@ shared_ptr<ItemInstance> JDemonSword::use(shared_ptr<ItemInstance> instance, Lev
 
 shared_ptr<ItemInstance> JDemonSword::useTimeDepleted(shared_ptr<ItemInstance> instance, Level *level, shared_ptr<Player> player)
 {
-	player->removeEffect(MobEffect::invisibility->id);
-	player->setInvisible(false);
-	// neoLegacy - JDemon true invisibility: clear the marker with the
-	// effect/flag. (The tickEffects re-sync clears it too when the effect
-	// is gone; this makes the release immediate.)
-	player->setJDemonInvisible(false);
+	// neoLegacy - JDemon 45s special: the invisibility effect is NOT cleared
+	// here. It expires naturally after EFFECT_TICKS (900) and
+	// LivingEntity::tickEffects clears the marker/flag on expiry. (This only
+	// fires after an hour of blocking anyway — long after the effect ended.)
 	return instance;
 }
 
 void JDemonSword::releaseUsing(shared_ptr<ItemInstance> instance, Level *level, shared_ptr<Player> player, int durationLeft)
 {
-	// Blocking ends here when the player lets go early. useTimeDepleted only
-	// fires if the full use duration elapses, which is an hour for a sword,
-	// so invisibility must be cleared here too or it would stick.
-	player->removeEffect(MobEffect::invisibility->id);
-	player->setInvisible(false);
-	// neoLegacy - JDemon true invisibility: clear the marker with the
-	// effect/flag. (The tickEffects re-sync clears it too when the effect
-	// is gone; this makes the release immediate.)
-	player->setJDemonInvisible(false);
+	// neoLegacy - JDemon 45s special: letting go of block does NOT end the
+	// invisibility. The effect runs its full EFFECT_TICKS (900) and
+	// LivingEntity::tickEffects clears the marker/flag when it expires.
+	// (Old code stripped the effect here, so a tap-block ended it instantly.)
 }
 
 CMonsterSword::CMonsterSword(int id, const Tier *tier) : WeaponItem(id, tier)
@@ -333,13 +326,15 @@ shared_ptr<ItemInstance> CMonsterSword::use(shared_ptr<ItemInstance> instance, L
 
 shared_ptr<ItemInstance> CMonsterSword::useTimeDepleted(shared_ptr<ItemInstance> instance, Level *level, shared_ptr<Player> player)
 {
-	player->removeEffect(MobEffect::nightVision->id);
+	// neoLegacy - CMonster 45s special: the night-vision effect is NOT cleared
+	// here; it expires naturally after EFFECT_TICKS (900). (Only fires after
+	// an hour of blocking anyway — long after the effect ended.)
 	return instance;
 }
 
 void CMonsterSword::releaseUsing(shared_ptr<ItemInstance> instance, Level *level, shared_ptr<Player> player, int durationLeft)
 {
-	// Blocking ends here when the player lets go early; useTimeDepleted only
-	// fires if the full use duration elapses, which is an hour for a sword.
-	player->removeEffect(MobEffect::nightVision->id);
+	// neoLegacy - CMonster 45s special: letting go of block does NOT end the
+	// night vision. The effect runs its full EFFECT_TICKS (900).
+	// (Old code stripped it here, so a tap-block ended it instantly.)
 }
