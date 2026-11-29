@@ -2501,10 +2501,11 @@ if (cmd == L"tp" || cmd == L"teleport")
 
 		wstring structureArg;
 		ss >> structureArg;
+		structureArg = toLower(structureArg);
 		if (structureArg.empty())
 		{
 			warn(L"Usage: /locate <structure>");
-			warn(L"Available: village, stronghold, mineshaft, monument, temple, outpost");
+			warn(L"Available: village, stronghold, mineshaft, monument, temple, outpost, illager, pyreheart");
 			return;
 		}
 
@@ -2545,14 +2546,19 @@ if (cmd == L"tp" || cmd == L"teleport")
 			featureKey = LargeFeature::ILLAGER_STRUCTURE;
 			displayName = L"Illager Structure (hut, tower or fort)";
 		}
+		else if (structureArg == L"pyreheart" || structureArg == L"pyreheartsanctum")
+		{
+			featureKey = LargeFeature::PYREHEART_SANCTUM;
+			displayName = L"Pyreheart Sanctum";
+		}
 		else
 		{
 			warn(L"Unknown structure: " + structureArg);
-			warn(L"Available: village, stronghold, mineshaft, monument, temple, outpost, illager");
+			warn(L"Available: village, stronghold, mineshaft, monument, temple, outpost, illager, pyreheart");
 			return;
 		}
 
-		Level *world = server->getCommandSenderWorld();
+		Level *world = server->getLevel(player->dimension);
 		TilePos *pos = world->findNearestMapFeature(featureKey, (int)player->x, (int)player->y, (int)player->z);
 
 		if (pos != nullptr)
