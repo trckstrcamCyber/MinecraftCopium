@@ -81,6 +81,10 @@ bool Drowned::canSpawn()
 	int xt = Mth::floor(x);
 	int yt = Mth::floor(bb->y0);
 	int zt = Mth::floor(z);
+	// neoLegacy - like zombies, no spawning in direct sunlight: refuse a
+	// daytime spawn when the spawn position can see the sky. Water does not
+	// block sky visibility, so this also rejects open-water daytime spawns.
+	if (level->isDay() && level->canSeeSky(xt, yt, zt)) return false;
 	for (int dx = -4; dx <= 4; dx++)
 		for (int dz = -4; dz <= 4; dz++)
 			for (int dy = -2; dy <= 1; dy++)

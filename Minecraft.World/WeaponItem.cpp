@@ -193,7 +193,7 @@ bool JDemonSword::hurtEnemy(shared_ptr<ItemInstance> itemInstance, shared_ptr<Li
 
 shared_ptr<ItemInstance> JDemonSword::use(shared_ptr<ItemInstance> instance, Level *level, shared_ptr<Player> player)
 {
-	// neoLegacy - JDemon/CMonster v2: the invisibility special lasts 30 seconds
+	// neoLegacy - JDemon/CMonster v2: the invisibility special lasts 45 seconds
 	// (EFFECT_TICKS) and then needs a 1-minute cooldown (COOLDOWN_TICKS) before it
 	// can be granted again. The cooldown is armed on the server-side item tag
 	// when the special is granted, following the Horn of Sight
@@ -208,7 +208,7 @@ shared_ptr<ItemInstance> JDemonSword::use(shared_ptr<ItemInstance> instance, Lev
 		if (now >= tag->getLong(L"JDemonReady"))
 		{
 			tag->putLong(L"JDemonReady", now + COOLDOWN_TICKS);
-			// Grant the invisibility EFFECT for the 30-second special, not just the flag:
+			// Grant the invisibility EFFECT for the 45-second special, not just the flag:
 			// LivingEntity's effect tick re-syncs FLAG_INVISIBLE from the active
 			// effects (LivingEntity.cpp, effectsDirty block: empty list clears the
 			// flag, otherwise it is set from hasEffect(invisibility)), so a bare
@@ -265,7 +265,7 @@ bool CMonsterSword::hurtEnemy(shared_ptr<ItemInstance> itemInstance, shared_ptr<
 shared_ptr<ItemInstance> CMonsterSword::use(shared_ptr<ItemInstance> instance, Level *level, shared_ptr<Player> player)
 {
 	// neoLegacy - JDemon/CMonster v2: the night-vision + highlight special lasts
-	// 30 seconds (EFFECT_TICKS) and then needs a 1-minute cooldown
+	// 45 seconds (EFFECT_TICKS) and then needs a 1-minute cooldown
 	// (COOLDOWN_TICKS) before it can be granted again. Same arming as the
 	// JDemon sword above (server-side item tag, Horn of Sight pattern):
 	// blocking still works on cooldown, it just grants no effects, and the
@@ -278,7 +278,7 @@ shared_ptr<ItemInstance> CMonsterSword::use(shared_ptr<ItemInstance> instance, L
 		if (now >= tag->getLong(L"CMonsterReady"))
 		{
 			tag->putLong(L"CMonsterReady", now + COOLDOWN_TICKS);
-			// Night vision for the 30-second special, not just 100 ticks (5 seconds):
+			// Night vision for the 45-second special, not just 100 ticks (5 seconds):
 			// blocking can last up to the full use duration (an hour), and the old
 			// effect expired while the player was still blocking.
 			player->addEffect(new MobEffectInstance(MobEffect::nightVision->id, EFFECT_TICKS, 0));

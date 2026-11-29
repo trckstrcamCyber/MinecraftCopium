@@ -881,6 +881,12 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM_AUX(Item::spawn_egg_Id, 135); // Firecaller
 		ITEM_AUX(Item::spawn_egg_Id, 136); // Surrendered
 		ITEM_AUX(Item::spawn_egg_Id, 137); // Invoker
+		// neoLegacy - boss + golem eggs (Cameron: makes testing much easier)
+		ITEM_AUX(Item::spawn_egg_Id, 63); // Ender Dragon
+		ITEM_AUX(Item::spawn_egg_Id, 64); // Wither
+		ITEM_AUX(Item::spawn_egg_Id, 97); // Snow Golem
+		ITEM_AUX(Item::spawn_egg_Id, 99); // Iron Golem
+		ITEM_AUX(Item::spawn_egg_Id, 138); // HellFire
 		ITEM(Item::record_13_Id)
 		ITEM(Item::record_cat_Id)
 		ITEM(Item::record_blocks_Id)

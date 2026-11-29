@@ -2207,3 +2207,4 @@
 #define IDS_TILE_HELLFIRE_ANCHOR                         2166
 #define IDS_TILE_PYREHEART_ALTAR                         2167
 #define IDS_TILE_SOUL_ANCHOR                             2168
+#define IDS_WITHER                                       2171

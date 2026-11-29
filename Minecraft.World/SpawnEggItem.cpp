@@ -132,6 +132,12 @@ shared_ptr<Entity> SpawnEggItem::canSpawn(int iAuxVal, Level *level, int *piResu
 		case eTYPE_COPPER_GOLEM:
 			canSpawn = true;		// neoLegacy - no spawn-egg limit for the copper golem
 			break;
+		case eTYPE_SNOWMAN:
+			canSpawn = true;		// neoLegacy - no spawn-egg limit for the snow golem
+			break;
+		case eTYPE_VILLAGERGOLEM:
+			canSpawn = true;		// neoLegacy - no spawn-egg limit for the iron golem
+			break;
 		case eTYPE_BAT:
 			if(level->canCreateMore( eTYPE_BAT, Level::eSpawnType_Egg) )
 			{

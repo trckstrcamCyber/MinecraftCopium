@@ -246,7 +246,15 @@ void Zombie::tick()
 	// neoLegacy - underwater for 30 seconds -> drowned (plain zombies only; not villager zombies)
 	if (!level->isClientSide && GetType() == eTYPE_ZOMBIE && !isVillager() && !isConverting() && isUnderLiquid(Material::water))
 	{
-		if (++underWaterTicks >= 600) { convertToDrowned(); return; }
+		// neoLegacy - drowned are like zombies: no conversion in daylight under open sky.
+		// Same daylight + sky test as the burn check in aiStep(): a zombie that would
+		// have converted after sunrise stays a zombie instead of spawning a drowned
+		// in direct sunlight. Night, thunder-dark, or under-cover conversion is unchanged.
+		if (level->isDay() && level->canSeeSky(Mth::floor(x), Mth::floor(y + getHeadHeight()), Mth::floor(z)))
+		{
+			underWaterTicks = 0;
+		}
+		else if (++underWaterTicks >= 600) { convertToDrowned(); return; }
 	}
 	else
 	{
