@@ -173,9 +173,17 @@ void HellFireModel::setupAnim(float time, float r, float bob, float yRot, float 
     if (!soul)
     {
         // Keep the heavy Wildfire pose grounded and let the head track its target.
-        wildfireRoot->y = 24.0f;
+        // Wildfire has a heavier, grounded idle. The shields pulse outward in
+        // alternating pairs and the torso leans slightly into its movement.
+        wildfireRoot->y = 24.0f + cos(bob * 0.12f) * 0.28f;
+        wildfireRoot->yRot = sin(time * 0.025f) * 0.018f;
+        wildfireTorso->xRot = sin(time * 0.045f) * 0.035f;
         wildfireHead->yRot = angleY;
-        wildfireHead->xRot = angleX;
+        wildfireHead->xRot = angleX + sin(time * 0.04f) * 0.018f;
+        wildfireShields[0]->xRot = -0.1309f + sin(time * 0.06f) * 0.055f;
+        wildfireShields[1]->zRot = -0.1309f + sin(time * 0.06f + 1.0f) * 0.055f;
+        wildfireShields[2]->zRot = 0.1309f + sin(time * 0.06f + 2.0f) * 0.055f;
+        wildfireShields[3]->xRot = 3.0107f + sin(time * 0.06f + 3.0f) * 0.055f;
     }
     else
     {
@@ -184,8 +192,9 @@ void HellFireModel::setupAnim(float time, float r, float bob, float yRot, float 
         const float floatOffset = cos(bob * 0.16f) * 1.15f;
         soulfireRoot->y = 24.0f + floatOffset;
         soulfireRoot->yRot = sin(time * 0.035f) * 0.035f;
+        soulfireTorso->xRot = sin(time * 0.055f) * 0.035f;
         soulfireHead->yRot = angleY;
-        soulfireHead->xRot = angleX;
+        soulfireHead->xRot = angleX + sin(time * 0.05f) * 0.015f;
 
         soulfireShields[0]->xRot = 0.1309f + sin(time * 0.08f) * 0.035f;
         soulfireShields[1]->yRot = -1.5708f + sin(time * 0.08f + 1.0f) * 0.035f;

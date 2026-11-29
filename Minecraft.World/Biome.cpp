@@ -23,6 +23,7 @@ Biome *Biome::taiga = nullptr;//5
 Biome *Biome::swampland = nullptr;//6
 Biome *Biome::river = nullptr;//7
 Biome *Biome::hell = nullptr;//8
+Biome *Biome::charredWastes = nullptr;//170 - HellFire encounter region
 Biome *Biome::sky = nullptr;//9
 Biome *Biome::frozenOcean = nullptr;//10
 Biome *Biome::frozenRiver = nullptr;//11
@@ -90,6 +91,13 @@ void Biome::staticCtor()
     Biome::swampland = (new SwampBiome(6))->setColor(0x07F9B2)->setName(L"Swampland")->setLeafColor(0x8BAF48)->setDepthAndScale(-0.2f, 0.1f)->setTemperatureAndDownfall(0.8f, 0.9f)->setLeafFoliageWaterSkyColor(eMinecraftColour_Grass_Swampland, eMinecraftColour_Foliage_Swampland, eMinecraftColour_Water_Swampland,eMinecraftColour_Sky_Swampland);
     Biome::river = (new RiverBiome(7))->setColor(0x0000ff)->setName(L"River")->setDepthAndScale(-0.5f, 0)->setLeafFoliageWaterSkyColor(eMinecraftColour_Grass_River, eMinecraftColour_Foliage_River, eMinecraftColour_Water_River,eMinecraftColour_Sky_River);
     Biome::hell = (new HellBiome(8))->setColor(0xff0000)->setName(L"Hell")->setNoRain()->setTemperatureAndDownfall(2, 0)->setLeafFoliageWaterSkyColor(eMinecraftColour_Grass_Hell, eMinecraftColour_Foliage_Hell, eMinecraftColour_Water_Hell,eMinecraftColour_Sky_Hell);
+    Biome::charredWastes = (new HellBiome(170))->setColor(0x713126)->setName(L"Charred Wastes")->setNoRain()->setTemperatureAndDownfall(2.0f, 0.0f)->setDepthAndScale(0.12f, 0.2f)->setLeafFoliageWaterSkyColor(eMinecraftColour_Grass_Hell, eMinecraftColour_Foliage_Hell, eMinecraftColour_Water_Hell, eMinecraftColour_Sky_Hell);
+    // The Charred Wastes are hotter and more hostile than the surrounding
+    // Nether. These weights affect natural spawns only; the Sanctum's four
+    // guardian spawners remain fixed and deterministic.
+    Biome::charredWastes->enemies.push_back(new Biome::MobSpawnerData(eTYPE_BLAZE, 35, 2, 3));
+    Biome::charredWastes->enemies.push_back(new Biome::MobSpawnerData(eTYPE_LAVASLIME, 18, 1, 2));
+    Biome::charredWastes->enemies.push_back(new Biome::MobSpawnerData(eTYPE_GHAST, 12, 1, 2));
     
     Biome::sky = (new TheEndBiome(9))->setColor(0x8080ff)->setName(L"Sky")->setNoRain()->setLeafFoliageWaterSkyColor(eMinecraftColour_Grass_Sky, eMinecraftColour_Foliage_Sky, eMinecraftColour_Water_Sky,eMinecraftColour_Sky_Sky);
     Biome::frozenOcean = (new OceanBiome(10))->setColor(0x9090a0)->setName(L"Frozen Ocean")->setSnowCovered()->setDepthAndScale(-1, 0.5f)->setTemperatureAndDownfall(0, 0.5f)->setLeafFoliageWaterSkyColor(eMinecraftColour_Grass_FrozenOcean, eMinecraftColour_Foliage_FrozenOcean, eMinecraftColour_Water_FrozenOcean,eMinecraftColour_Sky_FrozenOcean);

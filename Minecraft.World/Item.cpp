@@ -99,6 +99,7 @@ Item *Item::shusui = nullptr;
 Item *Item::jdemon_sword = nullptr;	// neoLegacy - JDemon sword
 Item *Item::jdemon_fragment = nullptr;	// HellFire boss drop material
 Item *Item::cinder_sigil = nullptr;	// Pyreheart Sanctum progression item
+Item *Item::hellfire_trophy = nullptr;	// HellFire boss trophy
 Item *Item::cmonster_sword = nullptr;	// neoLegacy - CMonster sword
 Item *Item::cursed_hilt = nullptr;
 Item *Item::mac10 = nullptr;
@@ -451,6 +452,10 @@ void Item::staticCtor()
         ->setBaseItemTypeAndMaterial(eBaseItemType_treasure, eMaterial_ender)
         ->setIconName(L"cinder_sigil")->setDescriptionId(IDS_ITEM_CINDER_SIGIL)
         ->setUseDescriptionId(IDS_DESC_CINDER_SIGIL)->setMaxStackSize(16);
+    Item::hellfire_trophy = (new Item(hellfire_trophy_Id - 256))
+        ->setBaseItemTypeAndMaterial(eBaseItemType_treasure, eMaterial_ender)
+        ->setIconName(L"hellfire_trophy")->setDescriptionId(IDS_ITEM_HELLFIRE_TROPHY)
+        ->setUseDescriptionId(IDS_DESC_HELLFIRE_TROPHY)->setMaxStackSize(1);
 	Item::cmonster_sword	= (new CMonsterSword(cmonster_sword_Id - 256, _Tier::CMON))
 		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_iron)
 		->setIconName(L"swordCMonster")->setDescriptionId(IDS_ITEM_SWORD_CMONSTER)->setUseDescriptionId(IDS_DESC_SWORD);

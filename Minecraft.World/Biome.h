@@ -38,6 +38,7 @@ public:
     static Biome *swampland;
     static Biome *river;
     static Biome *hell;
+    static Biome *charredWastes;	// neoLegacy - HellFire encounter region
     static Biome *sky;
     static Biome *frozenOcean;
     static Biome *frozenRiver;

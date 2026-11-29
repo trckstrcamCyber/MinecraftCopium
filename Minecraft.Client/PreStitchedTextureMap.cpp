@@ -541,6 +541,7 @@ void PreStitchedTextureMap::loadUVs()
 		ADD_ICON(21, 0, L"jdemon_fragment")
 		// Pyreheart Sanctum progression. The Cinder Sigil sprite belongs in item-atlas row 21, column 1.
 		ADD_ICON(21, 1, L"cinder_sigil")
+		ADD_ICON(21, 2, L"hellfire_trophy")
 		ADD_ICON(4,		5,	L"fishing_rod_uncast")
 		ADD_ICON(4,		6,	L"clock")
 		ADD_ICON(4,		7,	L"bowl")

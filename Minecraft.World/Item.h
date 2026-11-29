@@ -256,6 +256,7 @@ public:
 	static Item *jdemon_sword;
 	static Item *jdemon_fragment;
 	static Item *cinder_sigil;	// HellFire structure progression item
+	static Item *hellfire_trophy;	// HellFire boss reward, displayable in item frames
 	static Item *cmonster_sword;
 	// neoLegacy - MAC-10 firearm system
 	static Item *mac10;
@@ -599,6 +600,7 @@ public:
 	static const int jdemon_sword_Id			= 456;	// neoLegacy - JDemon sword
 	static const int jdemon_fragment_Id		= 634;	// HellFire boss guaranteed drop
 	static const int cinder_sigil_Id			= 635;	// Pyreheart Sanctum progression
+	static const int hellfire_trophy_Id		= 636;	// HellFire boss trophy
 	static const int cmonster_sword_Id		= 457;	// neoLegacy - CMonster sword
 	static const int mac10_Id				= 465;	// neoLegacy - reserved custom item ID
 	static const int bullet_9mm_Id			= 466;	// neoLegacy - reserved custom item ID

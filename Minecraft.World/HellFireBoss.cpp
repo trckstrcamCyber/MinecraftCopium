@@ -16,6 +16,8 @@
 #include "SmallFireball.h"
 #include "Mth.h"
 #include "AABB.h"
+#include "SoundTypes.h"
+#include "net.minecraft.world.entity.player.h"
 
 HellFireBoss::HellFireBoss(Level *level) : Monster(level)
 {
@@ -26,8 +28,10 @@ HellFireBoss::HellFireBoss(Level *level) : Monster(level)
     fireImmune = true;
     getNavigation()->setCanFloat(true);
     teleportCooldown = 0;
+    // Anchor state is discovered from the generated arena on the first tick;
+    // do not grant a free shield to bosses spawned outside the Sanctum.
     anchorScanCooldown = 0;
-    cachedAnchorCount = 4;
+    cachedAnchorCount = 0;
     attackCooldown = 100;
     attackTelegraph = 0;
     activeAttack = 0;
@@ -80,6 +84,23 @@ int HellFireBoss::findActiveAnchors() const
 
 int HellFireBoss::getActiveAnchorCount() const { return cachedAnchorCount; }
 
+// Reuse the game's existing sound banks so the boss has audio feedback even
+// when custom HellFire music assets are not installed in a platform media pack.
+int HellFireBoss::getAmbientSound()
+{
+    return getPhase() == SOULFIRE ? eSoundType_MOB_WITHER_IDLE : eSoundType_MOB_BLAZE_BREATHE;
+}
+
+int HellFireBoss::getHurtSound()
+{
+    return getPhase() == SOULFIRE ? eSoundType_MOB_WITHER_HURT : eSoundType_MOB_BLAZE_HURT;
+}
+
+int HellFireBoss::getDeathSound()
+{
+    return getPhase() == SOULFIRE ? eSoundType_MOB_WITHER_DEATH : eSoundType_MOB_BLAZE_DEATH;
+}
+
 void HellFireBoss::convertAnchorsToSoulAnchors()
 {
     if (level == nullptr) return;
@@ -105,6 +126,7 @@ void HellFireBoss::awakenSoulfire()
     attackCooldown = 55;
     attackTelegraph = 0;
     activeAttack = 0;
+    playSound(eSoundType_MOB_WITHER_SPAWN, 2.5f, 0.85f);
     for (int i = 0; i < 40; ++i)
         level->addParticle(eParticleType_mobSpell, x + random->nextGaussian() * 1.2,
             y + random->nextFloat() * 3.0f, z + random->nextGaussian() * 1.2,
@@ -142,6 +164,8 @@ void HellFireBoss::beginSpecialAttack()
         cataclysmUsed = true;
     }
     attackTelegraph = activeAttack == 8 ? 100 : (soul ? 32 : 42);
+    playSound(soul ? eSoundType_MOB_WITHER_SHOOT : eSoundType_MOB_BLAZE_BREATHE,
+        activeAttack == 8 ? 2.0f : 1.15f, activeAttack == 8 ? 0.62f : (soul ? 0.82f : 0.95f));
 }
 
 void HellFireBoss::damageNearby(float radius, float damage, double knockback, bool ignite, bool verticalLaunch)
@@ -155,7 +179,10 @@ void HellFireBoss::damageNearby(float radius, float damage, double knockback, bo
     for (vector<shared_ptr<Entity> >::iterator it = entities->begin(); it != entities->end(); ++it)
     {
         shared_ptr<LivingEntity> victim = dynamic_pointer_cast<LivingEntity>(*it);
-        if (victim == nullptr || victim.get() == this || !victim->isAlive()) continue;
+        // This boss is a player encounter. Do not let its arena-wide pulses
+        // accidentally wipe out unrelated Nether mobs or guardian spawners.
+        if (victim == nullptr || victim.get() == this || !victim->isAlive() ||
+            dynamic_pointer_cast<Player>(victim) == nullptr) continue;
         double dx = victim->x - x;
         double dz = victim->z - z;
         double distSq = dx * dx + dz * dz;
@@ -250,7 +277,7 @@ void HellFireBoss::aiStep()
         float pg = soul ? 0.70f : 0.12f;
         float pb = soul ? 1.0f : 0.02f;
         for (int i = 0; i < 5; ++i)
-            level->addParticle(soul ? eParticleType_mobSpell : eParticleType_mobSpell,
+            level->addParticle(eParticleType_mobSpell,
                 x + random->nextGaussian() * (activeAttack == 8 ? 5.0 : 2.0),
                 y + 0.15f, z + random->nextGaussian() * (activeAttack == 8 ? 5.0 : 2.0),
                 pr, pg, pb);
@@ -277,10 +304,38 @@ void HellFireBoss::aiStep()
     else if (soul) yd = Mth::clamp(static_cast<float>(yd), -0.12f, 0.12f);
     if (soul && target != nullptr && --teleportCooldown <= 0)
     {
+        // Try a short flank teleport, but only commit it after finding a solid
+        // landing floor and confirming the boss will not clip into a wall.
+        double oldX = x, oldY = y, oldZ = z;
         double tx = target->x + (random->nextBoolean() ? 3.0 : -3.0);
         double tz = target->z + (random->nextBoolean() ? 2.0 : -2.0);
-        setPos(tx, target->y, tz);
-        teleportCooldown = 100;
+        x = tx;
+        y = target->y;
+        z = tz;
+        int xt = Mth::floor(x), yt = Mth::floor(y), zt = Mth::floor(z);
+        bool safeLanding = false;
+        if (level->hasChunkAt(xt, yt, zt))
+        {
+            bool landed = false;
+            while (!landed && yt > 0)
+            {
+                int below = level->getTile(xt, yt - 1, zt);
+                if (below == 0 || Tile::tiles[below] == nullptr || !Tile::tiles[below]->material->blocksMotion())
+                {
+                    y -= 1.0;
+                    --yt;
+                }
+                else landed = true;
+            }
+            if (landed)
+            {
+                setPos(x, y, z);
+                safeLanding = level->getCubes(shared_from_this(), bb)->empty() && !level->containsAnyLiquid(bb);
+            }
+        }
+        if (!safeLanding) setPos(oldX, oldY, oldZ);
+        else playSound(eSoundType_MOB_ENDERMEN_PORTAL, 0.85f, 1.1f);
+        teleportCooldown = safeLanding ? 100 : 30;
     }
 }
 
@@ -304,26 +359,49 @@ void HellFireBoss::addAdditonalSaveData(CompoundTag *tag)
     Monster::addAdditonalSaveData(tag);
     tag->putInt(L"HellFirePhase", getPhase());
     tag->putBoolean(L"HellFireCataclysmUsed", cataclysmUsed);
+    tag->putInt(L"HellFireAttackCooldown", attackCooldown);
+    tag->putInt(L"HellFireAttackTelegraph", attackTelegraph);
+    tag->putInt(L"HellFireActiveAttack", activeAttack);
+    tag->putInt(L"HellFireTeleportCooldown", teleportCooldown);
 }
 
 void HellFireBoss::readAdditionalSaveData(CompoundTag *tag)
 {
-    Monster::readAdditionalSaveData(tag);
+    // Restore the phase attributes before Monster loads Health. Otherwise a
+    // Soulfire boss saved above 100 HP is clamped to the Wildfire maximum.
     int phase = tag->getInt(L"HellFirePhase");
-    cataclysmUsed = tag->getBoolean(L"HellFireCataclysmUsed");
     entityData->set(DATA_PHASE, phase == SOULFIRE ? (int)SOULFIRE : (int)WILDFIRE);
+    cataclysmUsed = tag->getBoolean(L"HellFireCataclysmUsed");
     if (getPhase() == SOULFIRE)
     {
         getAttribute(SharedMonsterAttributes::MAX_HEALTH)->setBaseValue(120.0f);
         getAttribute(SharedMonsterAttributes::MOVEMENT_SPEED)->setBaseValue(0.48f);
         getAttribute(SharedMonsterAttributes::ATTACK_DAMAGE)->setBaseValue(15.0f);
     }
+    Monster::readAdditionalSaveData(tag);
+
+    // Keep an encounter stable across save/load, including a telegraph already
+    // in progress. Missing tags from older saves fall back to safe cooldowns.
+    int savedAttackCooldown = tag->getInt(L"HellFireAttackCooldown");
+    int savedAttackTelegraph = tag->getInt(L"HellFireAttackTelegraph");
+    int savedActiveAttack = tag->getInt(L"HellFireActiveAttack");
+    int savedTeleportCooldown = tag->getInt(L"HellFireTeleportCooldown");
+    attackCooldown = savedAttackCooldown > 0 ? savedAttackCooldown : (getPhase() == SOULFIRE ? 70 : 100);
+    attackTelegraph = Mth::clamp(savedAttackTelegraph, 0, 100);
+    activeAttack = Mth::clamp(savedActiveAttack, 0, 8);
+    if (attackTelegraph == 0) activeAttack = 0;
+    teleportCooldown = Mth::clamp(savedTeleportCooldown, 0, 200);
+    cachedAnchorCount = findActiveAnchors();
 }
 
 void HellFireBoss::dropDeathLoot(bool wasKilledByPlayer, int playerBonusLevel)
 {
     Mob::dropDeathLoot(wasKilledByPlayer, playerBonusLevel);
-    if (getPhase() == SOULFIRE) spawnAtLocation(Item::jdemon_fragment_Id, 1);
+    if (getPhase() == SOULFIRE)
+    {
+        spawnAtLocation(Item::jdemon_fragment_Id, 1);
+        spawnAtLocation(Item::hellfire_trophy_Id, 1);
+    }
 }
 
 void HellFireBoss::checkDespawn() { noActionTime = 0; }

@@ -20,6 +20,11 @@ public:
     virtual void dropDeathLoot(bool wasKilledByPlayer, int playerBonusLevel);
     virtual void checkDespawn();
     virtual void registerAttributes();
+protected:
+    virtual int getAmbientSound();
+    virtual int getHurtSound();
+    virtual int getDeathSound();
+public:
     int getPhase() const;
     int getActiveAnchorCount() const;
     void awakenSoulfire();
