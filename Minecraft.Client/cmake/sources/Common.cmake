@@ -1090,6 +1090,8 @@ set(_MINECRAFT_CLIENT_COMMON_NET_MINECRAFT_CLIENT_RENDERER_TILEENTITY
   "${CMAKE_CURRENT_SOURCE_DIR}/BedRenderer.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/SkullTileRenderer.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/SkullTileRenderer.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/HellfireTrophyTileRenderer.cpp"	# neoLegacy - HellFire trophy (placeable, 2026-11-30)
+  "${CMAKE_CURRENT_SOURCE_DIR}/HellfireTrophyTileRenderer.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/TheEndGatewayRenderer.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/TheEndGatewayRenderer.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/TheEndPortalRenderer.cpp"

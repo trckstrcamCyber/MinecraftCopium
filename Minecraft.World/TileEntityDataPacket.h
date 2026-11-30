@@ -21,6 +21,7 @@ public:
 	static const int TYPE_COPPER_CHEST = 11;		// neoLegacy - Copper Age (oxidation workaround: chest oxidation)
 	static const int TYPE_COPPER_STATUE = 12;		// neoLegacy - Copper Age (oxidation workaround: statue pose + facing)
 	static const int TYPE_END_GATEWAY = 13;		// TU46 - The End (upstream 7 collides with TYPE_BED)
+	static const int TYPE_HELLFIRE_TROPHY = 14;	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
 
 	int x, y, z;
 	int type;

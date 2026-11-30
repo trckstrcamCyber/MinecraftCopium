@@ -639,6 +639,7 @@ public:
     static const int hellfire_anchor_Id = 2356;
     static const int pyreheart_altar_Id = 2357;
     static const int soul_anchor_Id = 2358;
+    static const int hellfire_trophy_Id = 2359;	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
 
     // neoLegacy - Jelly Block (honey-block behaviour, see JellyBlockTile.h). Uses a free vanilla-range id: extended ids (2304+) have crashed before.
     static const int jelly_block_Id = 210;
@@ -719,6 +720,7 @@ public:
     static Tile *hellfireAnchor;
     static Tile *pyreheartAltar;
     static Tile *soulAnchor;
+    static Tile *hellfireTrophy;	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
 	static Tile *copperTorch;
 	static Tile *copperButton;
 	static Tile *lightningRod;

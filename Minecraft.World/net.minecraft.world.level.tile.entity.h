@@ -28,3 +28,4 @@
 #include "ShelfTileEntity.h" // neoLegacy - Copper Age (Phase 6)
 #include "CopperOxidationTileEntity.h" // neoLegacy - Copper Age (oxidation workaround, 2026-11-20)
 #include "BedTileEntity.h"
+#include "HellfireTrophyTileEntity.h" // neoLegacy - HellFire trophy (placeable, 2026-11-30)

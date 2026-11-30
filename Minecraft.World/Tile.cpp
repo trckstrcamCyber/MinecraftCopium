@@ -47,6 +47,7 @@
 #include "IronThinTile.h"	// neoLegacy - Iron additions (2026-11-22)
 #include "PyreheartAltarTile.h"
 #include "CinderSigilAnchorTile.h"
+#include "HellfireTrophyTile.h"	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
 #include "CopperTile.h"	// neoLegacy - Copper Age (Phase 3)
 #include "CopperGolemStatueBlock.h"	// neoLegacy - Copper Age (Phase 5)
 #include "ShelfTile.h"	// neoLegacy - Copper Age (Phase 3)
@@ -161,6 +162,7 @@ Tile *Tile::soulLantern = nullptr;
 Tile *Tile::hellfireAnchor = nullptr;
 Tile *Tile::pyreheartAltar = nullptr;
 Tile *Tile::soulAnchor = nullptr;
+Tile *Tile::hellfireTrophy = nullptr;	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
 Tile *Tile::copperTorch = nullptr;
 Tile *Tile::copperButton = nullptr;
 Tile *Tile::lightningRod = nullptr;
@@ -634,6 +636,11 @@ void Tile::staticCtor()
 	Tile::hellfireAnchor = (new CinderSigilAnchorTile(Tile::hellfire_anchor_Id, Material::stone))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(3.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_STONE)->setLightEmission(0.8f)->setIconName(L"hellfire_anchor")->setDescriptionId(IDS_TILE_HELLFIRE_ANCHOR)->sendTileData();
 	Tile::soulAnchor = (new Tile(Tile::soul_anchor_Id, Material::stone))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(3.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_STONE)->setLightEmission(1.0f)->setIconName(L"soul_anchor")->setDescriptionId(IDS_TILE_SOUL_ANCHOR)->sendTileData();
 	Tile::pyreheartAltar = (new PyreheartAltarTile(Tile::pyreheart_altar_Id))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(5.0f)->setExplodeable(1200)->setSoundType(Tile::SOUND_STONE)->setIconName(L"pyreheart_altar")->setDescriptionId(IDS_TILE_PYREHEART_ALTAR)->sendTileData();
+
+	// neoLegacy - HellFire trophy (placeable, 2026-11-30). The placed trophy
+	// block: invisible tile, the 3D mini-boss is drawn by the tile-entity
+	// renderer. FLOOR ONLY — the item only places on a top face.
+	Tile::hellfireTrophy = (new HellfireTrophyTile(Tile::hellfire_trophy_Id))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(1.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_STONE)->setIconName(L"hellfire_trophy")->setDescriptionId(IDS_ITEM_HELLFIRE_TROPHY)->sendTileData();
 
 	Tile::copperTorch = (new TorchTile(Tile::copper_torch_Id))												->setBaseItemTypeAndMaterial(Item::eBaseItemType_torch,	Item::eMaterial_copper)->setDestroyTime(0.0f)->setLightEmission(15 / 16.0f)->setSoundType(Tile::SOUND_WOOD)->setIconName(L"copper_torch")->setDescriptionId(IDS_TILE_COPPER_TORCH)->setUseDescriptionId(IDS_DESC_COPPER_TORCH)->disableMipmap();
 	// Copper button: reuses the copper-block texture (0 new atlas cells).
@@ -2613,3 +2620,5 @@ const int Tile::hellfire_anchor_Id;
 const int Tile::pyreheart_altar_Id;
 
 const int Tile::soul_anchor_Id;
+
+const int Tile::hellfire_trophy_Id;	// neoLegacy - HellFire trophy (placeable, 2026-11-30)

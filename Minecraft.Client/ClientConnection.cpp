@@ -3588,6 +3588,11 @@ void ClientConnection::handleTileEntityData(shared_ptr<TileEntityDataPacket> pac
 			{
 				dynamic_pointer_cast<TheEndGatewayTileEntity>(te)->load(packet->tag);
 			}
+			else if (packet->type == TileEntityDataPacket::TYPE_HELLFIRE_TROPHY && dynamic_pointer_cast<HellfireTrophyTileEntity>(te) != nullptr)
+			{
+				// neoLegacy - HellFire trophy (placeable, 2026-11-30): HellfireTrophyTileRenderer reads the rotation from the tile entity every frame, so no chunk rebuild is needed
+				dynamic_pointer_cast<HellfireTrophyTileEntity>(te)->load(packet->tag);
+			}
 		}
 	}
 }

@@ -1312,6 +1312,8 @@ set(_MINECRAFT_WORLD_COMMON_NET_MINECRAFT_WORLD_ITEM
   "${CMAKE_CURRENT_SOURCE_DIR}/SimpleFoiledItem.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/SkullItem.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/SkullItem.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/HellfireTrophyItem.cpp"	# neoLegacy - HellFire trophy (placeable, 2026-11-30)
+  "${CMAKE_CURRENT_SOURCE_DIR}/HellfireTrophyItem.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/SnowItem.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/SnowItem.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/SnowballItem.cpp"
@@ -2263,6 +2265,8 @@ set(_MINECRAFT_WORLD_COMMON_NET_MINECRAFT_WORLD_LEVEL_TILE
   "${CMAKE_CURRENT_SOURCE_DIR}/SignTile.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/SkullTile.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/SkullTile.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/HellfireTrophyTile.cpp"	# neoLegacy - HellFire trophy (placeable, 2026-11-30)
+  "${CMAKE_CURRENT_SOURCE_DIR}/HellfireTrophyTile.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/SlimeTile.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/SlimeTile.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/SmoothStoneBrickTile.cpp"
@@ -2454,6 +2458,8 @@ set(_MINECRAFT_WORLD_COMMON_NET_MINECRAFT_WORLD_LEVEL_TILE_ENTITY
   "${CMAKE_CURRENT_SOURCE_DIR}/SignTileEntity.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/SkullTileEntity.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/SkullTileEntity.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/HellfireTrophyTileEntity.cpp"	# neoLegacy - HellFire trophy (placeable, 2026-11-30)
+  "${CMAKE_CURRENT_SOURCE_DIR}/HellfireTrophyTileEntity.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/TheEndPortalTileEntity.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/TheEndPortalTileEntity.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/TileEntity.cpp"

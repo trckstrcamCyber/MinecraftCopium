@@ -504,6 +504,7 @@ set(_MINECRAFT_SERVER_COMMON_ROOT
   "${_MS_SRC}/../Minecraft.Client/SkeletonRenderer.cpp"
   "${_MS_SRC}/../Minecraft.Client/SkiModel.cpp"
   "${_MS_SRC}/../Minecraft.Client/SkullTileRenderer.cpp"
+  "${_MS_SRC}/../Minecraft.Client/HellfireTrophyTileRenderer.cpp"	# neoLegacy - HellFire trophy (placeable, 2026-11-30)
   "${_MS_SRC}/../Minecraft.Client/SlideButton.cpp"
   "${_MS_SRC}/../Minecraft.Client/SlimeModel.cpp"
   "${_MS_SRC}/../Minecraft.Client/SlimeRenderer.cpp"

@@ -8,6 +8,7 @@
 #include "GoatHornItem.h"
 #include "CrossbowItem.h"
 #include "SpyglassItem.h"
+#include "HellfireTrophyItem.h"	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
 
 #include "net.minecraft.locale.h"
 #include "net.minecraft.world.h"
@@ -452,7 +453,7 @@ void Item::staticCtor()
         ->setBaseItemTypeAndMaterial(eBaseItemType_treasure, eMaterial_ender)
         ->setIconName(L"cinder_sigil")->setDescriptionId(IDS_ITEM_CINDER_SIGIL)
         ->setUseDescriptionId(IDS_DESC_CINDER_SIGIL)->setMaxStackSize(16);
-    Item::hellfire_trophy = (new Item(hellfire_trophy_Id - 256))
+    Item::hellfire_trophy = (new HellfireTrophyItem(hellfire_trophy_Id - 256))
         ->setBaseItemTypeAndMaterial(eBaseItemType_treasure, eMaterial_ender)
         ->setIconName(L"hellfire_trophy")->setDescriptionId(IDS_ITEM_HELLFIRE_TROPHY)
         ->setUseDescriptionId(IDS_DESC_HELLFIRE_TROPHY)->setMaxStackSize(1);
