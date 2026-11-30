@@ -41,6 +41,9 @@ private:
     int attackCooldown;
     int attackTelegraph;
     int activeAttack;
+    int rangedCooldown;      // ticks until the next aiStep ranged volley
+    int groundPoundDwell;    // consecutive ticks the target has been inside pound range
+    int groundPoundCooldown; // ticks until the pound can fire again
     bool cataclysmUsed;
     void beginSpecialAttack();
     void resolveSpecialAttack();

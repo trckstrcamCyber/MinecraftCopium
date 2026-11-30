@@ -19,6 +19,15 @@
 #include "SoundTypes.h"
 #include "net.minecraft.world.entity.player.h"
 
+// Boss-attack tuning knobs (Nov 29). Plain values Cameron can ask to retune;
+// none of them is load-bearing for the goal system.
+static const int RANGED_VOLLEY_TICKS = 38;         // ~1.9 s between volleys
+static const float GROUND_POUND_RADIUS = 3.5f;     // blocks; melee reach is ~3.2
+static const int GROUND_POUND_DWELL_TICKS = 40;    // 2 s inside the radius
+static const int GROUND_POUND_COOLDOWN_TICKS = 60; // 3 s before it can fire again
+static const float GROUND_POUND_DAMAGE = 8.0f;     // cf. slam 10, rush 8
+static const double GROUND_POUND_KNOCKBACK = 2.0;  // cf. slam 1.8, cataclysm 2.2
+
 HellFireBoss::HellFireBoss(Level *level) : Monster(level)
 {
     defineSynchedData();
@@ -35,16 +44,21 @@ HellFireBoss::HellFireBoss(Level *level) : Monster(level)
     attackCooldown = 100;
     attackTelegraph = 0;
     activeAttack = 0;
+    rangedCooldown = RANGED_VOLLEY_TICKS;
+    groundPoundDwell = 0;
+    groundPoundCooldown = 0;
     cataclysmUsed = false;
     goalSelector.addGoal(0, new FloatGoal(this));
-    // No MeleeAttackGoal on purpose: it outranked the ranged goal (both need
-    // the Move+Look flags, and GoalSelector never starts a lower-priority
-    // goal while a higher-priority one holds those flags), and a path to the
-    // player almost always exists in the arena — so the ranged goal starved
-    // and the boss could only hit on contact. Close range is already covered
-    // by the damageNearby pulses (slam/rush/chains/wave/cataclysm). The ranged
-    // goal below is now the primary attack (Blaze pattern).
-    goalSelector.addGoal(3, new RangedAttackGoal(this, this, 1.0, 38, 16.0f));
+    // Melee is the only Move+Look attack goal: it owns the approach and the
+    // close-range hits (ATTACK_DAMAGE 12/15 via doHurtTarget). Shooting is
+    // driven from aiStep below, not by a RangedAttackGoal — two Move+Look
+    // attack goals cannot coexist (GoalSelector::canCoExist fails when their
+    // flags overlap), so whichever goal starts first starves the other:
+    // melee at 2 starved ranged in builds #51-#56, and the reverse swap
+    // (ranged 2, melee 3) just flips it, because RangedAttackGoal::canUse
+    // only needs a target and never stops while one exists. One goal plus
+    // aiStep shooting gives the boss both attacks at every range.
+    goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0f, false));
     goalSelector.addGoal(6, new LookAtPlayerGoal(this, typeid(Player), 24.0f));
     goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     targetSelector.addGoal(1, new HurtByTargetGoal(this, false));
@@ -293,6 +307,59 @@ void HellFireBoss::aiStep()
     {
         beginSpecialAttack();
         attackCooldown = soul ? 105 : 125;
+    }
+    // Ranged volleys and the Wildfire ground pound are driven here, not by
+    // goals (see the ctor comment): this lets the boss shoot at any range
+    // while the melee goal owns the approach and close-range hits.
+    shared_ptr<LivingEntity> attackTarget = getTarget();
+    if (attackTarget != nullptr && attackTarget->isAlive())
+    {
+        // Shooting has no range gate — the boss fires whenever it can see
+        // the target. Target acquisition is already bounded by FOLLOW_RANGE
+        // (40), so "any range" means anywhere in the arena. Cadence 38
+        // ticks (~1.9 s) matches the old RangedAttackGoal interval.
+        if (--rangedCooldown <= 0)
+        {
+            if (getSensing()->canSee(attackTarget))
+                performRangedAttack(attackTarget, 1.0f);
+            rangedCooldown = RANGED_VOLLEY_TICKS;
+        }
+        // Wildfire ground pound: standing inside pound range for the full
+        // dwell gets the player knocked back and hurt, so face-tank
+        // spam-clicking stops working. The dwell itself is the warning —
+        // back off inside 2 s and nothing happens. Soulfire has no pound
+        // (flank teleport + fan cover close range instead).
+        if (!soul)
+        {
+            if (groundPoundCooldown > 0)
+            {
+                --groundPoundCooldown;
+                groundPoundDwell = 0;
+            }
+            else if (distanceToSqr(attackTarget->x, attackTarget->bb->y0, attackTarget->z)
+                <= GROUND_POUND_RADIUS * GROUND_POUND_RADIUS)
+            {
+                if (++groundPoundDwell >= GROUND_POUND_DWELL_TICKS)
+                {
+                    damageNearby(GROUND_POUND_RADIUS, GROUND_POUND_DAMAGE,
+                        GROUND_POUND_KNOCKBACK, false, true);
+                    playSound(eSoundType_RANDOM_EXPLODE, 1.0f, 1.0f);
+                    for (int i = 0; i < 24; ++i)
+                        level->addParticle(eParticleType_mobSpell,
+                            x + random->nextGaussian() * 2.0, y + 0.15,
+                            z + random->nextGaussian() * 2.0, 1.0f, 0.5f, 0.0f);
+                    groundPoundDwell = 0;
+                    groundPoundCooldown = GROUND_POUND_COOLDOWN_TICKS;
+                }
+            }
+            else groundPoundDwell = 0;
+        }
+        else groundPoundDwell = 0;
+    }
+    else
+    {
+        rangedCooldown = RANGED_VOLLEY_TICKS;
+        groundPoundDwell = 0;
     }
     if (--anchorScanCooldown <= 0)
     {

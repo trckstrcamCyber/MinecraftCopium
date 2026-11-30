@@ -435,28 +435,6 @@ void ItemRenderer::renderGuiItem(Font *font, Textures *textures, shared_ptr<Item
 		return;
 	}
 
-	// HellFire trophy: a mini Soulfire boss in the inventory/Creative slot,
-	// same framing idiom as the skull branch (dragon head precedent: bigger
-	// models get an extra scale here). The model spans ~34px tall at 1/16
-	// scale, so 0.5 makes it ~1 block tall in the 16px slot. Slot framing
-	// is a tuning knob — check in game and adjust the translate if it sits
-	// high/low in the slot.
-	if (itemId == Item::hellfire_trophy_Id)
-	{
-		static ResourceLocation soulfireLocation(TN_MOB_HELLFIRE_SOULFIRE);
-		glPushMatrix();
-		glTranslatef(x, y, 0.0f);
-		glScalef(16.0f * fScaleX, 16.0f * fScaleY, 1.0f);
-		glTranslatef(0.5f, 0.725f, 0.0f);
-		glRotatef(180.0f - 30.0f, 1.0f, 0.0f, 0.0f);
-		glRotatef(-45.0f, 0.0f, 1.0f, 0.0f);
-		glScalef(0.5f, 0.5f, 0.5f);
-		bindTexture(&soulfireLocation);
-		HellFireModel::getTrophyModel()->renderSoulfireTrophy(1.0f / 16.0f, useCompiled);
-		glPopMatrix();
-		return;
-	}
-
 	if (dynamic_cast<BannerItem*>(item->getItem()) != nullptr && BannerRenderer::instance != nullptr)
 	{
 		int baseColor = item->getAuxValue() & 15;
