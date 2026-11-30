@@ -31,4 +31,14 @@ public:
     virtual void setupAnim(float time, float r, float bob, float yRot, float xRot,
                            float scale, shared_ptr<Entity> entity,
                            unsigned int uiBitmaskOverrideAnim = 0);
+
+    // Trophy render: the Soulfire form only, in its constructor base pose.
+    // render() picks the form from the boss entity's phase (null renders
+    // Wildfire), so the trophy item needs this phase-independent entry point.
+    void renderSoulfireTrophy(float scale, bool usecompiled);
+
+    // Shared mini-boss model used to render the trophy item in 3D (inventory,
+    // hand, drops). Lazily created on first use so the GL display lists are
+    // built after GL init.
+    static HellFireModel *getTrophyModel();
 };

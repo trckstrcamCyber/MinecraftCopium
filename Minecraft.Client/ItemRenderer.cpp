@@ -5,6 +5,8 @@
 #include "EntityRenderDispatcher.h"
 #include "SkullTileRenderer.h"
 #include "BannerRenderer.h"
+#include "HellFireModel.h"
+#include "Textures.h"
 #include "../Minecraft.World/SkullItem.h"
 #include "../Minecraft.World/BannerItem.h"
 #include "../Minecraft.World/Facing.h"
@@ -96,6 +98,17 @@ void ItemRenderer::render(shared_ptr<Entity> _itemEntity, double x, double y, do
 		glRotatef(spin, 0, 1, 0);
 		glScalef(0.5f, 0.5f, 0.5f);
 		SkullTileRenderer::instance->renderSkull(-0.5f, -0.25f, -0.5f, Facing::UP, 0.0f, item->getAuxValue(), extra);
+	}
+	else if (item->id == Item::hellfire_trophy_Id)
+	{
+		// HellFire trophy: a mini Soulfire boss (~1 block) instead of the flat
+		// icon. Same 0.5 scale as the skull branch; feet at the item position,
+		// like a tiny statue standing where it dropped.
+		static ResourceLocation soulfireLocation(TN_MOB_HELLFIRE_SOULFIRE);
+		glRotatef(spin, 0, 1, 0);
+		glScalef(0.5f, 0.5f, 0.5f);
+		bindTexture(&soulfireLocation);
+		HellFireModel::getTrophyModel()->renderSoulfireTrophy(1.0f / 16.0f, true);
 	}
 	else if (dynamic_cast<BannerItem*>(item->getItem()) != nullptr && BannerRenderer::instance != nullptr)
 	{
@@ -418,6 +431,28 @@ void ItemRenderer::renderGuiItem(Font *font, Textures *textures, shared_ptr<Item
 			glTranslatef(0.0f, -0.25f, 0.0f);
 		}
 		SkullTileRenderer::instance->renderSkull(-0.5f, 0.0f, -0.5f, Facing::UP, 0.0f, itemAuxValue, extra);
+		glPopMatrix();
+		return;
+	}
+
+	// HellFire trophy: a mini Soulfire boss in the inventory/Creative slot,
+	// same framing idiom as the skull branch (dragon head precedent: bigger
+	// models get an extra scale here). The model spans ~34px tall at 1/16
+	// scale, so 0.5 makes it ~1 block tall in the 16px slot. Slot framing
+	// is a tuning knob — check in game and adjust the translate if it sits
+	// high/low in the slot.
+	if (itemId == Item::hellfire_trophy_Id)
+	{
+		static ResourceLocation soulfireLocation(TN_MOB_HELLFIRE_SOULFIRE);
+		glPushMatrix();
+		glTranslatef(x, y, 0.0f);
+		glScalef(16.0f * fScaleX, 16.0f * fScaleY, 1.0f);
+		glTranslatef(0.5f, 0.725f, 0.0f);
+		glRotatef(180.0f - 30.0f, 1.0f, 0.0f, 0.0f);
+		glRotatef(-45.0f, 0.0f, 1.0f, 0.0f);
+		glScalef(0.5f, 0.5f, 0.5f);
+		bindTexture(&soulfireLocation);
+		HellFireModel::getTrophyModel()->renderSoulfireTrophy(1.0f / 16.0f, useCompiled);
 		glPopMatrix();
 		return;
 	}

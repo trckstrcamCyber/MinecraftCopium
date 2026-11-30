@@ -37,7 +37,13 @@ HellFireBoss::HellFireBoss(Level *level) : Monster(level)
     activeAttack = 0;
     cataclysmUsed = false;
     goalSelector.addGoal(0, new FloatGoal(this));
-    goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0f, false));
+    // No MeleeAttackGoal on purpose: it outranked the ranged goal (both need
+    // the Move+Look flags, and GoalSelector never starts a lower-priority
+    // goal while a higher-priority one holds those flags), and a path to the
+    // player almost always exists in the arena — so the ranged goal starved
+    // and the boss could only hit on contact. Close range is already covered
+    // by the damageNearby pulses (slam/rush/chains/wave/cataclysm). The ranged
+    // goal below is now the primary attack (Blaze pattern).
     goalSelector.addGoal(3, new RangedAttackGoal(this, this, 1.0, 38, 16.0f));
     goalSelector.addGoal(6, new LookAtPlayerGoal(this, typeid(Player), 24.0f));
     goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -224,7 +230,7 @@ void HellFireBoss::resolveSpecialAttack()
     }
     case 3: // Ember burst
         for (int i = 0; i < 3; ++i)
-            performRangedAttack(getTarget(), 1.0f);
+            fireSmallFireballAt(getTarget());
         break;
     case 4: // Soul Chains
         damageNearby(4.5f, 9.0f, 1.0, false, true);
@@ -234,7 +240,7 @@ void HellFireBoss::resolveSpecialAttack()
         break;
     case 5: // Wraith Orbs
         for (int i = 0; i < 5; ++i)
-            performRangedAttack(getTarget(), 1.0f);
+            fireSmallFireballAt(getTarget());
         break;
     case 6: // Soulfire Wave
         damageNearby(8.0f, 11.0f, 1.5, false, true);
@@ -339,17 +345,49 @@ void HellFireBoss::aiStep()
     }
 }
 
+void HellFireBoss::fireSmallFireballAt(shared_ptr<LivingEntity> target)
+{
+    if (target == nullptr || level->isClientSide) return;
+    fireSmallFireball(target,
+        target->x - x,
+        target->y + target->getHeadHeight() - (y + getHeadHeight()),
+        target->z - z);
+}
+
+void HellFireBoss::fireSmallFireball(shared_ptr<LivingEntity> target, double dx, double dy, double dz)
+{
+    if (target == nullptr || level->isClientSide) return;
+    shared_ptr<LivingEntity> self = dynamic_pointer_cast<LivingEntity>(shared_from_this());
+    shared_ptr<SmallFireball> shot = std::make_shared<SmallFireball>(level, self, dx, dy, dz);
+    shot->setPos(x, y + getHeadHeight(), z);
+    level->addEntity(shot);
+}
+
 void HellFireBoss::performRangedAttack(shared_ptr<LivingEntity> target, float power)
 {
     if (target == nullptr || level->isClientSide) return;
     double dx = target->x - x;
     double dy = target->y + target->getHeadHeight() - (y + getHeadHeight());
     double dz = target->z - z;
-    shared_ptr<LivingEntity> self = dynamic_pointer_cast<LivingEntity>(shared_from_this());
-    shared_ptr<SmallFireball> shot = std::make_shared<SmallFireball>(level, self, dx, dy, dz);
-    shot->setPos(x, y + getHeadHeight(), z);
-    level->addEntity(shot);
-    if (getPhase() == SOULFIRE)
+    bool soul = getPhase() == SOULFIRE;
+    if (soul)
+    {
+        // Soulfire fan: centre shot plus two fanned out by a fixed angle, so
+        // the volley stays dodgeable by sidestepping instead of tracking the
+        // player. (The timed specials still fire single shots via
+        // fireSmallFireballAt, so Wraith Orbs stays 5 shots, not 15.)
+        const float spread = 0.14f; // radians either side of the centre shot
+        const float c = Mth::cos(spread), s = Mth::sin(spread);
+        fireSmallFireball(target, dx * c - dz * s, dy, dx * s + dz * c);
+        fireSmallFireball(target, dx, dy, dz);
+        fireSmallFireball(target, dx * c + dz * s, dy, -dx * s + dz * c);
+    }
+    else
+    {
+        fireSmallFireball(target, dx, dy, dz);
+    }
+    playSound(soul ? eSoundType_MOB_WITHER_SHOOT : eSoundType_MOB_GHAST_FIREBALL, 1.0f, soul ? 0.9f : 1.0f);
+    if (soul)
         for (int i = 0; i < 8; ++i)
             level->addParticle(eParticleType_mobSpell, x, y + getHeadHeight(), z, 0.16f, 0.72f, 1.0f);
 }

@@ -129,6 +129,21 @@ Stat *CommonStats::get_completeTheEnd() { return Stats::completeTheEnd; }
 
 Stat *CommonStats::get_enteredBiome(int biomeId)
 {
+	// Nether-entry crash fix (Nov 29): Stats::biomesVisisted only covers biome ids
+	// 0..169 (built as StatArray(170) in Stats.cpp), but the Charred Wastes biome
+	// added by the HellFire completion delta is id 170. Indexing it read one Stat*
+	// past the array and awardStat then dereferenced the garbage pointer
+	// (page fault on read of 0xFDFDFE35 in ServerPlayer::awardStat, ServerPlayer.cpp:1760).
+	// Return null for ids with no stat; awardStat already treats null as "skip".
+	// NOTE: do NOT "fix" this by growing the array in place — StatsCounter::save
+	// writes stat values positionally in Stats::all order, so inserting 87 more
+	// stats here would shift every later stat's save slot and misalign existing
+	// profile saves. A biomesVisited.170 stat, if ever wanted, must be appended
+	// at the END of the registration order with its own lookup.
+	if (biomeId < 0 || (unsigned int)biomeId >= Stats::biomesVisisted.length)
+	{
+		return nullptr;
+	}
 #if (defined _EXTENDED_ACHIEVEMENTS) && (!defined _XBOX_ONE)
 	return Stats::biomesVisisted[biomeId];
 #else

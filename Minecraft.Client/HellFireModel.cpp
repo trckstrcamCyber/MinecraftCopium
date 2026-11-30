@@ -148,6 +148,21 @@ int HellFireModel::modelVersion()
     return 2;
 }
 
+void HellFireModel::renderSoulfireTrophy(float scale, bool usecompiled)
+{
+    // Trophy pose: the Soulfire base pose from the constructor (shields at
+    // rest). No idle animation — the item renderers rotate the whole model
+    // instead, and this instance is never driven by a live boss's setupAnim.
+    soulfireRoot->render(scale, usecompiled);
+}
+
+HellFireModel *HellFireModel::getTrophyModel()
+{
+    static HellFireModel *model = nullptr;
+    if (model == nullptr) model = new HellFireModel();
+    return model;
+}
+
 void HellFireModel::render(shared_ptr<Entity> entity, float time, float r, float bob,
                            float yRot, float xRot, float scale, bool usecompiled)
 {

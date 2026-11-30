@@ -13,6 +13,7 @@
 #include "MultiPlayerLevel.h"
 #include "SkullTileRenderer.h"
 #include "BannerRenderer.h"
+#include "HellFireModel.h"
 #include "../Minecraft.World/BannerItem.h"
 #include "../Minecraft.World/Facing.h"
 #include "../Minecraft.World/net.minecraft.world.item.h"
@@ -344,6 +345,25 @@ void ItemInHandRenderer::renderItem(shared_ptr<LivingEntity> mob, shared_ptr<Ite
 		glRotatef(-20, 0, 0, 1); 
 		SkullTileRenderer::instance->renderSkull(-1.0f, -0.9f, 0.0f, Facing::UP, 0.0f, item->getAuxValue(), extra);
 		glScalef(0.5f, 0.5f, 0.5f);
+		glPopMatrix();
+		return;
+	}
+
+	if (item->id == Item::hellfire_trophy_Id)
+	{
+		// HellFire trophy in hand: the mini Soulfire boss, same rotations as
+		// the skull branch. The -0.5 Y translate centres the model (feet at
+		// the origin, ~1 block tall after the 0.5 scale) on the hand position.
+		// Hand framing is a tuning knob — check in game.
+		static ResourceLocation soulfireLocation(TN_MOB_HELLFIRE_SOULFIRE);
+		glRotatef(-45, 1, 1, 0);
+		glRotatef(-70, 0, 1, 0); // lower = rotate left
+		glRotatef(5, 1, 0, 0);
+		glRotatef(-20, 0, 0, 1);
+		glTranslatef(0.0f, -0.5f, 0.0f);
+		glScalef(0.5f, 0.5f, 0.5f);
+		minecraft->textures->bindTexture(&soulfireLocation);
+		HellFireModel::getTrophyModel()->renderSoulfireTrophy(1.0f / 16.0f, true);
 		glPopMatrix();
 		return;
 	}

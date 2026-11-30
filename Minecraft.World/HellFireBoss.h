@@ -45,4 +45,8 @@ private:
     void beginSpecialAttack();
     void resolveSpecialAttack();
     void damageNearby(float radius, float damage, double knockback, bool ignite, bool verticalLaunch);
+    // Single aimed SmallFireball (5 damage + 5s fire) at the target's head.
+    void fireSmallFireballAt(shared_ptr<LivingEntity> target);
+    // Low-level shot along an explicit direction (used by the Soulfire fan).
+    void fireSmallFireball(shared_ptr<LivingEntity> target, double dx, double dy, double dz);
 };
