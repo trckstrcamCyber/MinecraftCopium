@@ -2563,8 +2563,33 @@ if (cmd == L"tp" || cmd == L"teleport")
 
 		if (pos != nullptr)
 		{
-			info(L"The nearest " + displayName + L" is at " +
-				to_wstring(pos->x) + L", " + to_wstring(pos->y) + L", " + to_wstring(pos->z));
+			// neoLegacy - /locate verification (Option B): for the Pyreheart Sanctum, verify the
+			// structure is actually there before reporting its position. The registry position is
+			// a pure function of the world seed, so a sanctum chunk generated before the feature
+			// landed (build #51) still reports a position even though no blocks were ever placed.
+			// The Pyreheart Altar (tile 2357) sits at the structure centre, Y 57, so it is the
+			// anchor: the locator position is the centre (cx, 62, cz), so the altar is at
+			// (pos->x, 57, pos->z). Only check when the chunk is currently loaded — if it is not
+			// loaded, report the position as before (the structure will appear when the chunk is
+			// visited); if it is loaded and the altar is absent, the structure is stale, so
+			// report that instead of the position. getTile on an unloaded chunk returns air
+			// (emptyChunk), so the hasChunk gate is required — without it every unloaded chunk
+			// would read as missing.
+			bool present = true;
+			if (featureKey == LargeFeature::PYREHEART_SANCTUM && world->hasChunk(pos->x >> 4, pos->z >> 4))
+			{
+				if (world->getTile(pos->x, 57, pos->z) != Tile::pyreheart_altar_Id)
+					present = false;
+			}
+			if (present)
+			{
+				info(L"The nearest " + displayName + L" is at " +
+					to_wstring(pos->x) + L", " + to_wstring(pos->y) + L", " + to_wstring(pos->z));
+			}
+			else
+			{
+				warn(L"The nearest " + displayName + L" is not present at its expected location. It was likely generated before the Sanctum was added.");
+			}
 			delete pos;
 		}
 		else
