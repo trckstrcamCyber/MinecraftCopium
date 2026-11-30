@@ -9281,6 +9281,8 @@ wstring CMinecraftApp::getEntityName(eINSTANCEOF type)
 		return app.GetString(IDS_WITCH);
 	case eTYPE_WITHERBOSS:
 		return app.GetString(IDS_WITHER);
+	case eTYPE_HELLFIRE:
+		return app.GetString(IDS_HELLFIRE_BOSS);
 	case eTYPE_BAT:
 		return app.GetString(IDS_BAT);
 	case eTYPE_RABBIT:
