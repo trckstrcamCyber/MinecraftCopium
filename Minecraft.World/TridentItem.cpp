@@ -34,7 +34,8 @@ void TridentItem::releaseUsing(shared_ptr<ItemInstance> itemInstance, Level *lev
 	itemInstance->hurtAndBreak(1, player);
 	shared_ptr<Arrow> projectile = std::make_shared<Arrow>(level, player, power * 2.0f);
 	projectile->setTridentItem(tridentItemId, itemInstance->getDamageValue());
-	projectile->setBaseDamage(thrownDamage);
+	// Arrow's damage is speed * baseDamage; at full charge its speed is 3.0.
+	projectile->setBaseDamage(thrownDamage / 3.0f);
 	projectile->setKnockback(1);
 	projectile->pickup = player->abilities.instabuild
 		? Arrow::PICKUP_CREATIVE_ONLY : Arrow::PICKUP_ALLOWED;
