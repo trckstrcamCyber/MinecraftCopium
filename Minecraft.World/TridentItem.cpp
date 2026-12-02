@@ -1,0 +1,46 @@
+#include "stdafx.h"
+#include "net.minecraft.world.item.h"
+#include "net.minecraft.world.entity.projectile.h"
+#include "net.minecraft.world.entity.player.h"
+#include "net.minecraft.world.level.h"
+#include "TridentItem.h"
+#include "SoundTypes.h"
+
+TridentItem::TridentItem(int id, const Tier *tier, float thrownDamage)
+	: WeaponItem(id - 256, tier), tridentItemId(id), thrownDamage(thrownDamage)
+{
+	maxStackSize = 1;
+}
+
+UseAnim TridentItem::getUseAnimation(shared_ptr<ItemInstance> itemInstance)
+{
+	return UseAnim_bow;
+}
+
+void TridentItem::releaseUsing(shared_ptr<ItemInstance> itemInstance, Level *level, shared_ptr<Player> player, int durationLeft)
+{
+	if (itemInstance == nullptr || level == nullptr || player == nullptr) return;
+
+	const int drawTicks = getUseDuration(itemInstance) - durationLeft;
+	if (drawTicks < MIN_DRAW_TICKS) return;
+	if (itemInstance->getDamageValue() + 1 >= itemInstance->getMaxDamage()) return;
+	if (level->isClientSide) return;
+
+	float power = drawTicks / 20.0f;
+	power = ((power * power) + power * 2.0f) / 3.0f;
+	if (power < 0.1f) return;
+	if (power > 1.0f) power = 1.0f;
+
+	itemInstance->hurtAndBreak(1, player);
+	shared_ptr<Arrow> projectile = std::make_shared<Arrow>(level, player, power * 2.0f);
+	projectile->setTridentItem(tridentItemId, itemInstance->getDamageValue());
+	projectile->setBaseDamage(thrownDamage);
+	projectile->setKnockback(1);
+	projectile->pickup = player->abilities.instabuild
+		? Arrow::PICKUP_CREATIVE_ONLY : Arrow::PICKUP_ALLOWED;
+
+	level->addEntity(projectile);
+	level->playSound(player->x, player->y, player->z, eSoundType_RANDOM_BOW, 1.0f, 1.0f);
+	if (!player->abilities.instabuild)
+		player->inventory->setItem(player->inventory->selected, nullptr);
+}
