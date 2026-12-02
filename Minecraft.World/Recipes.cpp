@@ -1781,7 +1781,7 @@ void Recipes::_compileRecipes()
 		L" G ", //
 
 		L'P', Item::paper, L'G', Item::gunpowder,
-		L'D');
+		L'V');
 
 	addShapedRecipy(new ItemInstance(Item::firework_charge,1), //
 		L"sscicig",
@@ -1789,7 +1789,7 @@ void Recipes::_compileRecipes()
 		L" G ", //
 
 		L'D', Item::dye, L'G', Item::gunpowder,
-		L'D');
+		L'V');
 
 	addShapedRecipy(new ItemInstance(Item::firework_charge,1), //
 		L"sscicig",
@@ -1797,7 +1797,7 @@ void Recipes::_compileRecipes()
 		L" C ", //
 
 		L'D', Item::dye, L'C', Item::firework_charge,
-		L'D');
+		L'V');
 
 	// neoLegacy - Complex Table: "4 sand + 4 gravel + 1 dye -> 8 concrete powder" for all
 	// 16 colors. Index 0-15 is BOTH the dye's aux value and Tile::concrete_powder's own
