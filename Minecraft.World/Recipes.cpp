@@ -125,6 +125,15 @@ void Recipes::_compileRecipes()
 		L'#', Tile::wood,
 		L'S');
 
+	// neoLegacy - Bone Torch: bone above a stick, available at a normal workbench.
+	addShapedRecipy(new ItemInstance(Tile::boneTorch, 4), //
+		L"ssctg",
+		L"B", //
+		L"S", //
+		L'B', Item::bone, L'S', Item::stick,
+		L'S');
+
+
 	pToolRecipies->addRecipes(this);
 	pFoodRecipies->addRecipes(this);
 	pStructureRecipies->addRecipes(this);
@@ -172,6 +181,52 @@ void Recipes::_compileRecipes()
         L'R', Item::rose_gold_ingot,
         L'N', Item::netherite_stick,
         L'T');
+
+    // neoLegacy - Tiered throwable tridents are forged only at the Complex Table.
+    addShapedRecipy(new ItemInstance(Item::trident, 1), //
+        L"ssscicicig",
+        L"I I", //
+        L" I ", //
+        L" S ", //
+        L'I', Item::iron_ingot, L'S', Item::stick,
+        L'T');
+    addShapedRecipy(new ItemInstance(Item::copper_trident, 1), //
+        L"ssscicicig",
+        L"CCC", //
+        L" T ", //
+        L" C ", //
+        L'C', Item::copper_ingot, L'T', Item::trident,
+        L'T');
+    addShapedRecipy(new ItemInstance(Item::rose_gold_trident, 1), //
+        L"ssscicicig",
+        L"RRR", //
+        L" T ", //
+        L" R ", //
+        L'R', Item::rose_gold_ingot, L'T', Item::copper_trident,
+        L'T');
+    addShapedRecipy(new ItemInstance(Item::diamond_trident, 1), //
+        L"ssscicicig",
+        L"DDD", //
+        L" T ", //
+        L" D ", //
+        L'D', Item::diamond, L'T', Item::rose_gold_trident,
+        L'T');
+    addShapedRecipy(new ItemInstance(Item::netherite_trident, 1), //
+        L"ssscicicig",
+        L" N ", //
+        L" T ", //
+        L" N ", //
+        L'N', Item::netherite_ingot, L'T', Item::diamond_trident,
+        L'T');
+
+    // neoLegacy - Super Gel: two Slime Blocks and two Jelly Blocks in a 2x2.
+    addShapedRecipy(new ItemInstance(Tile::superGelBlock, 1), //
+        L"ssscicicig",
+        L"SJ", //
+        L"JS", //
+        L'S', Tile::slimeBlock, L'J', Tile::jellyBlock,
+        L'T');
+
 
 	addShapedRecipy(new ItemInstance(Tile::enchantTable, 1), //
 		L"sssctcicig",
@@ -2317,6 +2372,12 @@ bool Recipes::isComplexOnly(Recipy *r)
 		|| result->id == Item::flintlock_iron_Id
 		|| result->id == Item::flintlock_gold_Id
 		|| result->id == Item::mace_Id			// neoLegacy - Mace
+		|| result->id == Item::trident_Id
+		|| result->id == Item::copper_trident_Id
+		|| result->id == Item::rose_gold_trident_Id
+		|| result->id == Item::diamond_trident_Id
+		|| result->id == Item::netherite_trident_Id
+		|| result->id == Tile::super_gel_block_Id	// neoLegacy - Super Gel
 		|| result->id == Item::jdemon_sword_Id	// HellFire: JDemon's Edge is Complex-Table-only
 		|| result->id == Item::ice_ball_Id		// neoLegacy - Ice Ball <-> Ice
 		|| result->id == Tile::ice_Id
