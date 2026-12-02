@@ -27,6 +27,8 @@ private:
 	static const int FLAG_CRIT = 1;
 	static const int ID_ARROW_TYPE = 17;
 	static const int ID_POTION = 18;
+	static const int ID_TRIDENT_ITEM = 19;
+	static const int ID_TRIDENT_DAMAGE = 20;
 
 private:
 	int xTile;
@@ -105,6 +107,10 @@ public:
 	shared_ptr<ItemInstance> getPickupItem();
 	static bool isArrowItem(int itemId);
 	void setCustomEffect(int effectId, int duration, int amplifier);
+	void setTridentItem(int itemId, int damage);
+	bool isTrident();
+	int getTridentItemId();
+	int getTridentDamage();
 
 private:
 	void applyArrowEffects(shared_ptr<LivingEntity> mob);
