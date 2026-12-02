@@ -409,6 +409,8 @@ HalfSlabTile *Tile::concrete_slab_half = nullptr;
 HalfSlabTile *Tile::concrete_slab_full = nullptr;
 Tile *Tile::complexTable = nullptr;	// neoLegacy - Complex Table
 Tile *Tile::jellyBlock = nullptr;	// neoLegacy - Jelly Block
+Tile *Tile::boneTorch = nullptr;	// neoLegacy - Bone Torch
+Tile *Tile::superGelBlock = nullptr;	// neoLegacy - Super Gel Block
 
 
 Tile* Tile::barrier = nullptr;
@@ -668,6 +670,12 @@ void Tile::staticCtor()
 	Tile::mossyCobblestone = (new Tile(48, Material::stone))									->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(2.0f)->setExplodeable(10)->setSoundType(Tile::SOUND_STONE)->setIconName(L"cobblestone_mossy")->setDescriptionId(IDS_TILE_STONE_MOSS)->setUseDescriptionId(IDS_DESC_MOSS_STONE);
 	Tile::obsidian = (new ObsidianTile(49))														->setDestroyTime(50.0f)->setExplodeable(2000)->setSoundType(Tile::SOUND_STONE)->setIconName(L"obsidian")->setDescriptionId(IDS_TILE_OBSIDIAN)->setUseDescriptionId(IDS_DESC_OBSIDIAN);
 	Tile::torch = (new TorchTile(50))															->setBaseItemTypeAndMaterial(Item::eBaseItemType_torch,	Item::eMaterial_wood)->setDestroyTime(0.0f)->setLightEmission(15 / 16.0f)->setSoundType(Tile::SOUND_WOOD)->setIconName(L"torch_on")->setDescriptionId(IDS_TILE_TORCH)->setUseDescriptionId(IDS_DESC_TORCH)->disableMipmap();
+	// neoLegacy - Bone Torch reuses native TorchTile placement and light behavior.
+	Tile::boneTorch = (new TorchTile(bone_torch_Id))
+		->setBaseItemTypeAndMaterial(Item::eBaseItemType_torch, Item::eMaterial_wood)
+		->setDestroyTime(0.0f)->setLightEmission(15 / 16.0f)->setSoundType(Tile::SOUND_WOOD)
+		->setIconName(L"torch_on")->setDescriptionId(IDS_TILE_BONE_TORCH)
+		->setUseDescriptionId(IDS_DESC_BONE_TORCH)->disableMipmap();
 
 	Tile::fire = static_cast<FireTile *>(((new FireTile(51))->setDestroyTime(0.0f)->setLightEmission(1.0f)->setSoundType(Tile::SOUND_WOOD))->setIconName(L"fire")->setDescriptionId(IDS_TILE_FIRE)->setNotCollectStatistics()->setUseDescriptionId(-1));
 	Tile::mobSpawner = (new MobSpawnerTile(52))								->setDestroyTime(5.0f)->setSoundType(Tile::SOUND_METAL)->setIconName(L"mob_spawner")->setDescriptionId(IDS_TILE_MOB_SPAWNER)->setNotCollectStatistics()->setUseDescriptionId(IDS_DESC_MOB_SPAWNER);
@@ -1020,6 +1028,14 @@ void Tile::staticCtor()
         ->setIconName(L"jelly_block")
         ->setDescriptionId(IDS_TILE_JELLY_BLOCK)
         ->setUseDescriptionId(IDS_DESC_JELLY_BLOCK);
+
+    // neoLegacy - Super Gel inherits SlimeTile's bounce response and reuses Jelly Block art.
+    Tile::superGelBlock = (new SlimeTile(super_gel_block_Id))
+        ->setBaseItemTypeAndMaterial(Item::eBaseItemType_block, Item::eMaterial_slime)
+        ->setSoundType(Tile::SOUND_SLIME)
+        ->setIconName(L"jelly_block")
+        ->setDescriptionId(IDS_TILE_SUPER_GEL_BLOCK)
+        ->setUseDescriptionId(IDS_DESC_SUPER_GEL_BLOCK);
 
     // Observer: full cube, 6-way facing, poll-based change detection.
     // Icon names match the 5 slots already reserved in
@@ -2622,3 +2638,5 @@ const int Tile::pyreheart_altar_Id;
 const int Tile::soul_anchor_Id;
 
 const int Tile::hellfire_trophy_Id;	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
+const int Tile::bone_torch_Id;
+const int Tile::super_gel_block_Id;
