@@ -18,6 +18,7 @@
 
 Cow::Cow(Level *level) : Animal( level )
 {
+	angryAiInstalled = false;
 	// 4J Stu - This function call had to be moved here from the Entity ctor to ensure that
 	// the derived version of the function is called
 	this->defineSynchedData();
@@ -35,6 +36,58 @@ Cow::Cow(Level *level) : Animal( level )
 	goalSelector.addGoal(5, new RandomStrollGoal(this, 1.0f));
 	goalSelector.addGoal(6, new LookAtPlayerGoal(this, typeid(Player), 6));
 	goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+}
+
+void Cow::defineSynchedData()
+{
+	Animal::defineSynchedData();
+	entityData->define(DATA_ANGRY, false);
+}
+
+bool Cow::isAngry()
+{
+	return entityData->getBoolean(DATA_ANGRY);
+}
+
+void Cow::becomeAngry(shared_ptr<LivingEntity> attacker)
+{
+	if (isAngry()) return;
+	entityData->set(DATA_ANGRY, true);
+	if (!angryAiInstalled)
+	{
+		goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.25f, true));
+		angryAiInstalled = true;
+	}
+	getAttribute(SharedMonsterAttributes::MAX_HEALTH)->setBaseValue(24.0f);
+	getAttribute(SharedMonsterAttributes::MOVEMENT_SPEED)->setBaseValue(0.34f);
+	getAttributes()->registerAttribute(SharedMonsterAttributes::ATTACK_DAMAGE)->setBaseValue(6.0f);
+	setHealth(min(getHealth() + 6.0f, getMaxHealth()));
+	if (attacker != nullptr) setTarget(attacker);
+}
+
+bool Cow::hurt(DamageSource *source, float dmg)
+{
+	bool damaged = Animal::hurt(source, dmg);
+	if (damaged && !level->isClientSide && !isAngry() && random->nextFloat() < 0.25f)
+	{
+		shared_ptr<LivingEntity> attacker = source == nullptr
+			? nullptr : dynamic_pointer_cast<LivingEntity>(source->getEntity());
+		becomeAngry(attacker);
+	}
+	return damaged;
+}
+
+void Cow::addAdditonalSaveData(CompoundTag *tag)
+{
+	Animal::addAdditonalSaveData(tag);
+	tag->putBoolean(L"AngryCow", isAngry());
+}
+
+void Cow::readAdditionalSaveData(CompoundTag *tag)
+{
+	Animal::readAdditionalSaveData(tag);
+	if (tag->contains(L"AngryCow") && tag->getBoolean(L"AngryCow"))
+		becomeAngry();
 }
 
 bool Cow::useNewAi()
