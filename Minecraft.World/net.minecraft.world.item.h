@@ -45,6 +45,7 @@
 #include "TileItem.h"
 #include "TilePlanterItem.h"
 #include "WeaponItem.h"
+#include "TridentItem.h"
 
 // 1.8.2
 #include "AuxDataTileItem.h"
