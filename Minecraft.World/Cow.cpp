@@ -21,6 +21,10 @@
 Cow::Cow(Level *level) : Animal( level )
 {
 	angryAiInstalled = false;
+	// 1-in-150 cows are secretly angry from birth; only those turn hostile
+	// when hit (see hurt()). Rolled here so spawned/bred/summoned cows all
+	// get it; readAdditionalSaveData overwrites it with the saved value on load.
+	secretlyAngry = (random->nextInt(150) == 0);
 	// 4J Stu - This function call had to be moved here from the Entity ctor to ensure that
 	// the derived version of the function is called
 	this->defineSynchedData();
@@ -71,7 +75,7 @@ void Cow::becomeAngry(shared_ptr<LivingEntity> attacker)
 bool Cow::hurt(DamageSource *source, float dmg)
 {
 	bool damaged = Animal::hurt(source, dmg);
-	if (damaged && !level->isClientSide && !isAngry() && random->nextFloat() < 0.25f)
+	if (damaged && !level->isClientSide && !isAngry() && secretlyAngry)
 	{
 		shared_ptr<LivingEntity> attacker = source == nullptr
 			? nullptr : dynamic_pointer_cast<LivingEntity>(source->getEntity());
@@ -84,6 +88,7 @@ void Cow::addAdditonalSaveData(CompoundTag *tag)
 {
 	Animal::addAdditonalSaveData(tag);
 	tag->putBoolean(L"AngryCow", isAngry());
+	tag->putBoolean(L"SecretlyAngryCow", secretlyAngry);
 }
 
 void Cow::readAdditionalSaveData(CompoundTag *tag)
@@ -91,6 +96,8 @@ void Cow::readAdditionalSaveData(CompoundTag *tag)
 	Animal::readAdditionalSaveData(tag);
 	if (tag->contains(L"AngryCow") && tag->getBoolean(L"AngryCow"))
 		becomeAngry();
+	if (tag->contains(L"SecretlyAngryCow"))
+		secretlyAngry = tag->getBoolean(L"SecretlyAngryCow");
 }
 
 bool Cow::useNewAi()

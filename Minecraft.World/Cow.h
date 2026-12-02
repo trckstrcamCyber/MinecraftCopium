@@ -25,6 +25,9 @@ public:
 protected:
 	static const int DATA_ANGRY = 14;
 	bool angryAiInstalled;
+	// 1-in-150 cows are secretly angry (rolled at spawn); only those turn
+	// hostile when hit. Not synced - the hurt check is server-side only.
+	bool secretlyAngry;
 	virtual void defineSynchedData();
 	virtual void registerAttributes();
 	virtual int getAmbientSound();
