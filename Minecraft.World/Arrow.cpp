@@ -139,6 +139,8 @@ void Arrow::defineSynchedData()
 	entityData->define(ID_FLAGS, static_cast<byte>(0));
 	entityData->define(ID_ARROW_TYPE, static_cast<byte>(TYPE_NORMAL));
 	entityData->define(ID_POTION, 0);
+	entityData->define(ID_TRIDENT_ITEM, 0);
+	entityData->define(ID_TRIDENT_DAMAGE, 0);
 }
 
 
@@ -320,6 +322,7 @@ void Arrow::tick()
 		}
 	}
 
+	bool tridentStuckToEntity = false;
 	if (res != nullptr)
 	{
 		if (res->entity != nullptr)
@@ -399,9 +402,25 @@ void Arrow::tick()
 				playSound( eSoundType_RANDOM_BOW_HIT, 1.0f, 1.2f / (random->nextFloat() * 0.2f + 0.9f));
 				if (res->entity->GetType() != eTYPE_ENDERDRAGON)
 				{
-					// neoLegacy - Piercing: the arrow flies on through pierceLevel extra mobs before it stops
-					piercedEntities.push_back(res->entity->entityId);
-					if (pierceLevel <= 0 || static_cast<int>(piercedEntities.size()) > pierceLevel) remove();
+					if (isTrident() && pickup != PICKUP_DISALLOWED)
+					{
+						// Stop at the entity collision point and let the player retrieve it.
+						double travel = sqrt(xd * xd + yd * yd + zd * zd);
+						double fraction = travel > 0.0001 ? min(1.0, nearest / travel) : 0.0;
+						x += xd * fraction; y += yd * fraction; z += zd * fraction;
+						xTile = static_cast<int>(floor(x)); yTile = static_cast<int>(floor(y)); zTile = static_cast<int>(floor(z));
+						lastTile = level->getTile(xTile, yTile, zTile);
+						lastData = level->getData(xTile, yTile, zTile);
+						inGround = true; shakeTime = 7; life = 0;
+						xd = yd = zd = 0.0;
+						tridentStuckToEntity = true;
+					}
+					else
+					{
+						// neoLegacy - Piercing: the arrow flies on through pierceLevel extra mobs before it stops
+						piercedEntities.push_back(res->entity->entityId);
+						if (pierceLevel <= 0 || static_cast<int>(piercedEntities.size()) > pierceLevel) remove();
+					}
 				}
 
 				// neoLegacy Added - Explosive
@@ -469,6 +488,12 @@ void Arrow::tick()
 	}
 	delete res;
 
+	if (tridentStuckToEntity)
+	{
+		setPos(x, y, z);
+		return;
+	}
+
 	if(isCritArrow())
 	{
 		for (int i = 0; i < 4; i++)
@@ -535,6 +560,11 @@ void Arrow::addAdditonalSaveData(CompoundTag *tag)
 	tag->putDouble(L"damage", baseDamage);
 	tag->putByte(L"ArrowType", static_cast<byte>(getArrowType()));
 	tag->putInt(L"Potion", getPotionValue());
+	if (isTrident())
+	{
+		tag->putInt(L"TridentItem", getTridentItemId());
+		tag->putInt(L"TridentDamage", getTridentDamage());
+	}
 	if (customEffectId >= 0)
 	{
 		tag->putInt(L"CustomEffect", customEffectId);
@@ -564,6 +594,7 @@ void Arrow::readAdditionalSaveData(CompoundTag *tag)
 		setArrowType(tag->getByte(L"ArrowType"), tag->getInt(L"Potion"));
 		if (tag->contains(L"CustomEffect")) setCustomEffect(tag->getInt(L"CustomEffect"), tag->getInt(L"CustomEffectDuration"), tag->getInt(L"CustomEffectAmplifier"));
 	}
+	if (tag->contains(L"TridentItem")) setTridentItem(tag->getInt(L"TridentItem"), tag->getInt(L"TridentDamage"));
 
 	if (tag->contains(L"pierce")) pierceLevel = static_cast<int>(tag->getByte(L"pierce"));
 	if (tag->contains(L"torch")) torchArrow = tag->getByte(L"torch") == 1;
@@ -686,8 +717,19 @@ void Arrow::setFromItem(shared_ptr<ItemInstance> item)
 	}
 }
 
+void Arrow::setTridentItem(int itemId, int damage)
+{
+	entityData->set(ID_TRIDENT_ITEM, itemId);
+	entityData->set(ID_TRIDENT_DAMAGE, damage);
+}
+
+bool Arrow::isTrident() { return entityData->getInteger(ID_TRIDENT_ITEM) > 0; }
+int Arrow::getTridentItemId() { return entityData->getInteger(ID_TRIDENT_ITEM); }
+int Arrow::getTridentDamage() { return entityData->getInteger(ID_TRIDENT_DAMAGE); }
+
 shared_ptr<ItemInstance> Arrow::getPickupItem()
 {
+	if (isTrident()) return std::make_shared<ItemInstance>(getTridentItemId(), 1, getTridentDamage());
 	switch (getArrowType())
 	{
 	case TYPE_SPECTRAL:
