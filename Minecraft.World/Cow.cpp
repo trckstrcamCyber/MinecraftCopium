@@ -53,7 +53,7 @@ void Cow::defineSynchedData()
 
 bool Cow::isAngry()
 {
-	return entityData->getBoolean(DATA_ANGRY);
+	return (entityData->getByte(DATA_ANGRY) & 1) != 0;
 }
 
 void Cow::becomeAngry(shared_ptr<LivingEntity> attacker)
