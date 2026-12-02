@@ -105,6 +105,11 @@ Item *Item::cmonster_sword = nullptr;	// neoLegacy - CMonster sword
 Item *Item::cursed_hilt = nullptr;
 Item *Item::mac10 = nullptr;
 Item *Item::mace = nullptr;		// neoLegacy - Mace
+Item *Item::trident = nullptr;
+Item *Item::copper_trident = nullptr;
+Item *Item::rose_gold_trident = nullptr;
+Item *Item::diamond_trident = nullptr;
+Item *Item::netherite_trident = nullptr;
 Item *Item::jelly_ball = nullptr;	// neoLegacy - Jelly Ball
 Item *Item::ice_ball = nullptr;	// neoLegacy - Ice Ball
 Item *Item::ice_wand = nullptr;	// neoLegacy - Ice Wand
@@ -498,6 +503,24 @@ void Item::staticCtor()
 	Item::mace = (new MaceItem(mace_Id - 256))
 		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_iron)	// listed with the swords in the Complex Table menu
 		->setIconName(L"mace")->setDescriptionId(IDS_ITEM_MACE)->setUseDescriptionId(IDS_DESC_MACE);
+
+	// neoLegacy - tiered throwable tridents. Existing Mace art is reused until
+	// dedicated trident sprites are added to the item atlas.
+	Item::trident = (new TridentItem(trident_Id, _Tier::IRON, 8.0f))
+		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_iron)
+		->setIconName(L"mace")->setDescriptionId(IDS_ITEM_TRIDENT)->setUseDescriptionId(IDS_DESC_TRIDENT);
+	Item::copper_trident = (new TridentItem(copper_trident_Id, _Tier::COPPER, 7.0f))
+		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_copper)
+		->setIconName(L"mace")->setDescriptionId(IDS_ITEM_COPPER_TRIDENT)->setUseDescriptionId(IDS_DESC_COPPER_TRIDENT);
+	Item::rose_gold_trident = (new TridentItem(rose_gold_trident_Id, _Tier::ROSE_GOLD, 8.5f))
+		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_rose_gold)
+		->setIconName(L"mace")->setDescriptionId(IDS_ITEM_ROSE_GOLD_TRIDENT)->setUseDescriptionId(IDS_DESC_ROSE_GOLD_TRIDENT);
+	Item::diamond_trident = (new TridentItem(diamond_trident_Id, _Tier::DIAMOND, 9.5f))
+		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_diamond)
+		->setIconName(L"mace")->setDescriptionId(IDS_ITEM_DIAMOND_TRIDENT)->setUseDescriptionId(IDS_DESC_DIAMOND_TRIDENT);
+	Item::netherite_trident = (new TridentItem(netherite_trident_Id, _Tier::NETHERITE, 10.5f))
+		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_netherite)
+		->setIconName(L"mace")->setDescriptionId(IDS_ITEM_NETHERITE_TRIDENT)->setUseDescriptionId(IDS_DESC_NETHERITE_TRIDENT);
 
 	// neoLegacy - Jelly Ball: sticky snack dropped by the Jelly Slime. Fills you up like a cookie (2 hunger, poor saturation).
 	// Icon: items.png row 31, col 12.
@@ -1528,6 +1551,11 @@ const int Item::bed_Id				;
 const int Item::repeater_Id				;
 const int Item::cookie_Id			;
 const int Item::mace_Id;		// neoLegacy
+const int Item::trident_Id;
+const int Item::copper_trident_Id;
+const int Item::rose_gold_trident_Id;
+const int Item::diamond_trident_Id;
+const int Item::netherite_trident_Id;
 const int Item::jelly_ball_Id;	// neoLegacy
 const int Item::copper_ingot_Id;	// neoLegacy - Copper Age (Phase 1)
 const int Item::copper_nugget_Id;	// neoLegacy - Copper Age (Phase 1)
