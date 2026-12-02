@@ -9,6 +9,7 @@
 #include "net.minecraft.world.item.h"
 #include "net.minecraft.world.entity.player.h"
 #include "net.minecraft.world.entity.monster.h"
+#include "net.minecraft.world.damagesource.h"
 #include "net.minecraft.stats.h"
 #include "Cow.h"
 #include "../Minecraft.Client/Textures.h"
