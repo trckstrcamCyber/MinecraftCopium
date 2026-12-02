@@ -7874,4 +7874,19 @@ All Ender Chests in a world are linked. Items placed into an Ender Chest are acc
   <data name="IDS_PROGRESS_NEW_WORLD_SEED">
     <value>Finding Seed for the World Generator</value>
   </data>
+
+	<data name="IDS_ITEM_TRIDENT"><value>Iron Trident</value></data>
+	<data name="IDS_DESC_TRIDENT"><value>Hold to charge and throw. Retrieve it after it lands.</value></data>
+	<data name="IDS_ITEM_COPPER_TRIDENT"><value>Copper Trident</value></data>
+	<data name="IDS_DESC_COPPER_TRIDENT"><value>A lighter trident with a shorter lifespan. Hold to charge and throw.</value></data>
+	<data name="IDS_ITEM_ROSE_GOLD_TRIDENT"><value>Rose Gold Trident</value></data>
+	<data name="IDS_DESC_ROSE_GOLD_TRIDENT"><value>A swift trident with balanced durability. Hold to charge and throw.</value></data>
+	<data name="IDS_ITEM_DIAMOND_TRIDENT"><value>Diamond Trident</value></data>
+	<data name="IDS_DESC_DIAMOND_TRIDENT"><value>A durable trident with a powerful throw.</value></data>
+	<data name="IDS_ITEM_NETHERITE_TRIDENT"><value>Netherite Trident</value></data>
+	<data name="IDS_DESC_NETHERITE_TRIDENT"><value>The strongest trident tier. Hold to charge and throw.</value></data>
+	<data name="IDS_TILE_BONE_TORCH"><value>Bone Torch</value></data>
+	<data name="IDS_DESC_BONE_TORCH"><value>A bone-crafted torch that gives off a steady light.</value></data>
+	<data name="IDS_TILE_SUPER_GEL_BLOCK"><value>Super Gel Block</value></data>
+	<data name="IDS_DESC_SUPER_GEL_BLOCK"><value>A springy block formed from slime and jelly.</value></data>
 </root>
