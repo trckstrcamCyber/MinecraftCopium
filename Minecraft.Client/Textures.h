@@ -412,6 +412,7 @@ typedef enum _TEXTURE_NAME
 	TN_MOB_HORSE_ARMOR_COPPER,
 	TN_MOB_HELLFIRE_WILDFIRE,
 	TN_MOB_HELLFIRE_SOULFIRE,
+	TN_MOB_COW_ANGRY,	// neoLegacy - Angry cow (secretly-angry cows render cow_angry.png)
 
 	TN_COUNT,
 	

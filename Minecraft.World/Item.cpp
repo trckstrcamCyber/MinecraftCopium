@@ -504,17 +504,18 @@ void Item::staticCtor()
 		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_iron)	// listed with the swords in the Complex Table menu
 		->setIconName(L"mace")->setDescriptionId(IDS_ITEM_MACE)->setUseDescriptionId(IDS_DESC_MACE);
 
-	// neoLegacy - tiered throwable tridents. Existing Mace art is reused until
-	// dedicated trident sprites are added to the item atlas.
+	// neoLegacy - tiered throwable tridents. Base and rose gold have dedicated
+	// sprites in the item atlas (row 31, cols 2 and 1); copper, diamond and
+	// netherite still reuse the mace art until their sprites are added.
 	Item::trident = (new TridentItem(trident_Id, _Tier::IRON, 8.0f))
 		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_iron)
-		->setIconName(L"mace")->setDescriptionId(IDS_ITEM_TRIDENT)->setUseDescriptionId(IDS_DESC_TRIDENT);
+		->setIconName(L"trident")->setDescriptionId(IDS_ITEM_TRIDENT)->setUseDescriptionId(IDS_DESC_TRIDENT);
 	Item::copper_trident = (new TridentItem(copper_trident_Id, _Tier::COPPER, 7.0f))
 		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_copper)
 		->setIconName(L"mace")->setDescriptionId(IDS_ITEM_COPPER_TRIDENT)->setUseDescriptionId(IDS_DESC_COPPER_TRIDENT);
 	Item::rose_gold_trident = (new TridentItem(rose_gold_trident_Id, _Tier::ROSE_GOLD, 8.5f))
 		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_rose_gold)
-		->setIconName(L"mace")->setDescriptionId(IDS_ITEM_ROSE_GOLD_TRIDENT)->setUseDescriptionId(IDS_DESC_ROSE_GOLD_TRIDENT);
+		->setIconName(L"rose_gold_trident")->setDescriptionId(IDS_ITEM_ROSE_GOLD_TRIDENT)->setUseDescriptionId(IDS_DESC_ROSE_GOLD_TRIDENT);
 	Item::diamond_trident = (new TridentItem(diamond_trident_Id, _Tier::DIAMOND, 9.5f))
 		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_diamond)
 		->setIconName(L"mace")->setDescriptionId(IDS_ITEM_DIAMOND_TRIDENT)->setUseDescriptionId(IDS_DESC_DIAMOND_TRIDENT);

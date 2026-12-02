@@ -581,6 +581,14 @@ enum eSOUND_TYPE
 	eSoundType_MOB_GOAT_HORN_BREAK,		// horn knocked loose on a wall hit: horn_break1-4
 	eSoundType_ITEM_GOAT_HORN_CALL,		// blowing the goat horn item: call1-8
 
+	// neoLegacy - trident (files: Windows64Media/Sound/Minecraft/item/trident/*)
+	eSoundType_ITEM_TRIDENT_THROW,		// throw1-2
+	eSoundType_ITEM_TRIDENT_RIPTIDE,		// riptide1-3
+	eSoundType_ITEM_TRIDENT_PIERCE,		// pierce1-3
+	eSoundType_ITEM_TRIDENT_RETURN,		// return1-3
+	eSoundType_ITEM_TRIDENT_THUNDER,		// thunder1-2
+	eSoundType_ITEM_TRIDENT_GROUND_IMPACT,	// ground_impact1-4
+
 	eSoundType_MAX
 };
 

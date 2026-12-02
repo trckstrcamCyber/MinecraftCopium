@@ -399,7 +399,10 @@ void Arrow::tick()
 						);
 				}
 
-				playSound( eSoundType_RANDOM_BOW_HIT, 1.0f, 1.2f / (random->nextFloat() * 0.2f + 0.9f));
+				if (isTrident())
+					playSound(eSoundType_ITEM_TRIDENT_PIERCE, 1.0f, 1.2f / (random->nextFloat() * 0.2f + 0.9f));
+				else
+					playSound( eSoundType_RANDOM_BOW_HIT, 1.0f, 1.2f / (random->nextFloat() * 0.2f + 0.9f));
 				if (res->entity->GetType() != eTYPE_ENDERDRAGON)
 				{
 					if (isTrident() && pickup != PICKUP_DISALLOWED)
@@ -469,7 +472,10 @@ void Arrow::tick()
 				z -= (zd / dd) * 0.05f;
 			}
 
-			playSound(eSoundType_RANDOM_BOW_HIT, 1.0f, 1.2f / (random->nextFloat() * 0.2f + 0.9f));
+			if (isTrident())
+				playSound(eSoundType_ITEM_TRIDENT_GROUND_IMPACT, 1.0f, 1.2f / (random->nextFloat() * 0.2f + 0.9f));
+			else
+				playSound(eSoundType_RANDOM_BOW_HIT, 1.0f, 1.2f / (random->nextFloat() * 0.2f + 0.9f));
 			inGround = true;
 			shakeTime = 7;
 			setCritArrow(false);

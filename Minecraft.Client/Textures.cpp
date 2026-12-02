@@ -432,6 +432,7 @@ const wchar_t *Textures::preLoaded[TN_COUNT] =
 	L"mob/horse/armor/horse_armor_copper",
 	L"mob/hellfire/wildfire",
 	L"mob/hellfire/soulfire",
+	L"mob/cow_angry",
 };
 
 Textures::Textures(TexturePackRepository *skins, Options *options)

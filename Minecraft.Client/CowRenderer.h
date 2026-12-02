@@ -5,6 +5,7 @@ class CowRenderer : public MobRenderer
 {
 private:
 	static ResourceLocation COW_LOCATION;
+	static ResourceLocation ANGRY_COW_LOCATION;
 
 public:
 	CowRenderer(Model *model, float shadow);

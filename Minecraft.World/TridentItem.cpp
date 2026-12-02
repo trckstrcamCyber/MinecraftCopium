@@ -41,7 +41,7 @@ void TridentItem::releaseUsing(shared_ptr<ItemInstance> itemInstance, Level *lev
 		? Arrow::PICKUP_CREATIVE_ONLY : Arrow::PICKUP_ALLOWED;
 
 	level->addEntity(projectile);
-	level->playSound(player->x, player->y, player->z, eSoundType_RANDOM_BOW, 1.0f, 1.0f);
+	level->playSound(player->x, player->y, player->z, eSoundType_ITEM_TRIDENT_THROW, 1.0f, 1.0f);
 	if (!player->abilities.instabuild)
 		player->inventory->setItem(player->inventory->selected, nullptr);
 }
