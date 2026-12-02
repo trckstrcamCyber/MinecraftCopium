@@ -12,6 +12,8 @@
 #include "ChestTileEntity.h"
 #include "ContainerOpenPacket.h"
 #include "SoundTypes.h"
+#include "net.minecraft.network.packet.h"
+#include "TileEntityDataPacket.h"
 
 int ChestTileEntity::getContainerType()
 {
@@ -21,7 +23,7 @@ int ChestTileEntity::getContainerType()
 
 void ChestTileEntity::_init(bool isBonusChest)
 {
-	items = new ItemInstanceArray(9 * 4);
+	items = new ItemInstanceArray(9 * 3); // == getContainerSize(); load() also allocates 27 (was 9 * 4)
 
 	hasCheckedNeighbors = false;
 	this->isBonusChest = isBonusChest;
@@ -30,6 +32,7 @@ void ChestTileEntity::_init(bool isBonusChest)
 	oOpenness = 0.0f;
 	openCount = 0;
 	tickInterval = 0;
+	oxidation = 0;
 
 	type = -1;
 	name = L"";
@@ -127,9 +130,34 @@ void ChestTileEntity::setCustomName(const wstring &name)
 	this->name = name;
 }
 
+// neoLegacy - Copper Age (oxidation workaround, 2026-11-20). The
+// oxidation field lives in this tile entity, not in the block data
+// nibble (see the header).
+int ChestTileEntity::getOxidation()
+{
+	return oxidation;
+}
+
+void ChestTileEntity::setOxidation(int oxidation)
+{
+	this->oxidation = oxidation & 7;
+	setChanged();
+}
+
+int ChestTileEntity::getOxidationStage()
+{
+	return oxidation & 3;
+}
+
 void ChestTileEntity::load(CompoundTag *base)
 {
 	TileEntity::load(base);
+	// neoLegacy - Copper Age (oxidation workaround, 2026-11-20). Old
+	// saves have no "Oxidation" key — default to unaffected (0).
+	if (base->contains(L"Oxidation"))
+	{
+		oxidation = base->getByte(L"Oxidation") & 7;
+	}
 	ListTag<CompoundTag> *inventoryList = (ListTag<CompoundTag> *) base->getList(L"Items");
 	if( items )
 	{
@@ -138,7 +166,12 @@ void ChestTileEntity::load(CompoundTag *base)
 	}
 	items = new ItemInstanceArray(getContainerSize());
 	if (base->contains(L"CustomName")) name = base->getString(L"CustomName");
-	for (int i = 0; i < inventoryList->size(); i++)
+	// A tag without an "Items" list (hand-edited / truncated save):
+	// getList() returns null — skip the item loop, items stay empty.
+	// (ShelfTileEntity::load() returns early here; this keeps loading
+	// so the bonus flag below is still read.)
+	int inventorySize = inventoryList != nullptr ? inventoryList->size() : 0;
+	for (int i = 0; i < inventorySize; i++)
 	{
 		CompoundTag *tag = inventoryList->get(i);
 		unsigned int slot = tag->getByte(L"Slot") & 0xff;
@@ -189,6 +222,8 @@ void ChestTileEntity::save(CompoundTag *base)
 	base->put(L"Items", listTag);
 	if (hasCustomName()) base->putString(L"CustomName", name);
 	base->putBoolean(L"bonus", isBonusChest);
+	// neoLegacy - Copper Age (oxidation workaround, 2026-11-20).
+	base->putByte(L"Oxidation", static_cast<byte>(oxidation));
 }
 
 int ChestTileEntity::getMaxStackSize() const
@@ -281,6 +316,18 @@ bool ChestTileEntity::isSameChest(int x, int y, int z)
 	return static_cast<ChestTile *>(tile)->type == getType();
 }
 
+// neoLegacy - Copper Age (Phase 6). The copper chest's oxidation lives
+// in this tile entity (see oxidation), NOT in data bits 3-5 — the 4-bit
+// nibble truncated it. Stage = field & 3, so waxed chests (field 4-7)
+// sound like their unwaxed stage. UNAFFECTED (0) and EXPOSED (1) share
+// the regular set, as with the golem sounds.
+int ChestTileEntity::copperChestSound(bool opening)
+{
+	int stage = oxidation & 3;
+	if (stage >= 3) return opening ? eSoundType_COPPER_CHEST_OXIDIZED_OPEN : eSoundType_COPPER_CHEST_OXIDIZED_CLOSE;
+	if (stage == 2) return opening ? eSoundType_COPPER_CHEST_WEATHERED_OPEN : eSoundType_COPPER_CHEST_WEATHERED_CLOSE;
+	return opening ? eSoundType_COPPER_CHEST_OPEN : eSoundType_COPPER_CHEST_CLOSE;
+}
 void ChestTileEntity::tick()
 {
 	TileEntity::tick();
@@ -330,7 +377,8 @@ void ChestTileEntity::tick()
 			if (e.lock() != nullptr) xc += 0.5;
 
 			// 4J-PB - Seems the chest open volume is much louder than other sounds from user reports. We'll tone it down a bit
-			level->playSound(xc, y + 0.5, zc, eSoundType_RANDOM_CHEST_OPEN, 0.2f, level->random->nextFloat() * 0.1f + 0.9f);
+			// neoLegacy - Copper Age (Phase 3): the copper chest has its own open sound.
+			level->playSound(xc, y + 0.5, zc, (getType() == ChestTile::TYPE_COPPER) ? copperChestSound(true) : eSoundType_RANDOM_CHEST_OPEN, 0.2f, level->random->nextFloat() * 0.1f + 0.9f);
 		}
 	}
 	if ((openCount == 0 && openness > 0) || (openCount > 0 && openness < 1))
@@ -355,7 +403,8 @@ void ChestTileEntity::tick()
 				if (e.lock() != nullptr) xc += 0.5;
 
 				// 4J-PB - Seems the chest open volume is much louder than other sounds from user reports. We'll tone it down a bit
-				level->playSound(xc, y + 0.5, zc, eSoundType_RANDOM_CHEST_CLOSE, 0.2f, level->random->nextFloat() * 0.1f + 0.9f);
+				// neoLegacy - Copper Age (Phase 3): the copper chest has its own close sound.
+				level->playSound(xc, y + 0.5, zc, (getType() == ChestTile::TYPE_COPPER) ? copperChestSound(false) : eSoundType_RANDOM_CHEST_CLOSE, 0.2f, level->random->nextFloat() * 0.1f + 0.9f);
 			}
 		}
 		if (openness < 0)
@@ -431,6 +480,8 @@ shared_ptr<TileEntity> ChestTileEntity::clone()
 {
 	shared_ptr<ChestTileEntity> result = std::make_shared<ChestTileEntity>();
 	TileEntity::clone(result);
+	// neoLegacy - Copper Age (oxidation workaround, 2026-11-20).
+	result->oxidation = oxidation;
 
 	for (unsigned int i = 0; i < items->length; i++)
 	{
@@ -440,4 +491,25 @@ shared_ptr<TileEntity> ChestTileEntity::clone()
 		}
 	}
 	return result;
+}
+
+// neoLegacy - Copper Age (oxidation workaround, 2026-11-20). Live-sync
+// the oxidation to the client. Minimal tag: Oxidation only — do NOT call
+// save() here, which would send the whole inventory.
+shared_ptr<Packet> ChestTileEntity::getUpdatePacket()
+{
+	CompoundTag *tag = new CompoundTag();
+	tag->putByte(L"Oxidation", static_cast<byte>(oxidation));
+	return std::make_shared<TileEntityDataPacket>(x, y, z, TileEntityDataPacket::TYPE_COPPER_CHEST, tag);
+}
+
+void ChestTileEntity::applyUpdate(CompoundTag *tag)
+{
+	// Client-side only: apply the oxidation from a TileEntityDataPacket
+	// without touching anything else. Do NOT call setChanged() here —
+	// the client must not mark its chunk unsaved.
+	if (tag != nullptr && tag->contains(L"Oxidation"))
+	{
+		oxidation = tag->getByte(L"Oxidation") & 7;
+	}
 }

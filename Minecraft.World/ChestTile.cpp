@@ -9,7 +9,18 @@
 #include "net.minecraft.world.level.tile.entity.h"
 #include "net.minecraft.world.phys.h"
 #include "ChestTile.h"
+#include "IconRegister.h"
 #include "Facing.h"
+#include <tuple>
+
+// neoLegacy - Copper Age (review fix, 2026-11-20). Oxidation snapshot
+// for blocks about to be removed, keyed by block position (see
+// DoorTile.cpp — same design). The player-break path removes the tile
+// (and its TE) before spawnResources runs, so onRemoving records the
+// oxidation here first and spawnResources falls back to it when the TE
+// is already gone. Entries are consumed on read; a stale entry is
+// harmless — the next removal at that position overwrites it.
+static std::map<std::tuple<int, int, int>, int> s_removedOxidation;
 
 ChestTile::ChestTile(int id, int type) : BaseEntityTile(id, Material::wood, isSolidRender() )
 {
@@ -92,6 +103,8 @@ void ChestTile::onPlace(Level *level, int x, int y, int z)
 
 void ChestTile::setPlacedBy(Level *level, int x, int y, int z, shared_ptr<LivingEntity> by, shared_ptr<ItemInstance> itemInstance)
 {
+	if (by == nullptr) return;
+
 	int n = level->getTile(x, y, z - 1); // face = 2
 	int s = level->getTile(x, y, z + 1); // face = 3
 	int w = level->getTile(x - 1, y, z); // face = 4
@@ -105,9 +118,17 @@ void ChestTile::setPlacedBy(Level *level, int x, int y, int z, shared_ptr<Living
 	if (dir == 2) facing = Facing::SOUTH;
 	if (dir == 3) facing = Facing::WEST;
 
+	// neoLegacy - Copper Age (oxidation workaround, 2026-11-20). The
+	// copper chest's oxidation lives in the ChestTileEntity now, NOT in
+	// data bits 3-5 (the 4-bit nibble truncated it). The data written to
+	// the block is the facing ONLY. (In Phase 3 every copper chest is
+	// crafted unaffected, aux 0; the oxidation only becomes non-zero
+	// when weathering lands.)
+	int data = facing;
+
 	if (n != id && s != id && w != id && e != id)
 	{
-		level->setData(x, y, z, facing, Tile::UPDATE_ALL);
+		level->setData(x, y, z, data, Tile::UPDATE_ALL);
 	}
 	else
 	{
@@ -115,19 +136,37 @@ void ChestTile::setPlacedBy(Level *level, int x, int y, int z, shared_ptr<Living
 		{
 			if (n == id) level->setData(x, y, z - 1, facing, Tile::UPDATE_ALL);
 			else level->setData(x, y, z + 1, facing, Tile::UPDATE_ALL);
-			level->setData(x, y, z, facing, Tile::UPDATE_ALL);
+			level->setData(x, y, z, data, Tile::UPDATE_ALL);
 		}
 		if ((w == id || e == id) && (facing == Facing::NORTH || facing == Facing::SOUTH))
 		{
 			if (w == id) level->setData(x - 1, y, z, facing, Tile::UPDATE_ALL);
 			else level->setData(x + 1, y, z, facing, Tile::UPDATE_ALL);
-			level->setData(x, y, z, facing, Tile::UPDATE_ALL);
+			level->setData(x, y, z, data, Tile::UPDATE_ALL);
 		}
 	}
 
-	if (itemInstance->hasCustomHoverName())
+	// neoLegacy - Copper Age (oxidation workaround, 2026-11-20). The
+	// item aux value IS the oxidation (0-7); store it in the tile
+	// entity. Each half of a double chest keeps its own oxidation, so
+	// the neighbour needs no preservation here.
+	if (id == Tile::copper_chest_Id && itemInstance != nullptr)
 	{
-		dynamic_pointer_cast<ChestTileEntity>( level->getTileEntity(x, y, z))->setCustomName(itemInstance->getHoverName());
+		shared_ptr<ChestTileEntity> cte = dynamic_pointer_cast<ChestTileEntity>(level->getTileEntity(x, y, z));
+		if (cte != nullptr)
+		{
+			cte->setOxidation(itemInstance->getAuxValue() & 7);
+			// Broadcast so remote players see the placed oxidation live
+			// (the placing player's own client predicts it locally, but
+			// a tile packet carries no TE fields).
+			level->broadcastTileEntityUpdate(cte);
+		}
+	}
+
+	if (itemInstance != nullptr && itemInstance->hasCustomHoverName())
+	{
+		shared_ptr<ChestTileEntity> nameTe = dynamic_pointer_cast<ChestTileEntity>(level->getTileEntity(x, y, z));
+		if (nameTe != nullptr) nameTe->setCustomName(itemInstance->getHoverName());
 	}
 
 }
@@ -156,6 +195,10 @@ void ChestTile::recalcLockDir(Level *level, int x, int y, int z)
 		int otherDir = -1;
 		if (n == id) otherDir = level->getData(x, y, z - 1);
 		else otherDir = level->getData(x, y, z + 1);
+		// neoLegacy - Copper Age (oxidation workaround, 2026-11-20):
+		// the data is facing-only now (oxidation lives in the tile
+		// entity), so mask defensively for the facing comparison.
+		otherDir &= 7;
 		if (otherDir == 4) lockDir = 4;
 
 		if ((Tile::solid[w] || Tile::solid[w2]) && !Tile::solid[e] && !Tile::solid[e2]) lockDir = 5;
@@ -170,6 +213,10 @@ void ChestTile::recalcLockDir(Level *level, int x, int y, int z)
 		int otherDir = -1;
 		if (w == id) otherDir = level->getData(x - 1, y, z);
 		else otherDir = level->getData(x + 1, y, z);
+		// neoLegacy - Copper Age (oxidation workaround, 2026-11-20):
+		// the data is facing-only now (oxidation lives in the tile
+		// entity), so mask defensively for the facing comparison.
+		otherDir &= 7;
 		if (otherDir == 2) lockDir = 2;
 
 		if ((Tile::solid[n] || Tile::solid[n2]) && !Tile::solid[s] && !Tile::solid[s2]) lockDir = 3;
@@ -184,6 +231,9 @@ void ChestTile::recalcLockDir(Level *level, int x, int y, int z)
 		if (Tile::solid[e] && !Tile::solid[w]) lockDir = 4;
 	}
 
+	// neoLegacy - Copper Age (oxidation workaround, 2026-11-20): the
+	// data is facing-only now (oxidation lives in the tile entity), so
+	// just write the facing (lockDir).
 	level->setData(x, y, z, lockDir, Tile::UPDATE_ALL);
 }
 
@@ -330,7 +380,9 @@ int ChestTile::getSignal(LevelSource *level, int x, int y, int z, int dir)
 {
 	if (!isSignalSource()) return Redstone::SIGNAL_NONE;
 
-	int openCount = dynamic_pointer_cast<ChestTileEntity>( level->getTileEntity(x, y, z))->openCount;
+	shared_ptr<ChestTileEntity> cte = dynamic_pointer_cast<ChestTileEntity>(level->getTileEntity(x, y, z));
+	if (cte == nullptr) return Redstone::SIGNAL_NONE;
+	int openCount = cte->openCount;
 	return Mth::clamp(openCount, Redstone::SIGNAL_NONE, Redstone::SIGNAL_MAX);
 }
 
@@ -379,5 +431,90 @@ void ChestTile::registerIcons(IconRegister *iconRegister)
 {
 	// Register wood as the chest's icon, because it's used by the particles
 	// when destroying the chest
-	icon = iconRegister->registerIcon(L"planks_oak");
+	// neoLegacy - Copper Age (Phase 3): the copper chest uses its own icon
+	// (the copper-chest front) for its break particles instead of planks.
+	if (type == TYPE_COPPER) icon = iconRegister->registerIcon(L"copper_chest");
+	else icon = iconRegister->registerIcon(L"planks_oak");
+}
+
+// neoLegacy - Copper Age (oxidation workaround, 2026-11-20). The copper
+// chest's oxidation now lives in the ChestTileEntity, so it cannot be
+// read here — this only gets the (facing-only) data, and bits 3-5 are
+// always 0 on newly placed chests, so this returns 0 for them. Drops go
+// through the spawnResources override below, which reads the TE, and
+// pick-block goes through the cloneTileData override below, which reads
+// the TE too. (Old-save chests may still carry a stale oxidation in
+// data bits 3-5; for those this still returns it — the nibble is 4
+// bits, so at most bit 3 survives and it can return at most 1.)
+int ChestTile::getSpawnResourcesAuxValue(int data)
+{
+	if (id == Tile::copper_chest_Id) return (data >> 3) & 7;
+	return Tile::getSpawnResourcesAuxValue(data);
+}
+
+// neoLegacy - Copper Age (review fix, 2026-11-20). Snapshot the
+// oxidation just before the block is removed. LevelChunk::setTileAndData
+// calls onRemoving on the server before the tile is replaced and before
+// onRemove drops the TE (and spills the contents) — but the player-break
+// path (ServerPlayerGameMode::destroyBlock) calls spawnResources only
+// AFTER that removal, so a TE read there would always miss. Recording
+// the oxidation here lets spawnResources fall back to it. Copper chests
+// only; other chests have no oxidation to preserve.
+void ChestTile::onRemoving(Level *level, int x, int y, int z, int data)
+{
+	(void)data;
+	if (id != Tile::copper_chest_Id) return;
+	shared_ptr<ChestTileEntity> cte = dynamic_pointer_cast<ChestTileEntity>(level->getTileEntity(x, y, z));
+	if (cte != nullptr) s_removedOxidation[std::make_tuple(x, y, z)] = cte->getOxidation();
+}
+
+// neoLegacy - Copper Age (oxidation workaround, 2026-11-20). Breaking a
+// copper chest drops a chest item with the TE oxidation aux (the nibble
+// no longer holds oxidation — getSpawnResourcesAuxValue above can only
+// see the stale bits 3-5 on old saves). The TE is usually already gone
+// by the time this runs — the player-break path removes the tile (and
+// its TE) before dropping — so fall back to the oxidation onRemoving
+// snapshotted just before removal. Non-copper chests fall through to
+// the base implementation.
+void ChestTile::spawnResources(Level *level, int x, int y, int z, int data, float odds, int playerBonusLevel)
+{
+	if (id == Tile::copper_chest_Id)
+	{
+		if (level->isClientSide) return;
+		shared_ptr<ChestTileEntity> cte = dynamic_pointer_cast<ChestTileEntity>(level->getTileEntity(x, y, z));
+		int ox = 0;
+		if (cte != nullptr) ox = cte->getOxidation();
+		else
+		{
+			auto it = s_removedOxidation.find(std::make_tuple(x, y, z));
+			if (it != s_removedOxidation.end())
+			{
+				ox = it->second;
+				s_removedOxidation.erase(it);
+			}
+		}
+		int count = getResourceCountForLootBonus(playerBonusLevel, level->random);
+		for (int i = 0; i < count; i++)
+		{
+			if (level->random->nextFloat() > odds) continue;
+			int type = getResource(data, level->random, playerBonusLevel);
+			if (type <= 0) continue;
+			popResource(level, x, y, z, std::make_shared<ItemInstance>(type, 1, ox));
+		}
+		return;
+	}
+	Tile::spawnResources(level, x, y, z, data, odds, playerBonusLevel);
+}
+
+// neoLegacy - Copper Age (oxidation workaround, 2026-11-20). Pick-block
+// (middle-click) on a copper chest gives the chest item with the TE
+// oxidation aux, so the picked item matches the placed block.
+int ChestTile::cloneTileData(Level *level, int x, int y, int z)
+{
+	if (id == Tile::copper_chest_Id)
+	{
+		shared_ptr<ChestTileEntity> cte = dynamic_pointer_cast<ChestTileEntity>(level->getTileEntity(x, y, z));
+		if (cte != nullptr) return cte->getOxidation();
+	}
+	return Tile::cloneTileData(level, x, y, z);
 }

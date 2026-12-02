@@ -12,6 +12,7 @@
 #include "net.minecraft.world.item.enchantment.h"
 #include "Item.h"
 #include "ItemInstance.h"
+#include "PotionItem.h"
 #include "HtmlString.h"
 #include "../Minecraft.Client/Common/Consoles_App.h"
 #include "ItemNameMap.h"
@@ -394,11 +395,14 @@ void ItemInstance::setAuxValue(int value)
 	{
 		auxValue = 0;
 	}
+	// The aux value feeds getHoverName(), which getHUDText() caches.
+	m_hudText.clear();
 }
 
 void ItemInstance::setRawAuxValue(int value)
 {
 	auxValue = value;
+	m_hudText.clear();
 }
 
 int ItemInstance::getMaxDamage()
@@ -431,6 +435,7 @@ bool ItemInstance::hurt(int dmg, Random *random)
 	}
 
 	auxValue += dmg;
+	m_hudText.clear();
 
 	return auxValue > getMaxDamage();
 }
@@ -681,6 +686,8 @@ void ItemInstance::setTag(CompoundTag *tag)
 {
 	delete this->tag;
 	this->tag = tag;
+	// The display.Name tag feeds getHoverName(), which getHUDText() caches.
+	m_hudText.clear();
 }
 
 wstring ItemInstance::getHoverName()
@@ -705,6 +712,7 @@ void ItemInstance::setHoverName(const wstring &name)
 	if (tag == nullptr) tag = new CompoundTag();
 	if (!tag->contains(L"display")) tag->putCompound(L"display", new CompoundTag());
 	tag->getCompound(L"display")->putString(L"Name", name);
+	m_hudText.clear();
 }
 
 void ItemInstance::resetHoverName()
@@ -713,6 +721,7 @@ void ItemInstance::resetHoverName()
 	if (!tag->contains(L"display")) return;
 	CompoundTag *display = tag->getCompound(L"display");
 	display->remove(L"Name");
+	m_hudText.clear();
 
 	if (display->isEmpty())
 	{
@@ -730,6 +739,32 @@ bool ItemInstance::hasCustomHoverName()
 	if (tag == nullptr) return false;
 	if (!tag->contains(L"display")) return false;
 	return tag->getCompound(L"display")->contains(L"Name");
+}
+
+vector<wstring>& ItemInstance::getHUDText()
+{
+	if (m_hudText.empty())
+	{
+		m_hudText.push_back(this->getHoverName());
+	}
+
+	if (m_hudText.size() == 1 && (this->id == Item::potion_Id))
+	{
+		// NOTE: PotionItem::getEffectsText is void at head (End version) — it fills
+		// the vector passed in, it does not allocate/return one. ItemInstance
+		// inherits enable_shared_from_this, so pass shared_from_this() (the
+		// parameter is shared_ptr<ItemInstance>, a raw 'this' does not convert).
+		// HtmlString has no RemoveFormats/getString at head — its payload is the
+		// public .text member (upstream getHUDText uses .text too). Cap at 3
+		// effect lines: the HUD callers only display indices 1-3.
+		vector<HtmlString> lines;
+		((PotionItem*)Item::items[id])->getEffectsText(shared_from_this(), nullptr, &lines);
+		for (int i = 0; i < (int)lines.size() && i < 3; i++)
+		{
+			m_hudText.push_back(lines[i].text);
+		}
+	}
+	return m_hudText;
 }
 
 vector<HtmlString> *ItemInstance::getHoverText(shared_ptr<Player> player, bool advanced)

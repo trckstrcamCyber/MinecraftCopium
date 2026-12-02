@@ -215,8 +215,33 @@ void Chunk::rebuild()
 
 	int r = 1;
 
-	int lists = levelRenderer->getGlobalIndexForChunk(this->x,this->y,this->z,level) * LevelRenderer::CHUNK_RENDER_LAYERS;
-	lists += levelRenderer->chunkLists;
+	// Crash 2c (Nov 25): getGlobalIndexForChunk returns -1 for any chunk outside the
+	// current dimension's render grid. That -1 is routine at the Overworld->End swap
+	// (the 80-wide Overworld grid is re-evaluated against the End's 44-wide grid), and
+	// rebuild() is the only live consumer that never checks for it: -1 became
+	// lists = chunkLists - CHUNK_RENDER_LAYERS under the old scheme, and CBuffClear read its short table
+	// below the base (fault at CBuffClear+0x20, same address in builds #28 and #29).
+	// The crash2b dimIdx guard cannot help here: it only changes one source of a bad
+	// index, and its own -1 output crashes in exactly the same way. A chunk with no
+	// global index has no render lists to write, so there is nothing to rebuild.
+	int globalIdx = levelRenderer->getGlobalIndexForChunk(this->x,this->y,this->z,level);
+	if( ( globalIdx < 0 ) || ( globalIdx >= LevelRenderer::getGlobalChunkCount() ) ) return;
+	// Lazy CBuff lists (Nov 27, End City fix): the per-global-chunk base is now
+	// allocated lazily on LevelRenderer (getOrAllocChunkLists) instead of computed
+	// as chunkLists + globalIdx*4 from one huge upfront reservation. The old scheme
+	// pushed End City list ids past the 8,388,608-entry CBuff table (chunkLists can
+	// be ~8.1M+ at runtime), so the capacity guard below dropped those chunks
+	// silently and permanently (clearDirty() had already run). The accessor
+	// enforces the capacity bound itself; the guard below is kept as a second
+	// check (crash2l semantics) in case a stored base somehow exceeds the table.
+	// Crash 2h (Nov 25) background: the cc-11 backtrace + cc-46 register dump proved
+	// the faulting index is the FINAL index (RBX = 0x80A4FF = 8,430,847), 42,239 entries
+	// past CBuffClear's 8,388,608-entry short table (16 MiB, allocated once in
+	// Renderer::Initialise). The only bound that can stop this fault is the TABLE
+	// CAPACITY itself: a chunk whose final index would pass the table end has no
+	// valid render lists, so there is nothing to rebuild.
+	int lists = levelRenderer->getOrAllocChunkLists(globalIdx);
+	if( ( lists < 0 ) || ( lists + LevelRenderer::CHUNK_RENDER_LAYERS > 8388608 ) ) return;
 
 	PIXEndNamedEvent();
 
@@ -381,7 +406,10 @@ void Chunk::rebuild()
 					// If flagged as not visible, drop out straight away
 					if( tileId == 0xffff ) continue;
 //					int tileId = region->getTile(x,y,z);
-					if (tileId > 0)
+					// neoLegacy - worker-crash fix: tileId comes from getTileIds16() (16-bit, ext ids included) and
+					// Tile::tiles[] has only TILE_NUM_COUNT (4096) entries. A bogus ext id >= 4096 would read out of
+					// bounds at Tile::tiles[tileId] below. Skip it here (it renders as nothing) instead of indexing.
+					if (tileId > 0 && tileId < Tile::TILE_NUM_COUNT)
 					{
 						if (!started)
 						{
@@ -1004,17 +1032,29 @@ void Chunk::reset()
 //		printf("\t\t [dec] refcount %d at %d, %d, %d\n",refCount,x,y,z);
 		if( refCount == 0 )
 		{
-			int lists = levelRenderer->getGlobalIndexForChunk(x, y, z, level) * LevelRenderer::CHUNK_RENDER_LAYERS;
-			if(lists >= 0)
+			int globalIdx = levelRenderer->getGlobalIndexForChunk(x, y, z, level);
+			// Lazy CBuff lists (Nov 27, End City fix): the per-global-chunk base is
+			// stored on LevelRenderer and allocated lazily at rebuild time, so look it
+			// up here (no allocation) instead of computing chunkLists + globalIdx*4.
+			// Crash 2 / Crash 2h background (Nov 24-25): a stale dimension id during
+			// the Overworld->End swap could return a wild index, and the cc-46 register
+			// dump proved the FINAL index can be 0x80A4FF = 8,430,847, 42,239 past
+			// CBuffClear's 8,388,608-entry table. Only the TABLE CAPACITY can stop
+			// this fault: skip the clear when the final index would pass the table end.
+			// A chunk that never built a mesh has no stored base (lists == -1) and
+			// nothing to clear — but its flags are still reset below, so an unloaded
+			// chunk never keeps stale flags.
+			int lists = levelRenderer->getChunkLists(globalIdx);
+			if (lists >= 0 && lists + LevelRenderer::CHUNK_RENDER_LAYERS <= 8388608)
 			{
-				lists += levelRenderer->chunkLists;
 				for (int i = 0; i < LevelRenderer::CHUNK_RENDER_LAYERS; i++)
 				{
 					// 4J - added - clear any renderer data associated with this unused list
 					RenderManager.CBuffClear(lists + i);
 				}
-				levelRenderer->setGlobalChunkFlags(x, y, z, level, 0);
 			}
+			levelRenderer->freeChunkLists(globalIdx);
+			levelRenderer->setGlobalChunkFlags(x, y, z, level, 0);
 		}
 		LeaveCriticalSection(&levelRenderer->m_csDirtyChunks);
 	}
@@ -1033,8 +1073,12 @@ int Chunk::getList(int layer)
 	if (layer < 0 || layer >= LevelRenderer::CHUNK_RENDER_LAYERS) return -1;
 	if (!clipChunk->visible) return -1;
 
-	int lists = levelRenderer->getGlobalIndexForChunk(x, y, z,level) * LevelRenderer::CHUNK_RENDER_LAYERS;
-	lists += levelRenderer->chunkLists;
+	// Lazy CBuff lists (Nov 27, End City fix): look up the per-global-chunk base
+	// stored on LevelRenderer (no allocation); a chunk that never built a mesh has
+	// no base, so return -1 instead of computing a list id from it (-1 + layer
+	// would be a valid-looking id belonging to another chunk).
+	int lists = levelRenderer->getChunkLists(levelRenderer->getGlobalIndexForChunk(x, y, z, level));
+	if (lists < 0) return -1;
 
 	bool empty = (layer < 2) && levelRenderer->getGlobalChunkFlag(x, y, z, level, LevelRenderer::CHUNK_FLAG_EMPTY0, layer);
 	if (!empty) return lists + layer;

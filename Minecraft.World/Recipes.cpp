@@ -5,6 +5,8 @@
 #include "CoalItem.h"
 #include "Item.h"
 #include "ItemInstance.h"
+#include "StoneSlabTile2.h"
+#include "AmethystTile.h"
 #include "net.minecraft.world.level.tile.h"
 #include "net.minecraft.world.item.crafting.h"
 #include "BannerPatternRecipe.h"
@@ -159,6 +161,18 @@ void Recipes::_compileRecipes()
         L'#', Tile::wood, L'B', Item::stick, L'D', Item::iron_ingot,
         L'S');
 
+    // neoLegacy - JDemon's Edge: HellFire's rare fragment + rose gold + netherite stick.
+    // Kept on the Complex Table with other late-progression equipment.
+    addShapedRecipy(new ItemInstance(Item::jdemon_sword, 1), //
+        L"ssscicicig",
+        L" F ", //
+        L" R ", //
+        L" N ", //
+        L'F', Item::jdemon_fragment,
+        L'R', Item::rose_gold_ingot,
+        L'N', Item::netherite_stick,
+        L'T');
+
 	addShapedRecipy(new ItemInstance(Tile::enchantTable, 1), //
 		L"sssctcicig",
 		L" B ", //
@@ -268,11 +282,11 @@ void Recipes::_compileRecipes()
         L'T');
 
     // neoLegacy - Flintlock Pistols (Complex Table only, machine category). One shape, three metals: barrel (M M), flint lock (F), redstone trigger work (R), iron-block grip (S).
-    //   Copper   - clay bricks stand in for the copper (there is no copper ingot in this version; swap the id here when there is one)
+    //   Copper   - copper ingots
     //   Iron     - iron ingots
     //   Gold     - gold ingots
     {
-        const int pistolMetals[3] = { Item::brick_Id, Item::iron_ingot_Id, Item::gold_ingot_Id };
+        const int pistolMetals[3] = { Item::copper_ingot_Id, Item::iron_ingot_Id, Item::gold_ingot_Id };
         Item *pistols[3] = { Item::flintlock_copper, Item::flintlock_iron, Item::flintlock_gold };
         for (int v = 0; v < 3; ++v)
         {
@@ -586,6 +600,63 @@ void Recipes::_compileRecipes()
 
 		L'#', Tile::netherBrick,
 		L'S');
+
+	addShapedRecipy(new ItemInstance(Tile::purpur_block, 4),
+		L"sscig",
+		L"FF",
+		L"FF",
+
+		L'F', Item::chorus_fruit_popped,
+		L'S');
+
+	addShapedRecipy(new ItemInstance(Tile::purpur_pillar, 1),
+		L"ssctg",
+		L"#",
+		L"#",
+
+		L'#', Tile::purpurSlabHalf,
+		L'S');
+
+	addShapedRecipy(new ItemInstance(Tile::purpur_stairs, 4),
+		L"sssctg",
+		L"#  ",
+		L"## ",
+		L"###",
+
+		L'#', Tile::purpur_block,
+		L'S');
+
+	addShapedRecipy(new ItemInstance(Tile::purpur_stairs, 4),
+		L"sssctg",
+		L"#  ",
+		L"## ",
+		L"###",
+
+		L'#', Tile::purpur_pillar,
+		L'S');
+
+	addShapedRecipy(new ItemInstance(Tile::purpurSlabHalf, 6),
+		L"sctg",
+		L"###",
+
+		L'#', Tile::purpur_block,
+		L'S');
+
+	addShapedRecipy(new ItemInstance(Tile::purpurSlabHalf, 6),
+		L"sctg",
+		L"###",
+
+		L'#', Tile::purpur_pillar,
+		L'S');
+
+	addShapedRecipy(new ItemInstance((Tile*)Tile::end_rod, 4),
+		L"sscicig",
+		L"/",
+		L"#",
+
+		L'/', Item::blaze_rod,
+		L'#', Item::chorus_fruit_popped,
+		L'D');
 
 	addShapedRecipy(new ItemInstance(Tile::stairs_sandstone, 6), //
 		L"sssctg",
@@ -1107,6 +1178,48 @@ void Recipes::_compileRecipes()
 		L'#', Item::stick,
 		L'T');
 
+	addShapedRecipy(new ItemInstance(Item::spectral_arrow, 2),
+		L"ssscicig",
+		L" # ",
+		L"#X#",
+		L" # ",
+
+		L'#', Item::glowstone_dust,
+		L'X', Item::arrow,
+		L'T');
+
+	{
+		static const int tippedArrowPotions[] =
+		{
+			MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_REGENERATION), MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_REGENERATION), MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_REGENERATION),
+			MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_SPEED), MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_SPEED), MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_SPEED),
+			MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_FIRE_RESISTANCE), MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_FIRE_RESISTANCE),
+			MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_POISON), MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_POISON), MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_POISON),
+			MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_INSTANTHEALTH), MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_INSTANTHEALTH),
+			MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_NIGHTVISION), MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_NIGHTVISION),
+			MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_INVISIBILITY), MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_INVISIBILITY),
+			MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_WEAKNESS), MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_WEAKNESS),
+			MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_STRENGTH), MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_STRENGTH), MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_STRENGTH),
+			MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_SLOWNESS), MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_SLOWNESS),
+			MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_INSTANTDAMAGE), MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_INSTANTDAMAGE),
+			MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_WATERBREATHING), MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_WATERBREATHING),
+			MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_JUMPBOOST), MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_JUMPBOOST), MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_JUMPBOOST),
+			MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_LUCK),
+		};
+		for (int i = 0; i < sizeof(tippedArrowPotions) / sizeof(tippedArrowPotions[0]); i++)
+		{
+			addShapedRecipy(new ItemInstance(Item::tipped_arrow_Id, 8, tippedArrowPotions[i]),
+				L"sssciczg",
+				L"###",
+				L"#X#",
+				L"###",
+
+				L'#', Item::arrow,
+				L'X', new ItemInstance(Item::lingering_potion_Id, 1, tippedArrowPotions[i]),
+				L'T');
+		}
+	}
+
 	pWeaponRecipies->addRecipes(this);
 
 	addShapedRecipy(new ItemInstance(Item::bucket, 1), //
@@ -1509,6 +1622,41 @@ void Recipes::_compileRecipes()
 		L'#', Tile::jellyBlock,
 		L'D');
 
+	// neoLegacy - Platinum Sheet (Illager Invasion): four Platinum Chunks, shapeless
+	addShapelessRecipy(new ItemInstance(Item::platinum_sheet, 1), //
+		L"iiiig",
+		Item::platinum_chunk, Item::platinum_chunk, Item::platinum_chunk, Item::platinum_chunk,
+		L'T');
+
+	// neoLegacy - Hallowed Gem (Illager Invasion, mod recipe hallowed_gem.json):
+	// 4 Amethyst Shard + 2 Unusual Dust + 2 Illusionary Dust + 1 Diamond, shaped 3x3.
+	// The mod's category is "misc"; there is no Misc group here, so 'T' (Tool) like
+	// the Platinum Sheet above. Group is provisional - see FIX-NOTES.
+	addShapedRecipy(new ItemInstance(Item::hallowed_gem, 1), //
+		L"ssscicicicig",
+		L"#B#", //
+		L"RDR", //
+		L"#B#", //
+
+		L'#', Item::amethyst_shard,
+		L'B', Item::unusual_dust,
+		L'R', Item::illusionary_dust,
+		L'D', Item::diamond,
+		L'T');
+
+	// neoLegacy - Horn of Sight (Illager Invasion, mod recipe horn_of_sight.json):
+	// 1 Hallowed Gem + 3 Gold Ingot + 1 Goat Horn, shaped. Mod category "equipment".
+	addShapedRecipy(new ItemInstance(Item::horn_of_sight, 1), //
+		L"ssscicicig",
+		L" G ", //
+		L"#H#", //
+		L" # ", //
+
+		L'G', Item::hallowed_gem,
+		L'#', Item::gold_ingot,
+		L'H', Item::goat_horn,
+		L'T');
+
 	// neoLegacy - Complex Table: an Ice block makes 4 Ice Balls, and 4 Ice Balls make an Ice block again. Both are Complex-Table-only
 	// via isComplexOnly() (keyed on the results: nothing else in the game produces Ice or Ice Balls).
 	addShapedRecipy(new ItemInstance(Item::ice_ball, 4), //
@@ -1539,6 +1687,56 @@ void Recipes::_compileRecipes()
 		L"scig",
 		L"#", //
 		L'#', Item::gold_ingot,
+		L'D');
+
+	// neoLegacy - Iron ingot <-> iron nugget (2026-11-23): moved here from
+	// StructureRecipies.cpp so both sit in the Decoration tab of the recipes
+	// next to the gold ingot <-> gold nugget pair above (group 'D'), mirroring
+	// gold's tags exactly. Complex-Table-only (2026-11-26): the 9 -> 1
+	// result (iron_ingot_Id) is shared with vanilla recipes, so it is gated
+	// on result + ingredient in Recipes::isComplexOnly, red-dye pattern;
+	// the 1 -> 9 is gated on the iron_nugget_Id result alone. The 1 -> 9 was
+	// shapeless in StructureRecipies.cpp; gold's 1 -> 9 is shaped 1-slot
+	// (L"scig"), which is functionally identical for a single ingredient.
+	addShapedRecipy(new ItemInstance(Item::iron_ingot), //
+		L"ssscig",
+		L"###", //
+		L"###", //
+		L"###", //
+
+		L'#', Item::iron_nugget,
+		L'D');
+
+	addShapedRecipy(new ItemInstance(Item::iron_nugget, 9), //
+		L"scig",
+		L"#", //
+		L'#', Item::iron_ingot,
+		L'D');
+
+	// neoLegacy - Netherite tier (2026-11-26): ingot is shapeless, 4 scrap +
+	// 4 gold ingots (Java recipe). Nugget exchange copies gold exactly.
+	// Complex-Table-only (2026-11-27, Cameron): the shapeless scrap+gold
+	// ingot recipe AND the nugget exchange are both gated in
+	// Recipes::isComplexOnly; the workbench offers neither.
+	addShapelessRecipy(new ItemInstance(Item::netherite_ingot, 1), //
+		L"iiiiiiiig",
+		Item::netherite_scrap, Item::netherite_scrap, Item::netherite_scrap, Item::netherite_scrap,
+		Item::gold_ingot, Item::gold_ingot, Item::gold_ingot, Item::gold_ingot,
+		L'D');
+
+	addShapedRecipy(new ItemInstance(Item::netherite_ingot), //
+		L"ssscig",
+		L"###", //
+		L"###", //
+		L"###", //
+
+		L'#', Item::netherite_nugget,
+		L'D');
+
+	addShapedRecipy(new ItemInstance(Item::netherite_nugget, 9), //
+		L"scig",
+		L"#", //
+		L'#', Item::netherite_ingot,
 		L'D');
 
 	// 4J-PB - moving into decorations to make the structures list smaller
@@ -1583,7 +1781,7 @@ void Recipes::_compileRecipes()
 		L" G ", //
 
 		L'P', Item::paper, L'G', Item::gunpowder,
-		L'D');
+		L'V');
 
 	addShapedRecipy(new ItemInstance(Item::firework_charge,1), //
 		L"sscicig",
@@ -1591,7 +1789,7 @@ void Recipes::_compileRecipes()
 		L" G ", //
 
 		L'D', Item::dye, L'G', Item::gunpowder,
-		L'D');
+		L'V');
 
 	addShapedRecipy(new ItemInstance(Item::firework_charge,1), //
 		L"sscicig",
@@ -1599,7 +1797,7 @@ void Recipes::_compileRecipes()
 		L" C ", //
 
 		L'D', Item::dye, L'C', Item::firework_charge,
-		L'D');
+		L'V');
 
 	// neoLegacy - Complex Table: "4 sand + 4 gravel + 1 dye -> 8 concrete powder" for all
 	// 16 colors. Index 0-15 is BOTH the dye's aux value and Tile::concrete_powder's own
@@ -1755,6 +1953,39 @@ void Recipes::_compileRecipes()
         L'O', Tile::obsidian, L'C', Item::minecart, L'R', Item::redstone, L'G', Tile::glass, L'D', Item::diamond,
         L'D');
 
+
+    // neoLegacy - Amethyst Geodes (2026-11-26): Complex-Table-only recipes.
+    // 2x2 Amethyst Blocks -> 4 Amethyst Bricks.
+    addShapedRecipy(new ItemInstance(Tile::amethystBricks, 4), L"ssczg",
+        L"##", L"##", L'#', new ItemInstance(Tile::amethystStone, 1, AmethystTile::AMETHYST_BLOCK), L'D');
+
+    // 3x3 shards -> Amethyst Crystal Block; reverse recipe returns nine shards.
+    addShapedRecipy(new ItemInstance(Tile::amethystCrystalBlock, 1), L"ssscig",
+        L"###", L"###", L"###", L'#', Item::amethyst_shard, L'D');
+    addShapedRecipy(new ItemInstance(Item::amethyst_shard, 9), L"sctg",
+        L"#", L'#', Tile::amethystCrystalBlock, L'D');
+
+    // Six bricks -> four stairs (both mirrored orientations).
+    addShapedRecipy(new ItemInstance(Tile::amethystBrickStairs, 4), L"sssctg",
+        L"B  ", L"BB ", L"BBB", L'B', Tile::amethystBricks, L'D');
+    addShapedRecipy(new ItemInstance(Tile::amethystBrickStairs, 4), L"sssctg",
+        L"  B", L" BB", L"BBB", L'B', Tile::amethystBricks, L'D');
+
+    // Three bricks -> six slabs (existing StoneSlabTile2 metadata variant 3).
+    addShapedRecipy(new ItemInstance(Tile::stone_slab2_Id, 6, StoneSlabTile2::AMETHYST_BRICKS_SLAB), L"sctg",
+        L"BBB", L'B', Tile::amethystBricks, L'D');
+
+    // Six bricks -> six walls.
+    addShapedRecipy(new ItemInstance(Tile::amethystBrickWall, 6), L"ssctg",
+        L"BBB", L"BBB", L'B', Tile::amethystBricks, L'D');
+
+    // Four shards around glowstone -> one Amethyst Crystal Lamp.
+    addShapedRecipy(new ItemInstance(Tile::amethystCrystalLamp, 1), L"ssscictg",
+        L" S ", L"SGS", L" S ", L'S', Item::amethyst_shard, L'G', Tile::glowstone, L'D');
+
+    // Spyglass (Java-faithful): one Amethyst Shard above two Copper Ingots.
+    addShapedRecipy(new ItemInstance(Item::spyglass, 1), L"ssscicig",
+        L" S ", L" I ", L" I ", L'S', Item::amethyst_shard, L'I', Item::copper_ingot, L'T');
 	buildRecipeIngredientsArray();
 }
 
@@ -1769,10 +2000,6 @@ void Recipes::_wipeRecipes()
 		delete[] req.iIngValA;
 		delete[] req.iIngAuxValA;
 		delete[] req.uiGridA;
-	}
-
-	for (int i = 0; i < iCount; i++) {
-		delete (*recipies)[i];
 	}
 
 	recipies->clear();
@@ -2090,13 +2317,123 @@ bool Recipes::isComplexOnly(Recipy *r)
 		|| result->id == Item::flintlock_iron_Id
 		|| result->id == Item::flintlock_gold_Id
 		|| result->id == Item::mace_Id			// neoLegacy - Mace
+		|| result->id == Item::jdemon_sword_Id	// HellFire: JDemon's Edge is Complex-Table-only
 		|| result->id == Item::ice_ball_Id		// neoLegacy - Ice Ball <-> Ice
 		|| result->id == Tile::ice_Id
-		|| result->id == Item::enchantment_encyclopedia_Id)	// neoLegacy - Enchantment Encyclopedia
+		// neoLegacy - Amethyst Geodes (2026-11-26): Complex-Table-only like the copper recipes.
+		|| result->id == Tile::amethyst_bricks_Id
+		|| result->id == Tile::amethyst_brick_stairs_Id
+		|| result->id == Tile::amethyst_brick_wall_Id
+		|| result->id == Tile::amethyst_crystal_block_Id
+		|| result->id == Tile::amethyst_crystal_lamp_Id
+		|| result->id == Item::amethyst_shard_Id
+		|| result->id == Item::spyglass_Id
+		|| result->id == Item::enchantment_encyclopedia_Id	// neoLegacy - Enchantment Encyclopedia
+		// neoLegacy - Illager Invasion recipes: Complex-Table-only, like the
+		// copper recipes below (registered in the shared list, gated here).
+		|| result->id == Item::platinum_sheet_Id
+		|| result->id == Item::hallowed_gem_Id
+		|| result->id == Item::horn_of_sight_Id
+		// neoLegacy - Copper Age (Phase 3). Every Phase 3 recipe result is
+		// Complex-Table-only. Tiles (2305 raw copper block + 2306-2319 +
+		// 2321-2327; the golem statue 2320 had no recipe in Phase 3, and
+		// the full cut-copper slab 2328 is placed by stacking, not crafted).
+		// neoLegacy - Copper Age (Phase 4). The golem statue 2320 now HAS
+		// recipes (the 4 waxing recipes), so it is added here to keep them
+		// Complex-Table-only like every other copper recipe.
+		|| result->id == Tile::copper_golem_statue_Id
+		|| result->id == Tile::raw_copper_block_Id
+		|| result->id == Item::raw_copper_Id	// neoLegacy - Copper Age (Phase 3). Raw copper (reverse recipe: raw copper block -> 9 raw copper)
+		|| result->id == Tile::copper_block_Id
+		|| result->id == Tile::cut_copper_Id
+		|| result->id == Tile::chiseled_copper_Id
+		|| result->id == Tile::copper_grate_Id
+		|| result->id == Tile::copper_bulb_Id
+		|| result->id == Tile::copper_chest_Id
+		|| result->id == Tile::copper_door_Id
+		|| result->id == Tile::copper_trapdoor_Id
+		|| result->id == Tile::copper_chain_Id
+		|| result->id == Tile::copper_bars_Id
+		|| result->id == Tile::copper_lantern_Id
+		|| result->id == Tile::iron_chain_Id	// neoLegacy - Iron additions (2026-11-22): Complex-Table-only like the copper chain
+		|| result->id == Tile::iron_lantern_Id	// neoLegacy - Iron additions (2026-11-22): Complex-Table-only like the copper lantern
+		|| result->id == Tile::copper_torch_Id
+		|| result->id == Tile::copper_button_Id
+		|| result->id == Tile::lightning_rod_Id
+		// neoLegacy - Copper Age: shelves are Complex-Table-only
+		// (Cameron 2026-11-23). The 6-stripped-logs recipes live in
+		// StructureRecipies.cpp; the normal table skips Complex-only
+		// recipes, so this gate must return true for shelf results.
+		|| result->id == Tile::shelf_Id
+		|| result->id == Tile::cut_copper_slab_Id
+		|| result->id == Tile::cut_copper_stairs_Id
+		|| result->id == Tile::rose_gold_block_Id
+		|| result->id == Tile::raw_rose_gold_block_Id
+		|| result->id == Tile::rose_gold_door_Id
+		|| result->id == Tile::rose_gold_trapdoor_Id
+		// Copper Age (Phase 3) items: ingot/nugget recycling, the raw
+		// rose-gold shapeless recipes, the table-driven tools + armour,
+		// and the two door items.
+		|| result->id == Item::copper_ingot_Id
+		|| result->id == Item::copper_nugget_Id
+		|| result->id == Item::copper_sword_Id
+		|| result->id == Item::copper_pickaxe_Id
+		|| result->id == Item::copper_axe_Id
+		|| result->id == Item::copper_shovel_Id
+		|| result->id == Item::copper_hoe_Id
+		|| result->id == Item::copper_helmet_Id
+		|| result->id == Item::copper_chestplate_Id
+		|| result->id == Item::copper_leggings_Id
+		|| result->id == Item::copper_boots_Id
+		|| result->id == Item::raw_rose_gold_Id
+		|| result->id == Item::rose_gold_ingot_Id
+		|| result->id == Item::rose_gold_nugget_Id
+		|| result->id == Item::rose_gold_sword_Id
+		|| result->id == Item::rose_gold_pickaxe_Id
+		|| result->id == Item::rose_gold_axe_Id
+		|| result->id == Item::rose_gold_shovel_Id
+		|| result->id == Item::rose_gold_hoe_Id
+		|| result->id == Item::rose_gold_helmet_Id
+		|| result->id == Item::rose_gold_chestplate_Id
+		|| result->id == Item::rose_gold_leggings_Id
+		|| result->id == Item::rose_gold_boots_Id
+		|| result->id == Item::copper_door_Id
+		|| result->id == Item::rose_gold_door_Id
+		|| result->id == Item::rose_gilded_beetroot_Id	// neoLegacy - Copper Age (Phase 6)
+		|| result->id == Item::rose_gilded_mushroom_Id
+		|| result->id == Item::rose_gilded_cookie_Id
+		|| result->id == Item::rose_full_jelly_Id
+		|| result->id == Item::rose_half_jelly_Id
+		|| result->id == Item::rose_mushroom_omelette_Id
+		|| result->id == Item::rose_mushroom_partial_Id
+		|| result->id == Item::rose_mushroom_crumbs_Id
+		|| result->id == Item::rosey_beetroot_stew_Id)
 	{
 		return true;
 	}
 
+	// neoLegacy - Nugget exchange (2026-11-26): the 1 -> 9 recipes are gated
+	// on their result ids, which no other recipe produces. The 9 -> 1 recipes
+	// cannot be gated on result alone (iron_ingot_Id is shared with vanilla
+	// recipes), so they are gated on result + ingredient, red-dye pattern.
+	// neoLegacy - Netherite ingot (2026-11-27, Cameron): the shapeless
+	// scrap+gold ingot recipe is Complex-Table-only too, so the
+	// netherite_ingot_Id branch gates BOTH ingot recipes -- the shaped
+	// 9-nugget one and the shapeless 4-scrap+4-gold one.
+	if (result->id == Item::iron_nugget_Id) return true;
+	if (result->id == Item::netherite_nugget_Id) return true;
+	if (result->id == Item::iron_ingot_Id)
+	{
+		ShapedRecipy *shaped = dynamic_cast<ShapedRecipy *>(r);
+		return shaped != nullptr && shaped->hasIngredient(Item::iron_nugget_Id);
+	}
+	if (result->id == Item::netherite_ingot_Id)
+	{
+		ShapedRecipy *shaped = dynamic_cast<ShapedRecipy *>(r);
+		if (shaped != nullptr && shaped->hasIngredient(Item::netherite_nugget_Id)) return true;
+		ShapelessRecipy *shapeless = dynamic_cast<ShapelessRecipy *>(r);
+		return shapeless != nullptr && shapeless->hasIngredient(Item::netherite_scrap_Id);
+	}
 	// Red dye has other (normal workbench) recipes, e.g. rose -> 2 red dye, so identify the
 	// Complex Table one by its redstone ingredient rather than by its result alone.
 	if (result->id == Item::dye_Id && result->getAuxValue() == DyePowderItem::RED)
@@ -2104,6 +2441,10 @@ bool Recipes::isComplexOnly(Recipy *r)
 		ShapelessRecipy *sr = dynamic_cast<ShapelessRecipy *>(r);
 		return sr != nullptr && sr->hasIngredient(Item::redstone_Id);
 	}
+	// neoLegacy - Amethyst Geodes (2026-11-26): the amethyst brick slab is a
+	// StoneSlabTile2 metadata variant, so gate it on the aux value — not on
+	// stone_slab2_Id alone, which would gate every slab variant.
+	if (result->id == Tile::stone_slab2_Id && result->getAuxValue() == StoneSlabTile2::AMETHYST_BRICKS_SLAB) return true;
 	return false;
 }
 
@@ -2163,7 +2504,15 @@ void Recipes::loadFromPacket(byteArray packetData)
 	ByteArrayInputStream bais(packetData);
 	DataInputStream input(&bais);
 
-	this->_wipeRecipes();
+	// Chunked registry transfer (see createUpdatePacket): the first chunk
+	// wipes the local registry, continuation chunks append to it, and the
+	// ingredients index is rebuilt only once, on the last chunk.
+	bool isContinuation = input.readByte() != 0;
+	bool isLast = input.readByte() != 0;
+	if (!isContinuation)
+	{
+		this->_wipeRecipes();
+	}
 	{
 		int iCount = input.readInt();
 		for (int i = 0; i < iCount; i++) {
@@ -2176,20 +2525,92 @@ void Recipes::loadFromPacket(byteArray packetData)
 			}
 		}
 	}
-	this->buildRecipeIngredientsArray();
+	if (isLast)
+	{
+		this->buildRecipeIngredientsArray();
+	}
 }
 
-std::shared_ptr<CustomPayloadPacket> Recipes::createUpdatePacket()
+// The recipe registry no longer fits in a single custom-payload packet:
+// payloads are capped at Short::MAX_VALUE (32767) bytes and the
+// CustomPayloadPacket constructor DEBUG_BREAKs past it, which killed the
+// game at login (crash on start, Nov 26). Split the registry into chunks,
+// each well under the cap. Chunk data layout:
+//   byte isContinuation (0 = first chunk, 1 = continuation)
+//   byte isLast         (0 = more chunks follow, 1 = last chunk)
+//   int  recipeCount    (recipes carried by this chunk)
+//   ...recipe bytes...
+// The client wipes its registry on the first chunk, appends on continuation
+// chunks, and rebuilds the ingredients index on the last chunk
+// (see loadFromPacket).
+static const int RECIPE_REGISTRY_CHUNK_MAX_BYTES = 30000;
+
+std::vector<std::shared_ptr<CustomPayloadPacket>> Recipes::createUpdatePacket()
 {
-	ByteArrayOutputStream baos;
-	DataOutputStream dos(&baos);
-
-	int iCount = recipies->size();
-	dos.writeInt(iCount);
-
-	for (int i = 0; i < iCount; i++) {
-		(*recipies)[i]->writeToStream(&dos);
+	// Serialize every recipe once so we know each one's exact size.
+	// (byteArray does not free its data, so each one is delete[]'d below.)
+	std::vector<byteArray> recipeBytes;
+	recipeBytes.reserve(recipies->size());
+	for (int i = 0; i < (int)recipies->size(); i++)
+	{
+		ByteArrayOutputStream recipeBaos;
+		DataOutputStream recipeDos(&recipeBaos);
+		(*recipies)[i]->writeToStream(&recipeDos);
+		recipeBytes.push_back(recipeBaos.toByteArray());
 	}
 
-	return std::make_shared<CustomPayloadPacket>(CustomPayloadPacket::UPDATE_RECIPE_REGISTRY, baos.toByteArray());
+	std::vector<std::shared_ptr<CustomPayloadPacket>> packets;
+	size_t next = 0;
+	bool isFirstChunk = true;
+	while (next < recipeBytes.size())
+	{
+		ByteArrayOutputStream chunkBaos;
+		DataOutputStream chunkDos(&chunkBaos);
+		int chunkCount = 0;
+		// Fill one chunk without exceeding the payload cap. Always take at
+		// least one recipe per chunk so we always make progress.
+		while (next < recipeBytes.size() &&
+		       (chunkCount == 0 ||
+		        chunkBaos.size() + recipeBytes[next].length <= RECIPE_REGISTRY_CHUNK_MAX_BYTES))
+		{
+			chunkDos.write(recipeBytes[next]);
+			chunkCount++;
+			next++;
+		}
+
+		bool isLast = (next >= recipeBytes.size());
+		byteArray chunkData = chunkBaos.toByteArray();
+		ByteArrayOutputStream packetBaos;
+		DataOutputStream packetDos(&packetBaos);
+		packetDos.writeByte(isFirstChunk ? 0 : 1);
+		packetDos.writeByte(isLast ? 1 : 0);
+		packetDos.writeInt(chunkCount);
+		packetDos.write(chunkData);
+		delete[] chunkData.data;
+
+		// The packet takes over this buffer (same as the old single-packet
+		// code, which also passed baos.toByteArray() straight in).
+		byteArray packetData = packetBaos.toByteArray();
+		packets.push_back(std::make_shared<CustomPayloadPacket>(
+			CustomPayloadPacket::UPDATE_RECIPE_REGISTRY, packetData));
+		isFirstChunk = false;
+	}
+
+	for (size_t i = 0; i < recipeBytes.size(); i++)
+		delete[] recipeBytes[i].data;
+
+	if (packets.empty())
+	{
+		// No recipes at all: still send one (empty) chunk so the client
+		// wipes its registry, matching the old single-packet behaviour.
+		ByteArrayOutputStream packetBaos;
+		DataOutputStream packetDos(&packetBaos);
+		packetDos.writeByte(0);
+		packetDos.writeByte(1);
+		packetDos.writeInt(0);
+		byteArray packetData = packetBaos.toByteArray();
+		packets.push_back(std::make_shared<CustomPayloadPacket>(
+			CustomPayloadPacket::UPDATE_RECIPE_REGISTRY, packetData));
+	}
+	return packets;
 }

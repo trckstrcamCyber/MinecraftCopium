@@ -39,6 +39,7 @@ public:
 	Feature *coalOreFeature;
 	Feature *ironOreFeature;
 	Feature *goldOreFeature;
+	Feature *copperOreFeature;
 	Feature *redStoneOreFeature;
 	Feature *diamondOreFeature;
 	Feature *lapisOreFeature;
@@ -73,6 +74,7 @@ public:
 	Feature *rockPileFeature;
 	Feature *hunterPostFeature;
 	Feature *miniCaveFeature;
+	Feature *amethystGeodeFeature;
 
 	int doublePlantCount;
 	int waterlilyCount;

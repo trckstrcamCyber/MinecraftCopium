@@ -33,6 +33,13 @@ public:
 		e_MobEffectIcon_Wither,
 		e_MobEffectIcon_HealthBoost,
 		e_MobEffectIcon_Absorption,
+		e_MobEffectIcon_HeroOfTheVillage,
+		e_MobEffectIcon_BadOmen,
+		e_MobEffectIcon_Freezing,
+		e_MobEffectIcon_Glowing,
+		e_MobEffectIcon_Levitation,
+		e_MobEffectIcon_Luck,
+		e_MobEffectIcon_Unluck,
 
 		e_MobEffectIcon_COUNT,
 	};
@@ -67,14 +74,15 @@ public:
 	static MobEffect *raidOmen;	// neoLegacy - id 26: the 30 second countdown Bad Omen turns into inside a village; when it ends the raid starts
 	static MobEffect *badOmen;	// neoLegacy - id 25: given for killing a raid captain; starts a raid when the player is in a village, see RaidManager
 	static MobEffect *freezing;	// neoLegacy - id 24: Frostbite hits, see LivingEntity::updateFreezing
+	static MobEffect *heroOfTheVillage;	// neoLegacy - id 27: given by RaidManager to the players who helped defeat a raid; cheaper trades and villager gifts (see Villager)
 	static MobEffect *reserved_24;
 	static MobEffect *reserved_25;
 	static MobEffect *reserved_26;
 	static MobEffect *reserved_27;
-	static MobEffect *reserved_28;
-	static MobEffect *reserved_29;
-	static MobEffect *reserved_30;
-	static MobEffect *reserved_31;
+	static MobEffect *glowing;
+	static MobEffect *levitation;
+	static MobEffect *luck;
+	static MobEffect *unluck;
 
 	const int id;
 
@@ -129,4 +137,5 @@ public:
 	virtual void removeAttributeModifiers(shared_ptr<LivingEntity> entity, BaseAttributeMap *attributes, int amplifier);
 	virtual void addAttributeModifiers(shared_ptr<LivingEntity> entity, BaseAttributeMap *attributes, int amplifier);
 	virtual double getAttributeModifierValue(int amplifier, AttributeModifier *original);
+	static int getEffectIdByCanonicalName(const std::wstring &name);
 };

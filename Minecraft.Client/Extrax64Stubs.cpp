@@ -193,6 +193,15 @@ D3DXVECTOR3& D3DXVECTOR3::operator += (CONST D3DXVECTOR3 & add) { x += add.x; y 
 BYTE IQNetPlayer::GetSmallId() { return m_smallId; }
 void IQNetPlayer::SendData(IQNetPlayer * player, const void* pvData, DWORD dwDataSize, DWORD dwFlags)
 {
+	// Reject invalid sends before anything dereferences pvData/player or
+	// allocates a copy: a null data pointer with a nonzero size is UB in
+	// the vector copy below, a null player crashes the host branch, and a
+	// huge size would try to allocate it before SendOnSocket's 4 MiB check
+	// can reject it.
+	if (player == nullptr) return;
+	if (dwDataSize > WIN64_NET_MAX_PACKET_SIZE) return;
+	if (pvData == nullptr && dwDataSize > 0) return;
+
 	if (WinsockNetLayer::IsActive())
 	{
 		if (!WinsockNetLayer::IsHosting() && !m_isRemote)
@@ -208,16 +217,16 @@ void IQNetPlayer::SendData(IQNetPlayer * player, const void* pvData, DWORD dwDat
 						static_cast<const BYTE*>(pvData) + dwDataSize);
 					if (WinsockNetLayer::TryEncryptClientOutgoing(buf.data(), static_cast<int>(dwDataSize)))
 					{
-						WinsockNetLayer::SendOnSocket(sock, buf.data(), static_cast<int>(dwDataSize));
+						WinsockNetLayer::SendOnSocket(m_smallId, sock, buf.data(), static_cast<int>(dwDataSize));
 					}
 					else
 					{
-						WinsockNetLayer::SendOnSocket(sock, pvData, dwDataSize);
+						WinsockNetLayer::SendOnSocket(m_smallId, sock, pvData, dwDataSize);
 					}
 				}
 				else
 				{
-					WinsockNetLayer::SendOnSocket(sock, pvData, dwDataSize);
+					WinsockNetLayer::SendOnSocket(m_smallId, sock, pvData, dwDataSize);
 				}
 			}
 		}
@@ -673,6 +682,13 @@ static void Win64_ApplyDefaultProfileGameSettings(void* profileBytes)
 	pGameSettings->uiBitmaskValues |= GAMESETTING_DISPLAYHAND;			//eGameSetting_DisplayHand - on
 	pGameSettings->uiBitmaskValues |= GAMESETTING_CUSTOMSKINANIM;			//eGameSetting_CustomSkinAnim - on
 	pGameSettings->uiBitmaskValues |= GAMESETTING_DEATHMESSAGES;			//eGameSetting_DeathMessages - on
+	pGameSettings->dwPostProcessingSettingsSignature = 0x50505333;
+	pGameSettings->ucBloomToggle = 0;
+	pGameSettings->ucDynamicLightingToggle = 0;
+	pGameSettings->ucFXAAToggle = 0;
+	pGameSettings->ucFXAAStrength = 75;
+	pGameSettings->ucMipMapToggle = 1;
+	pGameSettings->ucMipMapStrength = 5;
 	pGameSettings->uiBitmaskValues |= (GAMESETTING_UISIZE & 0x00000800);				// uisize 2
 	pGameSettings->uiBitmaskValues |= (GAMESETTING_UISIZE_SPLITSCREEN & 0x00004000);	// splitscreen ui size 3
 	pGameSettings->uiBitmaskValues |= GAMESETTING_ANIMATEDCHARACTER;		//eGameSetting_AnimatedCharacter - on

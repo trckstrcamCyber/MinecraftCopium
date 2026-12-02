@@ -429,6 +429,14 @@ float GameRenderer::getFov(float a, bool applyEffects)
 		if (player != nullptr) fov *= player->getMac10().getFovFactor(a);
 		// neoLegacy - Freezing narrows your field of view (up to 20% when frozen solid)
 		if (player != nullptr) fov *= 1.0f - 0.2f * player->getFreezeProgress();
+		// neoLegacy - Amethyst Geodes (2026-11-26): Spyglass zoom applies only to the
+		// world view (getFov(true)), not the hand model.
+		if (player != nullptr)
+		{
+			shared_ptr<ItemInstance> usedItem = player->getUseItem();
+			if (usedItem != nullptr && usedItem->id == Item::spyglass_Id)
+				fov *= 0.1f;
+		}
 	}
 	if (player->getHealth() <= 0)
 	{
@@ -759,7 +767,11 @@ void GameRenderer::setupCamera(float a, int eye)
 		glTranslatef(static_cast<float>(zoom_x), static_cast<float>(-zoom_y), 0);
 		glScaled(zoom, zoom, 1);
 	}
-	gluPerspective(fov, aspect, 0.05f, renderDistance * 2);
+	{
+		auto _sp = dynamic_pointer_cast<Player>(mc->cameraTargetPlayer);
+		float nearClip = (_sp && _sp->abilities.spectatorMode) ? 0.99f : 0.05f;
+		gluPerspective(fov, aspect, nearClip, renderDistance * 2);
+	}
 
 	if (mc->gameMode->isCutScene())
 	{
@@ -842,7 +854,11 @@ void GameRenderer::renderItemInHand(float a, int eye)
 		glTranslatef(static_cast<float>(zoom_x), static_cast<float>(-zoom_y), 0);
 		glScaled(zoom, zoom, 1);
 	}
-	gluPerspective(fov, aspect, 0.05f, renderDistance * 2);
+	{
+		auto _sp = dynamic_pointer_cast<Player>(mc->cameraTargetPlayer);
+		float nearClip = (_sp && _sp->abilities.spectatorMode) ? 0.99f : 0.05f;
+		gluPerspective(fov, aspect, nearClip, renderDistance * 2);
+	}
 
 	if (mc->gameMode->isCutScene())
 	{

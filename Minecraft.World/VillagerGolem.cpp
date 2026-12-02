@@ -47,7 +47,12 @@ VillagerGolem::VillagerGolem(Level *level) : Golem(level)
 
 	targetSelector.addGoal(1, new DefendVillageTargetGoal(this));
 	targetSelector.addGoal(2, new HurtByTargetGoal(this, false));
-	targetSelector.addGoal(3, new NearestAttackableTargetGoal(this, typeid(Mob), 0, false, true, Enemy::ENEMY_SELECTOR));
+	// neoLegacy - Iron Golem must target undead even when it cannot immediately path to them
+	// (e.g. a Drowned in water: golem navigation avoids water, so mustReach=true made canReach()
+	// fail and the golem never acquired the target). Java uses mustReach=false here; once the
+	// target is acquired the MeleeAttackGoal engages when it comes in range. This covers all
+	// enemy Mobs (all undead: Drowned, Zombie, Husk, Skeleton, ...) via ENEMY_SELECTOR.
+	targetSelector.addGoal(3, new NearestAttackableTargetGoal(this, typeid(Mob), 0, false, false, Enemy::ENEMY_SELECTOR));
 }
 
 void VillagerGolem::defineSynchedData()

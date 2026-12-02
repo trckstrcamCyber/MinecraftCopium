@@ -120,8 +120,18 @@ void LivingEntityRenderer::render(shared_ptr<Entity> _mob, double x, double y, d
 		resModel->prepareMobModel(mob, wp, ws, a);
 		renderModel(mob, wp, ws, bob, headRot - bodyRot, headRotx, fScale);
 
+		// neoLegacy - JDemon/CMonster v2: complete invisibility — an entity the
+		// viewer cannot see shows no armor and no held item / headgear / stuck
+		// arrows either (those all ride on additionalRendering below). Viewer-
+		// aware via isInvisibleTo (v3: the CMonster reveal is removed, so no
+		// viewer can see an invisible entity — the test is just the flag
+		// again). Skipped for the inventory screen (isGuiRender), which must
+		// keep showing the local player's gear.
+		bool hideGear = !entityRenderDispatcher->isGuiRender && mob->isInvisibleTo(dynamic_pointer_cast<Player>(Minecraft::GetInstance()->player));
+
 		for (int i = 0; i < MAX_ARMOR_LAYERS; i++)
 		{
+			if (hideGear) continue;
 			int armorType = prepareArmor(mob, i, a);
 			if (armorType > 0)
 			{
@@ -181,7 +191,7 @@ void LivingEntityRenderer::render(shared_ptr<Entity> _mob, double x, double y, d
 		}
 		glDepthMask(true);
 
-		additionalRendering(mob, a);
+		if (!hideGear) additionalRendering(mob, a);
 		float br = mob->getBrightness(a);
 		int overlayColor = getOverlayColor(mob, br, a);
 		glActiveTexture(GL_TEXTURE1);
@@ -266,6 +276,10 @@ void LivingEntityRenderer::renderModel(shared_ptr<LivingEntity> mob, float wp, f
 	else if(!mob->isInvisibleTo(dynamic_pointer_cast<Player>(Minecraft::GetInstance()->player)))
 	{
 		glPushMatrix();
+		// neoLegacy - JDemon/CMonster v3: back to the pre-v2 ghost alpha. The
+		// branch is dead again (isInvisibleTo is just isInvisible now, so it
+		// cannot return false for an invisible entity) — kept as-is rather
+		// than deleted, matching the pre-v2 code.
 		glColor4f(1, 1, 1, 0.15f);
 		glDepthMask(false);
 		glEnable(GL_BLEND);

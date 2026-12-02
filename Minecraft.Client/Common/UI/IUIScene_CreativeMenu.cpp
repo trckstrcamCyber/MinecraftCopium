@@ -112,10 +112,55 @@ void IUIScene_CreativeMenu::staticCtor()
         ITEM_AUX(Tile::blackstone_block_Id, BlackStoneTile::POLISHED_BLACKSTONE_BRICKS)
         ITEM_AUX(Tile::blackstone_block_Id, BlackStoneTile::CHISELED_POLISHED_BLACKSTONE)
         ITEM_AUX(Tile::blackstone_block_Id, BlackStoneTile::CRACKED_POLISHED_BLACKSTONE_BRICKS)
+        ITEM(Tile::amethyst_stone_Id)
+        ITEM(Tile::amethyst_crystal_Id)
+        ITEM(Tile::amethyst_bricks_Id)
+        ITEM(Tile::amethyst_crystal_block_Id)
+        ITEM(Tile::amethyst_crystal_lamp_Id)
+        ITEM(Tile::crimson_nether_bricks_Id)	// HellFire boss structure (2026-11-28)
+        ITEM(Tile::cracked_crimson_nether_bricks_Id)
+        ITEM(Tile::chiseled_crimson_nether_bricks_Id)
+        ITEM(Tile::warped_nether_bricks_Id)
+        ITEM(Tile::cracked_warped_nether_bricks_Id)
+        ITEM(Tile::chiseled_warped_nether_bricks_Id)
+        ITEM_AUX(Tile::blackstone_block_Id, BlackStoneTile::SMOOTH_BASALT)
 
+		ITEM(Tile::cut_copper_Id)	// neoLegacy - Copper Age (Phase 3)
+		ITEM_AUX(Tile::cut_copper_Id, 1)	// neoLegacy - Copper Age variants (2026-11-23)
+		ITEM_AUX(Tile::cut_copper_Id, 2)
+		ITEM_AUX(Tile::cut_copper_Id, 3)
+		ITEM_AUX(Tile::cut_copper_Id, 4)
+		ITEM_AUX(Tile::cut_copper_Id, 5)
+		ITEM_AUX(Tile::cut_copper_Id, 6)
+		ITEM_AUX(Tile::cut_copper_Id, 7)
+		ITEM(Tile::chiseled_copper_Id)	// neoLegacy - Copper Age (Phase 3)
+		ITEM_AUX(Tile::chiseled_copper_Id, 1)	// neoLegacy - Copper Age variants (2026-11-23)
+		ITEM_AUX(Tile::chiseled_copper_Id, 2)
+		ITEM_AUX(Tile::chiseled_copper_Id, 3)
+		ITEM_AUX(Tile::chiseled_copper_Id, 4)
+		ITEM_AUX(Tile::chiseled_copper_Id, 5)
+		ITEM_AUX(Tile::chiseled_copper_Id, 6)
+		ITEM_AUX(Tile::chiseled_copper_Id, 7)
+		ITEM(Tile::copper_grate_Id)	// neoLegacy - Copper Age (Phase 3)
+		ITEM_AUX(Tile::copper_grate_Id, 1)	// neoLegacy - Copper Age variants (2026-11-23)
+		ITEM_AUX(Tile::copper_grate_Id, 2)
+		ITEM_AUX(Tile::copper_grate_Id, 3)
+		ITEM_AUX(Tile::copper_grate_Id, 4)
+		ITEM_AUX(Tile::copper_grate_Id, 5)
+		ITEM_AUX(Tile::copper_grate_Id, 6)
+		ITEM_AUX(Tile::copper_grate_Id, 7)
 		ITEM(Tile::coal_block_Id)
 		ITEM(Tile::gold_block_Id)
 		ITEM(Tile::iron_block_Id)
+		ITEM(Tile::copper_block_Id)	// neoLegacy - Copper Age (Phase 3)
+		ITEM_AUX(Tile::copper_block_Id, 1)	// neoLegacy - Copper Age variants (2026-11-23)
+		ITEM_AUX(Tile::copper_block_Id, 2)
+		ITEM_AUX(Tile::copper_block_Id, 3)
+		ITEM_AUX(Tile::copper_block_Id, 4)
+		ITEM_AUX(Tile::copper_block_Id, 5)
+		ITEM_AUX(Tile::copper_block_Id, 6)
+		ITEM_AUX(Tile::copper_block_Id, 7)
+		ITEM(Tile::rose_gold_block_Id)	// neoLegacy - Copper Age (Phase 3)
 		ITEM(Tile::lapis_block_Id)
 		ITEM(Tile::diamond_block_Id)
 		ITEM(Tile::emerald_block_Id)
@@ -125,9 +170,13 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Tile::diamond_ore_Id)
 		ITEM(Tile::redstone_ore_Id)
 		ITEM(Tile::iron_ore_Id)
+		ITEM(Tile::copper_ore_Id)
 		ITEM(Tile::gold_ore_Id)
 		ITEM(Tile::emerald_ore_Id)
 		ITEM(Tile::quartz_ore_Id)
+		ITEM(Tile::ancient_debris_Id)	// neoLegacy - Netherite tier (2026-11-26)
+		ITEM(Tile::raw_copper_block_Id)
+		ITEM(Tile::raw_rose_gold_block_Id)	// neoLegacy - Copper Age (Phase 3)
 		ITEM(Tile::bedrock_Id)
 		ITEM_AUX(Tile::planks_Id,0)
 		ITEM_AUX(Tile::planks_Id,TreeTile::SPRUCE_TRUNK)
@@ -183,10 +232,28 @@ void IUIScene_CreativeMenu::staticCtor()
 
 		ITEM(Tile::nether_brick_fence_Id)
 		ITEM(Tile::iron_bars_Id)
+		ITEM(Tile::copper_bars_Id)	// neoLegacy - Copper Age (Phase 3)
+		ITEM_AUX(Tile::copper_bars_Id, 1)	// neoLegacy - Copper Age variants (2026-11-23)
+		ITEM_AUX(Tile::copper_bars_Id, 2)
+		ITEM_AUX(Tile::copper_bars_Id, 3)
+		ITEM_AUX(Tile::copper_bars_Id, 4)
+		ITEM_AUX(Tile::copper_bars_Id, 5)
+		ITEM_AUX(Tile::copper_bars_Id, 6)
+		ITEM_AUX(Tile::copper_bars_Id, 7)
+		ITEM(Tile::copper_chain_Id)	// neoLegacy - Copper Age (Phase 3)
+		ITEM_AUX(Tile::copper_chain_Id, 1)	// neoLegacy - Copper Age variants (2026-11-23)
+		ITEM_AUX(Tile::copper_chain_Id, 2)
+		ITEM_AUX(Tile::copper_chain_Id, 3)
+		ITEM_AUX(Tile::copper_chain_Id, 4)
+		ITEM_AUX(Tile::copper_chain_Id, 5)
+		ITEM_AUX(Tile::copper_chain_Id, 6)
+		ITEM_AUX(Tile::copper_chain_Id, 7)
+		ITEM(Tile::iron_chain_Id)	// neoLegacy - Iron additions (2026-11-22)
 		ITEM_AUX(Tile::cobblestone_wall_Id, WallTile::TYPE_NORMAL)
 		ITEM_AUX(Tile::cobblestone_wall_Id, WallTile::TYPE_MOSSY)
     	ITEM(Tile::calcite_wall_Id)
         ITEM(Tile::blackstone_wall_Id)
+        ITEM(Tile::amethyst_brick_wall_Id)
 		ITEM_AUX(Tile::stonebrick_Id,SmoothStoneBrickTile::TYPE_DEFAULT)
 		ITEM_AUX(Tile::stonebrick_Id,SmoothStoneBrickTile::TYPE_MOSSY)
 		ITEM_AUX(Tile::stonebrick_Id,SmoothStoneBrickTile::TYPE_CRACKED)
@@ -206,6 +273,8 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Tile::bone_block_Id)
 		ITEM_AUX(Tile::quartz_block_Id,QuartzBlockTile::TYPE_CHISELED)
 		ITEM_AUX(Tile::quartz_block_Id,QuartzBlockTile::TYPE_LINES_Y)
+		ITEM(Tile::purpur_block_Id)
+		ITEM(Tile::purpur_pillar_Id)
 		ITEM(Tile::trapdoor_Id)
 		ITEM(Tile::spruce_trapdoor_Id)
 		ITEM(Tile::birch_trapdoor_Id)
@@ -214,6 +283,15 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Tile::bamboo_trapdoor_Id)
 		ITEM(Tile::dark_oak_trapdoor_Id)
 		ITEM(Tile::iron_trapdoor_Id)
+		ITEM(Tile::copper_trapdoor_Id)	// neoLegacy - Copper Age (Phase 3)
+		ITEM_AUX(Tile::copper_trapdoor_Id, 1)	// neoLegacy - Copper Age variants (2026-11-23)
+		ITEM_AUX(Tile::copper_trapdoor_Id, 2)
+		ITEM_AUX(Tile::copper_trapdoor_Id, 3)
+		ITEM_AUX(Tile::copper_trapdoor_Id, 4)
+		ITEM_AUX(Tile::copper_trapdoor_Id, 5)
+		ITEM_AUX(Tile::copper_trapdoor_Id, 6)
+		ITEM_AUX(Tile::copper_trapdoor_Id, 7)
+		ITEM(Tile::rose_gold_trapdoor_Id)	// neoLegacy - Copper Age (Phase 3)
 
 
 		ITEM(Tile::fence_gate_Id)
@@ -236,6 +314,15 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Item::acacia_door_Id)
 		ITEM(Item::bamboo_door_Id)
 		ITEM(Item::dark_oak_door_Id)
+		ITEM(Item::copper_door_Id)	// neoLegacy - Copper Age (Phase 3)
+		ITEM_AUX(Item::copper_door_Id, 1)	// neoLegacy - Copper Age variants (2026-11-23)
+		ITEM_AUX(Item::copper_door_Id, 2)
+		ITEM_AUX(Item::copper_door_Id, 3)
+		ITEM_AUX(Item::copper_door_Id, 4)
+		ITEM_AUX(Item::copper_door_Id, 5)
+		ITEM_AUX(Item::copper_door_Id, 6)
+		ITEM_AUX(Item::copper_door_Id, 7)
+		ITEM(Item::rose_gold_door_Id)	// neoLegacy - Copper Age (Phase 3)
 
 		
 
@@ -259,9 +346,19 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM_AUX(Tile::stone_slab_Id,StoneSlabTile::SMOOTHBRICK_SLAB)
 		ITEM_AUX(Tile::stone_slab_Id,StoneSlabTile::NETHERBRICK_SLAB)
 		ITEM_AUX(Tile::stone_slab_Id,StoneSlabTile::QUARTZ_SLAB)
+		ITEM_AUX(Tile::cut_copper_slab_Id, 0)	// neoLegacy - Copper Age (Phase 3)
+		ITEM_AUX(Tile::cut_copper_slab_Id, 1)	// neoLegacy - Copper Age variants (2026-11-23)
+		ITEM_AUX(Tile::cut_copper_slab_Id, 2)
+		ITEM_AUX(Tile::cut_copper_slab_Id, 3)
+		ITEM_AUX(Tile::cut_copper_slab_Id, 4)
+		ITEM_AUX(Tile::cut_copper_slab_Id, 5)
+		ITEM_AUX(Tile::cut_copper_slab_Id, 6)
+		ITEM_AUX(Tile::cut_copper_slab_Id, 7)
         ITEM_AUX(Tile::stone_slab2_Id,StoneSlabTile2::CALCITE_SLAB)
         ITEM_AUX(Tile::stone_slab2_Id,StoneSlabTile2::BLACKSTONE_SLAB)
+        ITEM_AUX(Tile::stone_slab2_Id,StoneSlabTile2::AMETHYST_BRICKS_SLAB)
 		ITEM_AUX(Tile::stone_slab2_Id ,StoneSlabTile2::RED_SANDSTONE_SLAB)
+		ITEM(Tile::purpur_slab_Id)
 		ITEM(Tile::oak_stairs_Id)
 		ITEM(Tile::birch_stairs_Id)
 		ITEM(Tile::spruce_stairs_Id)
@@ -277,8 +374,18 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Tile::sandstone_stairs_Id)
 		ITEM(Tile::stairs_red_sandstone)
 		ITEM(Tile::quartz_stairs_Id)
+		ITEM(Tile::purpur_stairs_Id)
         ITEM(Tile::stairs_calcite_block_Id)
         ITEM(Tile::stairs_blackstone_block_Id)
+        ITEM(Tile::amethyst_brick_stairs_Id)
+		ITEM(Tile::cut_copper_stairs_Id)	// neoLegacy - Copper Age (Phase 3)
+		ITEM_AUX(Tile::cut_copper_stairs_Id, 1)	// neoLegacy - Copper Age variants (2026-11-23)
+		ITEM_AUX(Tile::cut_copper_stairs_Id, 2)
+		ITEM_AUX(Tile::cut_copper_stairs_Id, 3)
+		ITEM_AUX(Tile::cut_copper_stairs_Id, 4)
+		ITEM_AUX(Tile::cut_copper_stairs_Id, 5)
+		ITEM_AUX(Tile::cut_copper_stairs_Id, 6)
+		ITEM_AUX(Tile::cut_copper_stairs_Id, 7)
 
 		ITEM(Tile::hardened_clay_Id)
 		ITEM_AUX(Tile::stained_hardened_clay_Id,14)	// Red
@@ -375,6 +482,8 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM_AUX(Item::skull_Id,SkullTileEntity::TYPE_ZOMBIE)
 		ITEM_AUX(Item::skull_Id,SkullTileEntity::TYPE_CHAR)
 		ITEM_AUX(Item::skull_Id,SkullTileEntity::TYPE_CREEPER)
+		ITEM(Item::hellfire_trophy_Id)	// HellFire boss trophy — mini Soulfire boss (2026-11-29)
+		ITEM_AUX(Item::skull_Id,SkullTileEntity::TYPE_DRAGON)
 		ITEM_AUX(Tile::sponge_Id, 0) // dry sponge
 		ITEM_AUX(Tile::sponge_Id, 1) // wet sponge
 		ITEM(Tile::melon_block_Id)
@@ -395,6 +504,20 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Tile::vine)
 		ITEM(Tile::waterlily_Id)
 		ITEM(Tile::torch_Id)
+		ITEM(Tile::copper_torch_Id)	// neoLegacy - Copper Age (Phase 3)
+		ITEM(Tile::copper_lantern_Id)	// neoLegacy - Copper Age (Phase 3)
+		ITEM_AUX(Tile::copper_lantern_Id, 1)	// neoLegacy - Copper Age variants (2026-11-23)
+		ITEM_AUX(Tile::copper_lantern_Id, 2)
+		ITEM_AUX(Tile::copper_lantern_Id, 3)
+		ITEM_AUX(Tile::copper_lantern_Id, 4)
+		ITEM_AUX(Tile::copper_lantern_Id, 5)
+		ITEM_AUX(Tile::copper_lantern_Id, 6)
+		ITEM_AUX(Tile::copper_lantern_Id, 7)
+		ITEM(Tile::iron_lantern_Id)	// neoLegacy - Iron additions (2026-11-22)
+		ITEM(Tile::soul_lantern_Id)	// HellFire boss structure (2026-11-28)
+		ITEM(Tile::hellfire_anchor_Id)
+		ITEM(Tile::pyreheart_altar_Id)
+		ITEM(Tile::soul_anchor_Id)
 		ITEM_AUX(Tile::tallgrass_Id, TallGrass::DEAD_SHRUB)
 		ITEM_AUX(Tile::tallgrass_Id, TallGrass::TALL_GRASS)
 		ITEM_AUX(Tile::tallgrass_Id, TallGrass::FERN)
@@ -435,6 +558,9 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Tile::bookshelf_Id)
 		ITEM(Item::flower_pot_Id)
 		ITEM(Tile::hay_block_Id)
+		ITEM(Tile::chorus_flower_Id)
+		ITEM(Tile::chorus_plant_Id)
+		ITEM(Tile::end_rod_Id)
 		ITEM_AUX(Tile::standing_banner_Id, 1)	// Red
 		ITEM_AUX(Tile::standing_banner_Id, 14)	// Orange
 		ITEM_AUX(Tile::standing_banner_Id, 11)	// Yellow
@@ -450,11 +576,6 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM_AUX(Tile::standing_banner_Id, 7)	// Light Grey
 		ITEM_AUX(Tile::standing_banner_Id, 0)	// Black
 		list->push_back(BannerItem::createOminousBanner());	// neoLegacy - Ominous Banner
-		ITEM_AUX(Item::ominous_bottle_Id, 0)	// Ominous Bottle I
-		ITEM_AUX(Item::ominous_bottle_Id, 1)	// II
-		ITEM_AUX(Item::ominous_bottle_Id, 2)	// III
-		ITEM_AUX(Item::ominous_bottle_Id, 3)	// IV
-		ITEM_AUX(Item::ominous_bottle_Id, 4)	// V
 		ITEM_AUX(Tile::wool_Id,14)	// Red
 		ITEM_AUX(Tile::wool_Id,1)	// Orange
 		ITEM_AUX(Tile::wool_Id,4)	// Yellow
@@ -560,7 +681,32 @@ void IUIScene_CreativeMenu::staticCtor()
         ITEM(Tile::lucky_block_Id)
 		ITEM(Tile::lever_Id)
 		ITEM(Tile::stone_button_Id)
+		ITEM(Tile::copper_button_Id)	// neoLegacy - Copper Age (Phase 3)
 		ITEM(Tile::wooden_button_Id)
+		ITEM(Tile::copper_bulb_Id)	// neoLegacy - Copper Age (Phase 3)
+		ITEM_AUX(Tile::copper_bulb_Id, 1)	// neoLegacy - Copper Age variants (2026-11-23)
+		ITEM_AUX(Tile::copper_bulb_Id, 2)
+		ITEM_AUX(Tile::copper_bulb_Id, 3)
+		ITEM_AUX(Tile::copper_bulb_Id, 4)
+		ITEM_AUX(Tile::copper_bulb_Id, 5)
+		ITEM_AUX(Tile::copper_bulb_Id, 6)
+		ITEM_AUX(Tile::copper_bulb_Id, 7)
+		ITEM(Tile::lightning_rod_Id)	// neoLegacy - Copper Age (Phase 3) - Redstone tab
+		ITEM_AUX(Tile::lightning_rod_Id, 1)	// neoLegacy - Copper Age variants (2026-11-23)
+		ITEM_AUX(Tile::lightning_rod_Id, 2)
+		ITEM_AUX(Tile::lightning_rod_Id, 3)
+		ITEM_AUX(Tile::lightning_rod_Id, 4)
+		ITEM_AUX(Tile::lightning_rod_Id, 5)
+		ITEM_AUX(Tile::lightning_rod_Id, 6)
+		ITEM_AUX(Tile::lightning_rod_Id, 7)
+		ITEM(Tile::copper_golem_statue_Id)	// neoLegacy - Copper Age (Phase 3, tile only) - Redstone tab
+		ITEM_AUX(Tile::copper_golem_statue_Id, 1)	// neoLegacy - Copper Age variants (2026-11-23)
+		ITEM_AUX(Tile::copper_golem_statue_Id, 2)
+		ITEM_AUX(Tile::copper_golem_statue_Id, 3)
+		ITEM_AUX(Tile::copper_golem_statue_Id, 4)
+		ITEM_AUX(Tile::copper_golem_statue_Id, 5)
+		ITEM_AUX(Tile::copper_golem_statue_Id, 6)
+		ITEM_AUX(Tile::copper_golem_statue_Id, 7)
 		ITEM(Tile::stone_pressure_plate_Id)
 		ITEM(Tile::wooden_pressure_plate_Id)
 		ITEM(Item::redstone_Id)
@@ -612,6 +758,14 @@ void IUIScene_CreativeMenu::staticCtor()
 	// Miscellaneous
 	DEF(eCreativeInventory_Misc)
 		ITEM(Tile::chest_Id)
+		ITEM(Tile::copper_chest_Id)	// neoLegacy - Copper Age (Phase 3)
+		ITEM_AUX(Tile::copper_chest_Id, 1)	// neoLegacy - Copper Age variants (2026-11-23)
+		ITEM_AUX(Tile::copper_chest_Id, 2)
+		ITEM_AUX(Tile::copper_chest_Id, 3)
+		ITEM_AUX(Tile::copper_chest_Id, 4)
+		ITEM_AUX(Tile::copper_chest_Id, 5)
+		ITEM_AUX(Tile::copper_chest_Id, 6)
+		ITEM_AUX(Tile::copper_chest_Id, 7)
 		ITEM(Tile::ender_chest_Id)
 		ITEM(Tile::crafting_table_Id)
         ITEM(Tile::complex_table_Id)
@@ -641,6 +795,13 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM_AUX(Item::bed_Id,14)	// Red
 		ITEM_AUX(Item::bed_Id,15)	// Black
 		ITEM_AUX(Item::bed_Id,16)	// Straw
+		ITEM_AUX(Tile::shelf_Id, 0)	// Oak shelf (neoLegacy - Copper Age, Phase 3)
+		ITEM_AUX(Tile::shelf_Id, 1)	// Spruce shelf
+		ITEM_AUX(Tile::shelf_Id, 2)	// Birch shelf
+		ITEM_AUX(Tile::shelf_Id, 3)	// Jungle shelf
+		ITEM_AUX(Tile::shelf_Id, 4)	// Acacia shelf
+		ITEM_AUX(Tile::shelf_Id, 5)	// Dark oak shelf
+		ITEM_AUX(Tile::shelf_Id, 6)	// Bamboo shelf
 		ITEM(Item::bucket_Id)
 		ITEM(Item::lava_bucket_Id)
 		ITEM(Item::water_bucket_Id)
@@ -657,6 +818,7 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Item::eye_of_ender_Id)
 		ITEM(Item::name_tag_Id)
 		ITEM(Item::nether_star_Id)
+		ITEM(Item::end_crystal_Id)
 		ITEM_AUX(Item::spawn_egg_Id, 50); // Creeper
 		ITEM_AUX(Item::spawn_egg_Id, 51); // Skeleton
 		ITEM_AUX(Item::spawn_egg_Id, 51 | ((Skeleton::TYPE_WITHER + 1) << 12)); // Wither Skeleton
@@ -673,8 +835,9 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM_AUX(Item::spawn_egg_Id, 62); // Magma Cube
 		ITEM_AUX(Item::spawn_egg_Id, 65); // Bat
 		ITEM_AUX(Item::spawn_egg_Id, 66); // Witch
-		
+		ITEM_AUX(Item::spawn_egg_Id, 51 | ((Skeleton::TYPE_STRAY + 1) << 12)); // Stray
 		ITEM_AUX(Item::spawn_egg_Id, 67); // Endermite
+		ITEM_AUX(Item::spawn_egg_Id, 69); // Shulker
 		ITEM_AUX(Item::spawn_egg_Id, 68); // Guardian
 		ITEM_AUX(Item::spawn_egg_Id, 4); // Elder Guardian 
 		ITEM_AUX(Item::spawn_egg_Id, 90); // Pig
@@ -686,28 +849,45 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM_AUX(Item::spawn_egg_Id, 96); // Mooshroom
 		ITEM_AUX(Item::spawn_egg_Id, 98); // Ozelot
 		ITEM_AUX(Item::spawn_egg_Id, 100 | ((EntityHorse::TYPE_HORSE + 1) << 12)); // Horse
-		
 		ITEM_AUX(Item::spawn_egg_Id, 100 | ((EntityHorse::TYPE_DONKEY + 1) << 12) ); // Donkey
 		ITEM_AUX(Item::spawn_egg_Id, 100 | ((EntityHorse::TYPE_MULE + 1) << 12)); // Mule
 		ITEM_AUX(Item::spawn_egg_Id, 100 | ((EntityHorse::TYPE_SKELETON + 1) << 12)); // Skeleton Horse
 		ITEM_AUX(Item::spawn_egg_Id, 100 | ((EntityHorse::TYPE_UNDEAD + 1) << 12)); // Zombie Horse
-		ITEM_AUX(Item::spawn_egg_Id, 120); // Villager
 		ITEM_AUX(Item::spawn_egg_Id, 101); // Rabbit Brown
 		ITEM_AUX(Item::spawn_egg_Id, 107); // Polar Bear
 		ITEM_AUX(Item::spawn_egg_Id, 109); // Goat
-		ITEM_AUX(Item::spawn_egg_Id, 114); // Jelly Slime
 		ITEM_AUX(Item::spawn_egg_Id, 110); // Camel
 		ITEM_AUX(Item::spawn_egg_Id, 111); // Drowned
 		ITEM_AUX(Item::spawn_egg_Id, 112); // Husk
+		ITEM_AUX(Item::spawn_egg_Id, 113); // Wandering Trader
+		ITEM_AUX(Item::spawn_egg_Id, 114); // Jelly Slime
 		ITEM_AUX(Item::spawn_egg_Id, 115); // Frostbite
 		ITEM_AUX(Item::spawn_egg_Id, 116); // Vindicator
 		ITEM_AUX(Item::spawn_egg_Id, 117); // Evoker
 		ITEM_AUX(Item::spawn_egg_Id, 118); // Vex
 		ITEM_AUX(Item::spawn_egg_Id, 119); // Iceologer
+		ITEM_AUX(Item::spawn_egg_Id, 120); // Villager
 		ITEM_AUX(Item::spawn_egg_Id, 123); // Illusioner
 		ITEM_AUX(Item::spawn_egg_Id, 124); // Pillager
 		ITEM_AUX(Item::spawn_egg_Id, 125); // Ravager
-		ITEM_AUX(Item::spawn_egg_Id, 113); // Wandering Trader
+		ITEM_AUX(Item::spawn_egg_Id, 126); // Provoker
+		ITEM_AUX(Item::spawn_egg_Id, 127); // Sorcerer
+		ITEM_AUX(Item::spawn_egg_Id, 128); // Alchemist
+		ITEM_AUX(Item::spawn_egg_Id, 129); // Archivist
+		ITEM_AUX(Item::spawn_egg_Id, 130); // Necromancer
+		ITEM_AUX(Item::spawn_egg_Id, 131); // Copper Golem // neoLegacy - Copper Age (Phase 5)
+		ITEM_AUX(Item::spawn_egg_Id, 132); // Basher
+		ITEM_AUX(Item::spawn_egg_Id, 133); // Marauder
+		ITEM_AUX(Item::spawn_egg_Id, 134); // Inquisitor
+		ITEM_AUX(Item::spawn_egg_Id, 135); // Firecaller
+		ITEM_AUX(Item::spawn_egg_Id, 136); // Surrendered
+		ITEM_AUX(Item::spawn_egg_Id, 137); // Invoker
+		// neoLegacy - boss + golem eggs (Cameron: makes testing much easier)
+		ITEM_AUX(Item::spawn_egg_Id, 63); // Ender Dragon
+		ITEM_AUX(Item::spawn_egg_Id, 64); // Wither
+		ITEM_AUX(Item::spawn_egg_Id, 97); // Snow Golem
+		ITEM_AUX(Item::spawn_egg_Id, 99); // Iron Golem
+		ITEM_AUX(Item::spawn_egg_Id, 138); // HellFire
 		ITEM(Item::record_13_Id)
 		ITEM(Item::record_cat_Id)
 		ITEM(Item::record_blocks_Id)
@@ -752,6 +932,15 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Item::cake_Id)
 		ITEM(Item::cookie_Id)
 		ITEM(Item::jelly_ball_Id)	// neoLegacy - Jelly Ball
+		ITEM(Item::rose_gilded_beetroot_Id)	// neoLegacy - Copper Age (Phase 6)
+		ITEM(Item::rose_gilded_mushroom_Id)	// neoLegacy - Copper Age (Phase 6)
+		ITEM(Item::rose_gilded_cookie_Id)	// neoLegacy - Copper Age (Phase 6)
+		ITEM(Item::rose_full_jelly_Id)	// neoLegacy - Copper Age (Phase 6)
+		ITEM(Item::rose_half_jelly_Id)	// neoLegacy - Copper Age (Phase 6)
+		ITEM(Item::rose_mushroom_omelette_Id)	// neoLegacy - Copper Age (Phase 6)
+		ITEM(Item::rose_mushroom_partial_Id)	// neoLegacy - Copper Age (Phase 6)
+		ITEM(Item::rose_mushroom_crumbs_Id)	// neoLegacy - Copper Age (Phase 6)
+		ITEM(Item::rosey_beetroot_stew_Id)	// neoLegacy - Copper Age (Phase 6)
 		ITEM(Item::cooked_fish_Id)
 		ITEM(Item::fish_Id)
 
@@ -780,6 +969,7 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Item::pumpkin_pie_Id)
 		ITEM(Item::beetroot_Id)
 		ITEM(Item::beetroot_soup_Id)
+		ITEM(Item::chorus_fruit_Id)
 
 	// Tools, Armour and Weapons (Complete)
 	DEF(eCreativeInventory_ToolsArmourWeapons)
@@ -806,12 +996,17 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Item::stone_hoe_Id)
 
 		ITEM(Item::bow_Id)
+		ITEM(Item::copper_helmet_Id)
+		ITEM(Item::copper_chestplate_Id)
+		ITEM(Item::copper_leggings_Id)
+		ITEM(Item::copper_boots_Id)
+		ITEM(Item::copper_sword_Id)
+		ITEM(Item::copper_shovel_Id)
+		ITEM(Item::copper_pickaxe_Id)
+		ITEM(Item::copper_axe_Id)
+		ITEM(Item::copper_hoe_Id)
+
 		ITEM(Item::crossbow_Id)	// neoLegacy - Crossbow
-		ITEM(Item::mac10_Id)		// neoLegacy - MAC-10
-		ITEM(Item::m16_Id)			// neoLegacy - M16
-		ITEM(Item::flintlock_copper_Id)	// neoLegacy - Flintlock Pistols
-		ITEM(Item::flintlock_iron_Id)
-		ITEM(Item::flintlock_gold_Id)
 		ITEM(Item::iron_helmet_Id)
 		ITEM(Item::iron_chestplate_Id)
 		ITEM(Item::iron_leggings_Id)
@@ -823,8 +1018,16 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Item::iron_hoe_Id)
 
 		ITEM(Item::arrow_Id)
-		ITEM(Item::bullet_9mm_Id)	// neoLegacy - 9mm ammunition
-		ITEM(Item::bullet_556_Id)	// neoLegacy - 5.56 ammunition
+		ITEM(Item::rose_gold_helmet_Id)
+		ITEM(Item::rose_gold_chestplate_Id)
+		ITEM(Item::rose_gold_leggings_Id)
+		ITEM(Item::rose_gold_boots_Id)
+		ITEM(Item::rose_gold_sword_Id)
+		ITEM(Item::rose_gold_shovel_Id)
+		ITEM(Item::rose_gold_pickaxe_Id)
+		ITEM(Item::rose_gold_axe_Id)
+		ITEM(Item::rose_gold_hoe_Id)
+		ITEM(Item::clock_Id)
 		ITEM(Item::golden_helmet_Id)
 		ITEM(Item::golden_chestplate_Id)
 		ITEM(Item::golden_leggings_Id)
@@ -834,7 +1037,8 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Item::golden_pickaxe_Id)
 		ITEM(Item::golden_axe_Id)
 		ITEM(Item::golden_hoe_Id)
-    
+
+		ITEM(Item::mace_Id)		// neoLegacy - Mace
 		ITEM(Item::diamond_helmet_Id)
 		ITEM(Item::diamond_chestplate_Id)
 		ITEM(Item::diamond_leggings_Id)
@@ -844,26 +1048,46 @@ void IUIScene_CreativeMenu::staticCtor()
         ITEM(Item::diamond_pickaxe_Id)
         ITEM(Item::diamond_axe_Id)
         ITEM(Item::diamond_hoe_Id)
+
+		ITEM(Item::spyglass_Id)	// neoLegacy - Netherite tier (2026-11-26): spyglass is this set's special item (also fixes the amethyst gap: it was never in the creative menu)
+		ITEM(Item::netherite_helmet_Id)
+		ITEM(Item::netherite_chestplate_Id)
+		ITEM(Item::netherite_leggings_Id)
+		ITEM(Item::netherite_boots_Id)
+		ITEM(Item::netherite_sword_Id)
+		ITEM(Item::netherite_shovel_Id)
+		ITEM(Item::netherite_pickaxe_Id)
+		ITEM(Item::netherite_axe_Id)
+		ITEM(Item::netherite_hoe_Id)
+		ITEM(Item::mac10_Id)		// neoLegacy - MAC-10
+		ITEM(Item::m16_Id)			// neoLegacy - M16
+		ITEM(Item::flintlock_copper_Id)	// neoLegacy - Flintlock Pistols
+		ITEM(Item::flintlock_iron_Id)
+		ITEM(Item::flintlock_gold_Id)
+		ITEM(Item::bullet_9mm_Id)	// neoLegacy - 9mm ammunition
+		ITEM(Item::bullet_556_Id)	// neoLegacy - 5.56 ammunition
+		ITEM(Item::jdemon_sword_Id)		// neoLegacy - JDemon sword
+		ITEM(Item::cmonster_sword_Id)	// neoLegacy - CMonster sword
+		ITEM(Item::ice_wand_Id)	// neoLegacy - Ice Wand (moved here from Materials, after the CMonster sword — Nov 24, 2026)
+		ITEM(Item::cursed_hilt_Id)
 		ITEM(Item::wado_ichimonji_Id)
 		ITEM(Item::sandai_kitetsu_Id)
 		ITEM(Item::enma_Id)
 		ITEM(Item::shusui_Id)
-		ITEM(Item::jdemon_sword_Id)		// neoLegacy - JDemon sword
-		ITEM(Item::cmonster_sword_Id)	// neoLegacy - CMonster sword
-		ITEM(Item::mace_Id)		// neoLegacy - Mace
-		ITEM(Item::cursed_hilt_Id)
         ITEM(Item::flint_and_steel_Id)
 
 
 		ITEM(Item::fire_charge_Id)
-		ITEM(Item::clock_Id)
 		ITEM(Item::shears_Id)
 		ITEM(Item::fishing_rod_Id)
+		ITEM(Item::platinum_hatchet_Id)
+		ITEM(Item::horn_of_sight_Id)	// neoLegacy - Illager Invasion (Horn of Sight)
 		ITEM(Item::carrot_on_a_stick_Id)
 		ITEM(Item::lead_Id)
 		ITEM(Item::diamond_horse_armor_Id)
 		ITEM(Item::golden_horse_armor_Id)
 		ITEM(Item::iron_horse_armor_Id)
+		ITEM(Item::copper_horse_armor_Id)
 		ITEM(Item::armor_stand_Id)
 		ITEM(Item::enchantment_encyclopedia_Id)	// neoLegacy - Enchantment Encyclopedia
 
@@ -888,6 +1112,38 @@ void IUIScene_CreativeMenu::staticCtor()
 #endif
 
 	// Materials
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_NIGHTVISION))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_INVISIBILITY))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_JUMPBOOST))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_FIRE_RESISTANCE))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_SPEED))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_SLOWNESS))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_WATERBREATHING))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_INSTANTHEALTH))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_INSTANTDAMAGE))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_POISON))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_REGENERATION))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_STRENGTH))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_WEAKNESS))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_LUCK))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_NIGHTVISION))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_INVISIBILITY))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_JUMPBOOST))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_FIRE_RESISTANCE))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_SPEED))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_SLOWNESS))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_WATERBREATHING))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_POISON))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_REGENERATION))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_STRENGTH))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_WEAKNESS))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_JUMPBOOST))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_SPEED))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_INSTANTHEALTH))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_INSTANTDAMAGE))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_POISON))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_REGENERATION))
+		ITEM_AUX(Item::tipped_arrow_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_STRENGTH))
 	DEF(eCreativeInventory_Materials)
 		ITEM(Item::coal_Id)
 		ITEM_AUX(Item::coal_Id,1)
@@ -895,10 +1151,19 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Item::emerald_Id)
 		ITEM(Item::iron_ingot_Id)
 		ITEM(Item::gold_ingot_Id)
+		ITEM(Item::copper_ingot_Id)
+		ITEM(Item::rose_gold_ingot_Id)
+		ITEM(Item::netherite_ingot_Id)
 		ITEM(Item::quartz_Id)
+		ITEM(Item::hallowed_gem_Id)	// neoLegacy - Illager Invasion recipe items (2026-11-23: moved after Nether Quartz)
+		ITEM(Item::amethyst_shard_Id)
+		ITEM(Item::netherite_scrap_Id)	// neoLegacy - Netherite tier (2026-11-26)
 		ITEM(Item::brick_Id)
 		ITEM(Item::nether_brick_Id)
 		ITEM(Item::stick_Id)
+		ITEM(Item::netherite_stick_Id)	// neoLegacy - Netherite tier (2026-11-26)
+		ITEM(Item::jdemon_fragment_Id)	// HellFire boss drop (2026-11-28)
+		ITEM(Item::cinder_sigil_Id)	// Pyreheart Sanctum progression (2026-11-28)
 		ITEM(Item::bowl_Id)
 		ITEM(Item::bone_Id)
 		ITEM(Item::string_Id)
@@ -911,6 +1176,8 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Item::glowstone_dust_Id)
 		ITEM(Item::prismarine_crystals_Id)
 		ITEM(Item::prismarine_shard_Id)
+		ITEM(Item::netherwart_seeds_Id)
+		ITEM(Item::chorus_fruit_popped_Id)
 		ITEM(Item::wheat_seeds_Id)
 		ITEM(Item::melon_seeds_Id)
 		ITEM(Item::pumpkin_seeds_Id)
@@ -922,10 +1189,15 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Item::sugar_Id)
 		ITEM(Item::slime_ball_Id)
 		ITEM(Item::ice_ball_Id)	// neoLegacy - Ice Ball
-		ITEM(Item::ice_wand_Id)	// neoLegacy - Ice Wand
 		ITEM(Item::blaze_rod_Id)
 		ITEM(Item::gold_nugget_Id)
-		ITEM(Item::netherwart_seeds_Id)
+		ITEM(Item::copper_nugget_Id)
+		ITEM(Item::iron_nugget_Id)	// neoLegacy - Iron additions (2026-11-22)
+		ITEM(Item::netherite_nugget_Id)	// neoLegacy - Netherite tier (2026-11-26)
+		ITEM(Item::raw_copper_Id)
+		ITEM(Item::raw_rose_gold_Id)
+		ITEM(Item::honeycomb_Id)	// neoLegacy - Copper Age (Phase 4)
+		ITEM(Item::rose_gold_nugget_Id)
 		ITEM_AUX(Item::dye_Id,1)		// Red
 		ITEM_AUX(Item::dye_Id,14)	// Orange
 		ITEM_AUX(Item::dye_Id,11)	// Yellow
@@ -942,10 +1214,18 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM_AUX(Item::dye_Id,0)		// black (ink sac)
 		ITEM_AUX(Item::dye_Id,2)		// Green
 		ITEM_AUX(Item::dye_Id,3)		// Brown
+		ITEM(Item::platinum_chunk_Id)		// neoLegacy - Illager Invasion items
+		ITEM(Item::platinum_sheet_Id)
+		ITEM(Item::primal_essence_Id)	// neoLegacy - Illager batch 6 (item 615, Invoker) - added in the shelf/creative reorg: it was the one port item missing from the menu
+		ITEM(Item::unusual_dust_Id)
+		ITEM(Item::illusionary_dust_Id)
+		ITEM(Item::lost_candle_Id)
+		ITEM(Item::goat_horn_Id)
 
 		// Brewing (TODO)
 		DEF(eCreativeInventory_Brewing)
 		ITEM(Item::experience_bottle_Id)
+		ITEM(Item::dragon_breath_Id)
 
 		// 4J Stu - Anything else added here also needs to be added to the key handler below
 		ITEM(Item::ghast_tear_Id)
@@ -973,6 +1253,7 @@ void IUIScene_CreativeMenu::staticCtor()
 			ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_WATERBREATHING))
 			ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_JUMPBOOST))
 			ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_FREEZING))	// neoLegacy
+			ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_LUCK))
 			// end of tu31 potions
 			ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(MASK_SPLASH, 0, MASK_REGENERATION))
 			ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(MASK_SPLASH, 0, MASK_SPEED))
@@ -988,6 +1269,22 @@ void IUIScene_CreativeMenu::staticCtor()
 			ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(MASK_SPLASH, 0, MASK_JUMPBOOST))
 			ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(MASK_SPLASH, 0, MASK_FREEZING))	// neoLegacy
 			// end of tu31 potions
+			ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(MASK_SPLASH, 0, MASK_LUCK))
+			ITEM_AUX(Item::lingering_potion_Id,0)
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_NIGHTVISION))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_INVISIBILITY))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_JUMPBOOST))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_FIRE_RESISTANCE))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_SPEED))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_SLOWNESS))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_WATERBREATHING))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_INSTANTHEALTH))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_INSTANTDAMAGE))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_POISON))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_REGENERATION))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_STRENGTH))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_WEAKNESS))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, 0, MASK_LUCK))
 
 		DEF(eCreativeInventory_Potions_Level2)
 			ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_REGENERATION))
@@ -1019,6 +1316,13 @@ void IUIScene_CreativeMenu::staticCtor()
 			// tu31 potions
 			ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(MASK_SPLASH, MASK_LEVEL2, MASK_WATERBREATHING)) // i have no idea why water breathing had a level 2 version in the creative menu
 			ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(MASK_SPLASH, MASK_LEVEL2, MASK_JUMPBOOST)) 
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_JUMPBOOST))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_SPEED))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_INSTANTHEALTH))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_INSTANTDAMAGE))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_POISON))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_REGENERATION))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_LEVEL2, MASK_STRENGTH))
 			// end of tu31 potions
 			//ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(MASK_SPLASH, MASK_LEVEL2, MASK_INSTANTDAMAGE))
 
@@ -1051,6 +1355,17 @@ void IUIScene_CreativeMenu::staticCtor()
 			ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(MASK_SPLASH, MASK_EXTENDED, MASK_WATERBREATHING))
 			ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(MASK_SPLASH, MASK_EXTENDED, MASK_JUMPBOOST))
 			// end of tu31 potions
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_NIGHTVISION))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_INVISIBILITY))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_JUMPBOOST))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_FIRE_RESISTANCE))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_SPEED))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_SLOWNESS))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_WATERBREATHING))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_POISON))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_REGENERATION))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_STRENGTH))
+			ITEM_AUX(Item::lingering_potion_Id,MACRO_MAKEPOTION_AUXVAL(0, MASK_EXTENDED, MASK_WEAKNESS))
 			//ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(MASK_SPLASH, MASK_EXTENDED, MASK_SLOWNESS))
 			//ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(MASK_SPLASH, MASK_LEVEL2, MASK_INSTANTDAMAGE))
 
@@ -1088,6 +1403,11 @@ void IUIScene_CreativeMenu::staticCtor()
 			// tu31 potions
 			ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(MASK_SPLASH, MASK_LEVEL2EXTENDED, MASK_WATERBREATHING)) // i have no idea why water breathing had a level 2 version in the creative menu
 			ITEM_AUX(Item::potion_Id,MACRO_MAKEPOTION_AUXVAL(MASK_SPLASH, MASK_LEVEL2EXTENDED, MASK_JUMPBOOST))
+			ITEM_AUX(Item::ominous_bottle_Id, 0)	// Ominous Bottle I
+			ITEM_AUX(Item::ominous_bottle_Id, 1)	// II
+			ITEM_AUX(Item::ominous_bottle_Id, 2)	// III
+			ITEM_AUX(Item::ominous_bottle_Id, 3)	// IV
+			ITEM_AUX(Item::ominous_bottle_Id, 4)	// V
 			// end of tu31 potions
 
 	if (specs == nullptr) {
@@ -1106,7 +1426,7 @@ void IUIScene_CreativeMenu::staticCtor()
 		specs[eCreativeInventoryTab_Decorations] = new TabSpec(L"Decoration", IDS_GROUPNAME_DECORATIONS, 1, decorationsGroup);
 #endif
 
-		ECreative_Inventory_Groups redAndTranGroup[] = { eCreativeInventory_Transport, eCreativeInventory_Redstone };
+		ECreative_Inventory_Groups redAndTranGroup[] = { eCreativeInventory_Redstone, eCreativeInventory_Transport };
 		specs[eCreativeInventoryTab_RedstoneAndTransport] = new TabSpec(L"RedstoneAndTransport", IDS_GROUPNAME_REDSTONE_AND_TRANSPORT, 2, redAndTranGroup);
 
 		ECreative_Inventory_Groups materialsGroup[] = { eCreativeInventory_Materials };
@@ -1118,7 +1438,7 @@ void IUIScene_CreativeMenu::staticCtor()
 		ECreative_Inventory_Groups toolsGroup[] = { eCreativeInventory_ToolsArmourWeapons };
 		specs[eCreativeInventoryTab_ToolsWeaponsArmor] = new TabSpec(L"Tools", IDS_GROUPNAME_TOOLS_WEAPONS_ARMOR, 1, toolsGroup);
 
-		ECreative_Inventory_Groups brewingGroup[] = { eCreativeInventory_Brewing, eCreativeInventory_Potions_Level2_Extended, eCreativeInventory_Potions_Extended, eCreativeInventory_Potions_Level2, eCreativeInventory_Potions_Basic };
+		ECreative_Inventory_Groups brewingGroup[] = { eCreativeInventory_Brewing, eCreativeInventory_Potions_Basic, eCreativeInventory_Potions_Level2, eCreativeInventory_Potions_Extended, eCreativeInventory_Potions_Level2_Extended };
 
 		// Just use the text LT - the graphic doesn't fit in splitscreen either
 		// In 480p there's not enough room for the LT button, so use text instead

@@ -131,6 +131,21 @@ void PreStitchedTextureMap::stitch()
 		image = padded;
 	}
 
+	// neoLegacy - Copper Age (Phase 3): the terrain atlas is now 16 columns
+	// x 64 rows (256x1024), extended the same way items.png was. A texture
+	// pack that still ships the old 256x512 terrain.png would be sampled at
+	// half scale, so pad it with transparent rows first. (The old pack is
+	// 512 tall = width * 2; the new atlas is 1024 tall = width * 4.)
+	if (iconType == Icon::TYPE_TERRAIN && image->getHeight() == image->getWidth() * 2)
+	{
+		BufferedImage *padded = new BufferedImage(image->getWidth(), image->getHeight() * 2, BufferedImage::TYPE_INT_ARGB);
+		const size_t texels = static_cast<size_t>(image->getWidth()) * image->getHeight();
+		memset(padded->getData(), 0, texels * 2 * sizeof(int));
+		memcpy(padded->getData(), image->getData(), texels * sizeof(int));
+		delete image;
+		image = padded;
+	}
+
 	int height = image->getHeight();
 	int width = image->getWidth();
 
@@ -446,6 +461,87 @@ void PreStitchedTextureMap::loadUVs()
 		ADD_ICON(17,	0,	L"swordJDemon")
 		ADD_ICON(17,	1,	L"swordCMonster")
 		ADD_ICON(17,	2,	L"ominous_bottle")	// neoLegacy - Ominous Bottle
+		ADD_ICON(17,	3,	L"platinum_chunk")	// neoLegacy - Illager Invasion items
+		ADD_ICON(17,	4,	L"platinum_sheet")
+		ADD_ICON(17,	5,	L"platinum_infused_hatchet")
+		ADD_ICON(17,	6,	L"unusual_dust")
+		ADD_ICON(17,	7,	L"illusionary_dust")
+		ADD_ICON(17,	8,	L"lost_candle")
+		ADD_ICON(17,	9,	L"primal_essence")
+		ADD_ICON(17,	10,	L"hallowed_gem")	// neoLegacy - Illager Invasion recipe items
+		ADD_ICON(17,	11,	L"horn_of_sight")
+		ADD_ICON(17,	12,	L"amethyst_shard")
+		ADD_ICON(17,	13,	L"goat_horn")
+		// neoLegacy - Copper Age (Phase 1): copper ingot / nugget / raw copper, row 18 of the extended item atlas.
+		ADD_ICON(18,	0,	L"copper_ingot")
+		ADD_ICON(18,	1,	L"copper_nugget")
+		ADD_ICON(18,	2,	L"raw_copper")
+		// neoLegacy - Copper Age (Phase 2): copper tools/armor/horse armor + rose gold material/tools/armor, rows 18-19 of the extended item atlas.
+		ADD_ICON(18,	3,	L"copper_sword")
+		ADD_ICON(18,	4,	L"copper_pickaxe")
+		ADD_ICON(18,	5,	L"copper_axe")
+		ADD_ICON(18,	6,	L"copper_shovel")
+		ADD_ICON(18,	7,	L"copper_hoe")
+		ADD_ICON(18,	8,	L"copper_helmet")
+		ADD_ICON(18,	9,	L"copper_chestplate")
+		ADD_ICON(18,	10,	L"copper_leggings")
+		ADD_ICON(18,	11,	L"copper_boots")
+		ADD_ICON(18,	12,	L"copper_horse_armor")
+		ADD_ICON(18,	13,	L"raw_rose_gold")
+		ADD_ICON(18,	14,	L"rose_gold_ingot")
+		ADD_ICON(18,	15,	L"rose_gold_nugget")
+		ADD_ICON(19,	0,	L"rose_gold_sword")
+		ADD_ICON(19,	1,	L"rose_gold_pickaxe")
+		ADD_ICON(19,	2,	L"rose_gold_axe")
+		ADD_ICON(19,	3,	L"rose_gold_shovel")
+		ADD_ICON(19,	4,	L"rose_gold_hoe")
+		ADD_ICON(19,	5,	L"rose_gold_helmet")
+		ADD_ICON(19,	6,	L"rose_gold_chestplate")
+		ADD_ICON(19,	7,	L"rose_gold_leggings")
+		ADD_ICON(19,	8,	L"rose_gold_boots")
+		// neoLegacy - Copper Age (Phase 3). Door item icons (the door tiles
+		// are placed via these DoorItem items). Row 19 continues the Phase 2
+		// rose-gold block (r19c0-c8); c9-c10 are the next free cells.
+		ADD_ICON(19,	9,	L"doorCopper")
+		ADD_ICON(19,	10,	L"doorRoseGold")
+		// neoLegacy - Copper Age (Phase 4): honeycomb, row 19 col 11 of the
+		// extended item atlas (next free cell after the two door icons).
+		ADD_ICON(19,	11,	L"honeycomb")
+		// neoLegacy - Copper Age (Phase 6): rose-gold food icons. Row 19
+		// cols 12-15 (next free after honeycomb at c11) + row 20 cols 0-4.
+		// (Row 20 cols 0-4 are free in the ITEMS map; the row-20 entries
+		// elsewhere in this file belong to the terrain map.)
+		ADD_ICON(19,	12,	L"rose_gilded_beetroot")
+		ADD_ICON(19,	13,	L"rose_gilded_mushroom")
+		ADD_ICON(19,	14,	L"rose_gilded_cookie")
+		ADD_ICON(19,	15,	L"rose_full_jelly")
+		ADD_ICON(20,	0,	L"rose_half_jelly")
+		ADD_ICON(20,	1,	L"rose_mushroom_omelette")
+		ADD_ICON(20,	2,	L"rose_mushroom_partial")
+		ADD_ICON(20,	3,	L"rose_mushroom_crumbs")
+		ADD_ICON(20,	4,	L"rosey_beetroot_stew")
+		// neoLegacy - Iron additions (2026-11-22): iron nugget, items row
+		// 20 col 5 -- the next free cell after the Phase 6 rose foods
+		// (row 20 cols 0-4). (Row-20 entries elsewhere in this file belong
+		// to the terrain map.)
+		ADD_ICON(20,	5,	L"iron_nugget")
+		// neoLegacy - TU46 End (2026-11-23, UNCOMPILED): End item icons,
+		// items row 20 cols 6-13 -- the next free cells after the iron
+		// nugget (row 20 col 5). Sprites are spliced from upstream
+		// TitleUpdate/res/items.png (see BINARY_LIST.md); the
+		// 1_2_2/gui/items.png copy is missing 5 of the 8 sprites.
+		ADD_ICON(20,	6,	L"chorus_fruit")
+		ADD_ICON(20,	7,	L"chorus_fruit_popped")
+		ADD_ICON(20,	8,	L"end_crystal")
+		ADD_ICON(20,	9,	L"spectral_arrow")
+		ADD_ICON(20,	10,	L"tipped_arrow_base")
+		ADD_ICON(20,	11,	L"dragon_breath")
+		ADD_ICON(20,	12,	L"tipped_arrow_head")
+		ADD_ICON(20,	13,	L"potion_bottle_lingering")
+		ADD_ICON(21, 0, L"jdemon_fragment")
+		// Pyreheart Sanctum progression. The Cinder Sigil sprite belongs in item-atlas row 21, column 1.
+		ADD_ICON(21, 1, L"cinder_sigil")
+		ADD_ICON(21, 2, L"hellfire_trophy")
 		ADD_ICON(4,		5,	L"fishing_rod_uncast")
 		ADD_ICON(4,		6,	L"clock")
 		ADD_ICON(4,		7,	L"bowl")
@@ -675,6 +771,21 @@ void PreStitchedTextureMap::loadUVs()
 		ADD_ICON(31, 13, L"ice_ball");
 		ADD_ICON(31, 14, L"ice_wand");
 		ADD_ICON(31, 15, L"crossbow_standby");
+		ADD_ICON(31, 0, L"spyglass");
+		// neoLegacy - Netherite tier (2026-11-26): items.png row 27, cols 0-12 (row 27 was entirely free).
+		ADD_ICON(27, 0, L"netherite_scrap");
+		ADD_ICON(27, 1, L"netherite_ingot");
+		ADD_ICON(27, 2, L"netherite_sword");
+		ADD_ICON(27, 3, L"netherite_pickaxe");
+		ADD_ICON(27, 4, L"netherite_axe");
+		ADD_ICON(27, 5, L"netherite_shovel");
+		ADD_ICON(27, 6, L"netherite_hoe");
+		ADD_ICON(27, 7, L"netherite_helmet");
+		ADD_ICON(27, 8, L"netherite_chestplate");
+		ADD_ICON(27, 9, L"netherite_leggings");
+		ADD_ICON(27, 10, L"netherite_boots");
+		ADD_ICON(27, 11, L"netherite_nugget");
+		ADD_ICON(27, 12, L"netherite_stick");
 		ADD_ICON(30, 9, L"crossbow_arrow");
 		ADD_ICON(30, 10, L"crossbow_pulling_0");
 		ADD_ICON(30, 11, L"crossbow_pulling_1");
@@ -763,7 +874,11 @@ void PreStitchedTextureMap::loadUVs()
 	else
 	{
 		float horizRatio = 1.0f/16.0f;
-		float vertRatio = 1.0f/32.0f;
+		// neoLegacy - Copper Age (Phase 3): the terrain atlas is now 16
+		// columns x 64 rows (256x1024). Rows 0-31 are unchanged; rows 32-63
+		// are new space. stitch() pads old 256x512 terrain.png packs with
+		// transparent rows so they still line up.
+		float vertRatio = 1.0f/64.0f;
 
 		ADD_ICON(0,		0,	L"grass_top")
 		texturesByName[L"grass_top"]->setFlags(Icon::IS_GRASS_TOP);			// 4J added for faster determination of texture type in tesselation
@@ -1193,6 +1308,9 @@ void PreStitchedTextureMap::loadUVs()
 		ADD_ICON(25, 1,  L"beetroots_stage_1");
 		ADD_ICON(25, 2,  L"beetroots_stage_2");
 		ADD_ICON(25, 3,  L"beetroots_stage_3");
+		// neoLegacy - Copper Age (Phase 1)
+		ADD_ICON(25, 4,  L"copper_ore");
+		ADD_ICON(25, 5,  L"raw_copper_block");
 		ADD_ICON(24, 11, L"red_nether_brick");
 
 		ADD_ICON(21, 1, L"tallgrass2_tall_grass_lower");
@@ -1295,6 +1413,172 @@ void PreStitchedTextureMap::loadUVs()
 		ADD_ICON(31, 14, L"stripped_dark_oak_log_top");
 		// neoLegacy - Jelly Block (terrain.png row 31, col 15)
 		ADD_ICON(31, 15, L"jelly_block");
+
+		// =================================================================
+		// neoLegacy - Copper Age (Phase 3). Copper + rose-gold block icons.
+		// These live in the EXTENDED rows 32-36 of terrain.png (16x64 =
+		// 1024 cells; see the vertRatio 1/64 change above and the stitch()
+		// padding for old 256x512 packs). Rows 0-31 are unchanged.
+		// Waxed states reuse the unwaxed texture, so only the 4 unwaxed
+		// oxidation states are registered per block. 67 cells total.
+		// Row 32: copper block family (block, cut, chiseled, grate).
+		ADD_ICON(32, 0,  L"copper_block")
+		ADD_ICON(32, 1,  L"exposed_copper_block")
+		ADD_ICON(32, 2,  L"weathered_copper_block")
+		ADD_ICON(32, 3,  L"oxidized_copper_block")
+		ADD_ICON(32, 4,  L"cut_copper")
+		ADD_ICON(32, 5,  L"exposed_cut_copper")
+		ADD_ICON(32, 6,  L"weathered_cut_copper")
+		ADD_ICON(32, 7,  L"oxidized_cut_copper")
+		ADD_ICON(32, 8,  L"chiseled_copper")
+		ADD_ICON(32, 9,  L"exposed_chiseled_copper")
+		ADD_ICON(32, 10, L"weathered_chiseled_copper")
+		ADD_ICON(32, 11, L"oxidized_chiseled_copper")
+		ADD_ICON(32, 12, L"copper_grate")
+		ADD_ICON(32, 13, L"exposed_copper_grate")
+		ADD_ICON(32, 14, L"weathered_copper_grate")
+		ADD_ICON(32, 15, L"oxidized_copper_grate")
+		// Row 33: copper bulb (off + lit per state) and copper door (top/bottom).
+		ADD_ICON(33, 0,  L"copper_bulb")
+		ADD_ICON(33, 1,  L"copper_bulb_lit")
+		ADD_ICON(33, 2,  L"exposed_copper_bulb")
+		ADD_ICON(33, 3,  L"exposed_copper_bulb_lit")
+		ADD_ICON(33, 4,  L"weathered_copper_bulb")
+		ADD_ICON(33, 5,  L"weathered_copper_bulb_lit")
+		ADD_ICON(33, 6,  L"oxidized_copper_bulb")
+		ADD_ICON(33, 7,  L"oxidized_copper_bulb_lit")
+		ADD_ICON(33, 8,  L"copper_door_upper")
+		ADD_ICON(33, 9,  L"copper_door_lower")
+		ADD_ICON(33, 10, L"exposed_copper_door_upper")
+		ADD_ICON(33, 11, L"exposed_copper_door_lower")
+		ADD_ICON(33, 12, L"weathered_copper_door_upper")
+		ADD_ICON(33, 13, L"weathered_copper_door_lower")
+		ADD_ICON(33, 14, L"oxidized_copper_door_upper")
+		ADD_ICON(33, 15, L"oxidized_copper_door_lower")
+		// Row 34: copper trapdoor, chain, bars, lantern (per state).
+		ADD_ICON(34, 0,  L"copper_trapdoor")
+		ADD_ICON(34, 1,  L"exposed_copper_trapdoor")
+		ADD_ICON(34, 2,  L"weathered_copper_trapdoor")
+		ADD_ICON(34, 3,  L"oxidized_copper_trapdoor")
+		ADD_ICON(34, 4,  L"copper_chain")
+		ADD_ICON(34, 5,  L"exposed_copper_chain")
+		ADD_ICON(34, 6,  L"weathered_copper_chain")
+		ADD_ICON(34, 7,  L"oxidized_copper_chain")
+		ADD_ICON(34, 8,  L"copper_bars")
+		ADD_ICON(34, 9,  L"exposed_copper_bars")
+		ADD_ICON(34, 10, L"weathered_copper_bars")
+		ADD_ICON(34, 11, L"oxidized_copper_bars")
+		ADD_ICON(34, 12, L"copper_lantern")
+		ADD_ICON(34, 13, L"exposed_copper_lantern")
+		ADD_ICON(34, 14, L"weathered_copper_lantern")
+		ADD_ICON(34, 15, L"oxidized_copper_lantern")
+		// Row 35: copper torch, lightning rod (per state), shelves (per wood),
+		// rose-gold block, raw rose-gold block, rose-gold door (top/bottom).
+		ADD_ICON(35, 0,  L"copper_torch")
+		ADD_ICON(35, 1,  L"lightning_rod")
+		ADD_ICON(35, 2,  L"exposed_lightning_rod")
+		ADD_ICON(35, 3,  L"weathered_lightning_rod")
+		ADD_ICON(35, 4,  L"oxidized_lightning_rod")
+		ADD_ICON(35, 5,  L"oak_shelf")
+		ADD_ICON(35, 6,  L"spruce_shelf")
+		ADD_ICON(35, 7,  L"birch_shelf")
+		ADD_ICON(35, 8,  L"jungle_shelf")
+		ADD_ICON(35, 9,  L"acacia_shelf")
+		ADD_ICON(35, 10, L"dark_oak_shelf")
+		ADD_ICON(35, 11, L"bamboo_shelf")
+		ADD_ICON(35, 12, L"rose_gold_block")
+		ADD_ICON(35, 13, L"raw_rose_gold_block")
+		ADD_ICON(35, 14, L"rose_gold_door_upper")
+		ADD_ICON(35, 15, L"rose_gold_door_lower")
+		// Row 36: rose-gold trapdoor, copper chest (inventory icon), golem statue.
+		ADD_ICON(36, 0,  L"rose_gold_trapdoor")
+		ADD_ICON(36, 1,  L"copper_chest")
+		ADD_ICON(36, 2,  L"copper_golem_statue")
+		// NOTE (Nov 20 crash fix #6): the statue's 3 oxidized variants
+		// were never added to the atlas table, but
+		// CopperGolemStatueBlock::registerIcons loops all 4 oxidation
+		// prefixes — registerIcon DEBUG_BREAKs (int3, 0x80000003) on the
+		// first missing name (exposed_copper_golem_statue), right after
+		// Rose in the stitch Tile loop (tile 2320). Row 36 cols 3-5.
+		ADD_ICON(36, 3,  L"exposed_copper_golem_statue")
+		ADD_ICON(36, 4,  L"weathered_copper_golem_statue")
+		ADD_ICON(36, 5,  L"oxidized_copper_golem_statue")
+		// Row 36 (cols 6-12): shelf back panels (per wood) -- the top-right
+		// quadrant of each wood's Java shelf texture. The multi-cuboid shelf
+		// model (SHAPE_SHELF) samples the back panel and the board tops /
+		// undersides from these; the front cells (row 35, cols 5-11) are the
+		// top-left quadrant.
+		ADD_ICON(36, 6,  L"oak_shelf_back")
+		ADD_ICON(36, 7,  L"spruce_shelf_back")
+		ADD_ICON(36, 8,  L"birch_shelf_back")
+		ADD_ICON(36, 9,  L"jungle_shelf_back")
+		ADD_ICON(36, 10, L"acacia_shelf_back")
+		ADD_ICON(36, 11, L"dark_oak_shelf_back")
+		ADD_ICON(36, 12, L"bamboo_shelf_back")
+		// Row 37 (cols 0-6): powered shelf fronts (per wood) — Java 1.21.9
+		// powered mode (Phase 7). Same 16x16 layout as the front icons
+		// (row 35, cols 5-11); the divider bars are recolored redstone-red.
+		// ShelfTile::getFrontIcon selects these when data bit 3 is set.
+		// Art is in terrain.png row 37, cols 0-6 (both copies).
+		ADD_ICON(37, 0,  L"oak_shelf_powered")
+		ADD_ICON(37, 1,  L"spruce_shelf_powered")
+		ADD_ICON(37, 2,  L"birch_shelf_powered")
+		ADD_ICON(37, 3,  L"jungle_shelf_powered")
+		ADD_ICON(37, 4,  L"acacia_shelf_powered")
+		ADD_ICON(37, 5,  L"dark_oak_shelf_powered")
+		ADD_ICON(37, 6,  L"bamboo_shelf_powered")
+		// neoLegacy - Iron additions (2026-11-22): iron chain + iron
+		// lantern, terrain row 38 (row 37 cols 0-6 are the staged powered
+		// shelf fronts from staging-shelf-java, still unpushed; rows 37-38
+		// were verified empty at head). The iron chain cell carries the
+		// Java art shifted +5 px in x, exactly like the copper chain cells
+		// (row 34, cols 4-7) -- see FIX-NOTES.md. The iron lantern cell is
+		// Java lantern frame 0, unshifted, like the copper lantern cells.
+		ADD_ICON(38, 0,  L"iron_chain")
+		ADD_ICON(38, 1,  L"iron_lantern")
+		// neoLegacy - TU46 End (2026-11-23, UNCOMPILED): End tile icons,
+		// terrain row 38 cols 2-8 -- the next free cells after the iron
+		// chain + lantern (row 38 cols 0-1). Row 37 cols 0-6 are the
+		// powered shelf fronts (NOT free -- the "row 37 free" note in
+		// FIX-NOTES §6.6 is stale); row 37 cols 7-15, row 38 cols 2-15
+		// and rows 39-40 were verified free in BOTH terrain atlases at
+		// head e3e11b78 (see WS-NOTES.md). Sprites are spliced from
+		// upstream TitleUpdate/res/terrain.png (see BINARY_LIST.md).
+		ADD_ICON(38, 2,  L"purpur_block")
+		ADD_ICON(38, 3,  L"purpur_pillar")
+		ADD_ICON(38, 4,  L"purpur_pillar_top")
+		ADD_ICON(38, 5,  L"end_rod")
+		ADD_ICON(38, 6,  L"chorus_flower")
+		ADD_ICON(38, 7,  L"chorus_flower_dead")
+		ADD_ICON(38, 8,  L"chorus_flower_plant")
+		// neoLegacy - Amethyst Geodes (2026-11-26): terrain atlas row 39.
+		ADD_ICON(39, 0,  L"smooth_basalt")
+		ADD_ICON(39, 1,  L"basalt_side")
+		ADD_ICON(39, 2,  L"basalt_top")
+		ADD_ICON(39, 3,  L"budding_amethyst")
+		ADD_ICON(39, 4,  L"amethyst_block")
+		ADD_ICON(39, 5,  L"small_amethyst_bud")
+		ADD_ICON(39, 6,  L"medium_amethyst_bud")
+		ADD_ICON(39, 7,  L"large_amethyst_bud")
+		ADD_ICON(39, 8,  L"amethyst_cluster")
+		ADD_ICON(39, 9,  L"amethyst_bricks")
+		ADD_ICON(39, 10, L"amethyst_crystal_block")
+		ADD_ICON(39, 11, L"amethyst_crystal_lamp")
+
+		// neoLegacy - Netherite tier (2026-11-26): terrain row 40 (was entirely free).
+		ADD_ICON(40, 0, L"ancient_debris_side")
+		ADD_ICON(40, 1, L"ancient_debris_top")
+		// HellFire's temple materials; six More Nether Bricks variants plus Soul Lantern and phase anchors.
+		ADD_ICON(41, 0, L"crimson_nether_bricks")
+		ADD_ICON(41, 1, L"cracked_crimson_nether_bricks")
+		ADD_ICON(41, 2, L"chiseled_crimson_nether_bricks")
+		ADD_ICON(41, 3, L"warped_nether_bricks")
+		ADD_ICON(41, 4, L"cracked_warped_nether_bricks")
+		ADD_ICON(41, 5, L"chiseled_warped_nether_bricks")
+		ADD_ICON(41, 6, L"soul_fire_lantern")
+		ADD_ICON(41, 7, L"hellfire_anchor")
+		ADD_ICON(41, 8, L"pyreheart_altar")
+		ADD_ICON(41, 9, L"soul_anchor")
 
 	}
 }

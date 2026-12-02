@@ -1,4 +1,7 @@
 #include "stdafx.h"
+#include "EndCityFeature.h"
+#include "PyreheartSanctumFeature.h"
+#include "EndCityPieces.h"
 #include "net.minecraft.world.level.levelgen.structure.h"
 #include "StructureFeatureIO.h"
 
@@ -29,6 +32,11 @@ void StructureFeatureIO::staticCtor()
 	setStartId(eStructureStart_ScatteredFeatureStart, RandomScatteredLargeFeature::ScatteredFeatureStart::Create, L"Temple");
 	setStartId(eStructureStart_Monument, OceanMonumentFeature::MonumentStart::Create, L"Monument");
 	setStartId(eStructureStart_PillagerOutpostStart, PillagerOutpostFeature::OutpostStart::Create, L"Outpost");
+	setStartId(eStructureStart_EndCity, EndCityFeature::EndCityStart::Create, L"EndCity");
+	setStartId(eStructureStart_IllagerStructureStart, IllagerStructureFeature::IllagerStart::Create, L"IllagerStructure");
+	setStartId(eStructureStart_PyreheartSanctum, PyreheartSanctumFeature::SanctumStart::Create, L"PyreheartSanctum");
+	setPieceId(eStructurePiece_PyreheartSanctumPiece, PyreheartSanctumFeature::SanctumPiece::Create, L"PyreheartSanctumPiece");
+	setPieceId(eStructurePiece_EndCityPiece, EndCityPieces::EndCityPiece::Create, L"ECP");
 
 	OceanMonumentPieces::loadStatic();
 	MineShaftPieces::loadStatic();
@@ -37,6 +45,7 @@ void StructureFeatureIO::staticCtor()
 	StrongholdPieces::loadStatic();
 	ScatteredFeaturePieces::loadStatic();
 	PillagerOutpostFeature::loadStatic();
+	IllagerStructureFeature::loadStatic();
 }
 
 wstring StructureFeatureIO::getEncodeId(StructureStart *start)

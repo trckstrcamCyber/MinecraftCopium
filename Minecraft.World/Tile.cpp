@@ -19,6 +19,9 @@
 
 #include "BlackStoneTile.h"
 #include "CalciteTile.h"
+#include "AmethystTile.h"
+#include "AncientDebrisTile.h"
+#include "AmethystDecorativeTile.h"
 #include "StrippedLogTile.h"
 #include "BambooBlockTile.h"
 #include "BambooTile.h"
@@ -34,6 +37,20 @@
 #include "ConcreteSlabTile.h"
 #include "ConcreteStairTile.h"
 #include "ConcreteTileItems.h"
+#include "CopperBulbTile.h"	// neoLegacy - Copper Age (Phase 3)
+#include "CopperButtonTile.h"	// neoLegacy - Copper Age (round-5 fix, 2026-11-20)
+#include "CopperFenceTile.h"	// neoLegacy - Copper Age (Phase 3)
+#include "CopperGrateTile.h"	// neoLegacy - Copper Age (playtest fix, 2026-11-20)
+#include "CopperSlabTile.h"	// neoLegacy - Copper Age (Phase 3)
+#include "CopperStairTile.h"	// neoLegacy - Copper Age (Phase 3)
+#include "CopperThinTile.h"	// neoLegacy - Copper Age (playtest fix, 2026-11-20)
+#include "IronThinTile.h"	// neoLegacy - Iron additions (2026-11-22)
+#include "PyreheartAltarTile.h"
+#include "CinderSigilAnchorTile.h"
+#include "HellfireTrophyTile.h"	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
+#include "CopperTile.h"	// neoLegacy - Copper Age (Phase 3)
+#include "CopperGolemStatueBlock.h"	// neoLegacy - Copper Age (Phase 5)
+#include "ShelfTile.h"	// neoLegacy - Copper Age (Phase 3)
 #include "CalciteWallTile.h"
 #include "ComplexTableTile.h"	// neoLegacy - Complex Table
 #include "JellyBlockTile.h"	// neoLegacy - Jelly Block
@@ -53,6 +70,9 @@ Tile::SoundType *Tile::SOUND_GRASS = nullptr;
 Tile::SoundType *Tile::SOUND_STONE = nullptr;
 Tile::SoundType *Tile::SOUND_SLIME = nullptr;
 Tile::SoundType *Tile::SOUND_METAL = nullptr;
+// neoLegacy - Copper Age (Phase 3): the copper grate's own break/step sounds.
+Tile::SoundType *Tile::SOUND_COPPER_GRATE = nullptr;
+Tile::SoundType *Tile::SOUND_COPPER_STATUE = nullptr;	// neoLegacy - Copper Age (Phase 5)
 Tile::SoundType *Tile::SOUND_GLASS = nullptr;
 Tile::SoundType *Tile::SOUND_CLOTH = nullptr;
 Tile::SoundType *Tile::SOUND_SAND = nullptr;
@@ -86,6 +106,7 @@ Tile *Tile::sand = nullptr;
 Tile *Tile::gravel = nullptr;
 Tile *Tile::goldOre = nullptr;
 Tile *Tile::ironOre = nullptr;
+Tile *Tile::copperOre = nullptr;
 Tile *Tile::slimeBlock = nullptr;
 Tile *Tile::coalOre = nullptr;
 Tile *Tile::treeTrunk = nullptr;
@@ -115,6 +136,45 @@ Bush *Tile::mushroom_brown = nullptr;
 Bush *Tile::mushroom_red = nullptr;
 Tile *Tile::goldBlock = nullptr;
 Tile *Tile::ironBlock = nullptr;
+Tile *Tile::rawCopperBlock = nullptr;
+// neoLegacy - Copper Age (Phase 3).
+Tile *Tile::copperBlock = nullptr;
+Tile *Tile::cutCopper = nullptr;
+Tile *Tile::chiseledCopper = nullptr;
+Tile *Tile::copperGrate = nullptr;
+Tile *Tile::copperBulb = nullptr;
+Tile *Tile::copperBulbLit = nullptr;	// neoLegacy - Copper Age (Phase 4): lit bulb tile (2329)
+ChestTile *Tile::copperChest = nullptr;
+Tile *Tile::copperDoor = nullptr;
+Tile *Tile::copperTrapdoor = nullptr;
+Tile *Tile::copperChain = nullptr;
+Tile *Tile::copperBars = nullptr;
+Tile *Tile::copperLantern = nullptr;
+Tile *Tile::ironChain = nullptr;	// neoLegacy - Iron additions (2026-11-22): iron chain (2330)
+Tile *Tile::ironLantern = nullptr;	// neoLegacy - Iron additions (2026-11-22): iron lantern (2331)
+Tile *Tile::crimsonNetherBricks = nullptr;
+Tile *Tile::crackedCrimsonNetherBricks = nullptr;
+Tile *Tile::chiseledCrimsonNetherBricks = nullptr;
+Tile *Tile::warpedNetherBricks = nullptr;
+Tile *Tile::crackedWarpedNetherBricks = nullptr;
+Tile *Tile::chiseledWarpedNetherBricks = nullptr;
+Tile *Tile::soulLantern = nullptr;
+Tile *Tile::hellfireAnchor = nullptr;
+Tile *Tile::pyreheartAltar = nullptr;
+Tile *Tile::soulAnchor = nullptr;
+Tile *Tile::hellfireTrophy = nullptr;	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
+Tile *Tile::copperTorch = nullptr;
+Tile *Tile::copperButton = nullptr;
+Tile *Tile::lightningRod = nullptr;
+Tile *Tile::copperGolemStatue = nullptr;
+Tile *Tile::shelf = nullptr;
+HalfSlabTile *Tile::cutCopperSlabHalf = nullptr;
+HalfSlabTile *Tile::cutCopperSlab = nullptr;
+Tile *Tile::cutCopperStairs = nullptr;
+Tile *Tile::roseGoldBlock = nullptr;
+Tile *Tile::rawRoseGoldBlock = nullptr;
+Tile *Tile::roseGoldDoor = nullptr;
+Tile *Tile::roseGoldTrapdoor = nullptr;
 HalfSlabTile *Tile::stoneSlab = nullptr;
 HalfSlabTile *Tile::stoneSlabHalf = nullptr;
 Tile *Tile::redBrick = nullptr;
@@ -296,7 +356,24 @@ MagmaTile* Tile::magma = nullptr;
 Tile* Tile::nether_wart_block = nullptr;
 Tile* Tile::red_nether_brick = nullptr;
 BoneBlockTile* Tile::bone_block = nullptr;
+EndRodTile* Tile::end_rod = nullptr;
+EndGatewayTile* Tile::end_gateway = nullptr;
+ChorusPlantTile* Tile::chorus_plant = nullptr;
+ChorusFlowerTile* Tile::chorus_flower = nullptr;
+Tile* Tile::purpur_block = nullptr;
+Tile* Tile::purpur_pillar = nullptr;
+Tile* Tile::purpur_stairs = nullptr;
+HalfSlabTile* Tile::purpurSlab = nullptr;
+HalfSlabTile* Tile::purpurSlabHalf = nullptr;
 Tile* Tile::calcite = nullptr; // my new block
+Tile* Tile::amethystStone = nullptr;
+Tile* Tile::amethystCrystal = nullptr;
+Tile* Tile::amethystBricks = nullptr;
+Tile* Tile::amethystBrickStairs = nullptr;
+Tile* Tile::amethystBrickWall = nullptr;
+Tile* Tile::amethystCrystalBlock = nullptr;
+Tile* Tile::amethystCrystalLamp = nullptr;
+Tile* Tile::ancientDebris = nullptr;
 Tile *Tile::stairs_calcite = nullptr;
 Tile *Tile::calciteWall = nullptr;
 Tile *Tile::bamboo = nullptr;
@@ -433,6 +510,12 @@ void Tile::staticCtor()
 	Tile::SOUND_STONE = new Tile::SoundType(eMaterialSoundType_STONE, 1, 1);
 	Tile::SOUND_SLIME = new Tile::SoundType(eMaterialSoundType_SLIME, 1, 1, eSoundType_MOB_SLIME_BIG, eSoundType_MOB_SLIME_BIG);
 	Tile::SOUND_METAL = new Tile::SoundType(eMaterialSoundType_STONE, 1, 1.5f);
+	// neoLegacy - Copper Age (Phase 3): the copper grate's own break/step sounds.
+	Tile::SOUND_COPPER_GRATE = new Tile::SoundType(eMaterialSoundType_COPPER_GRATE, 1, 1);
+	// neoLegacy - Copper Age (Phase 5): the copper golem statue's own break/step/place sounds.
+	// Break + step come from the eMaterialSoundType_COPPER_STATUE switch cases below;
+	// place is passed explicitly because the material switch has no place slot.
+	Tile::SOUND_COPPER_STATUE = new Tile::SoundType(eMaterialSoundType_COPPER_STATUE, 1, 1, -1, eSoundType_COPPER_STATUE_PLACE);
 	Tile::SOUND_GLASS = new Tile::SoundType(eMaterialSoundType_STONE, 1, 1, eSoundType_RANDOM_GLASS,eSoundType_STEP_STONE);
 	Tile::SOUND_CLOTH = new Tile::SoundType(eMaterialSoundType_CLOTH, 1, 1);
 	Tile::SOUND_SAND = new Tile::SoundType(eMaterialSoundType_SAND, 1, 1);
@@ -460,6 +543,7 @@ void Tile::staticCtor()
 	Tile::gravel = (new GravelTile(13))							->setDestroyTime(0.6f)->setSoundType(Tile::SOUND_GRAVEL)->setIconName(L"gravel")->setDescriptionId(IDS_TILE_GRAVEL)->setUseDescriptionId(IDS_DESC_GRAVEL);
 	Tile::goldOre = (new OreTile(14))							->setDestroyTime(3.0f)->setExplodeable(5)->setSoundType(Tile::SOUND_STONE)->setIconName(L"gold_ore")->setDescriptionId(IDS_TILE_ORE_GOLD)->setUseDescriptionId(IDS_DESC_ORE_GOLD);
 	Tile::ironOre = (new OreTile(15))							->setDestroyTime(3.0f)->setExplodeable(5)->setSoundType(Tile::SOUND_STONE)->setIconName(L"iron_ore")->setDescriptionId(IDS_TILE_ORE_IRON)->setUseDescriptionId(IDS_DESC_ORE_IRON);
+	Tile::copperOre = (new OreTile(Tile::copper_ore_Id))					->setBaseItemTypeAndMaterial(Item::eBaseItemType_block,	Item::eMaterial_copper)->setDestroyTime(3.0f)->setExplodeable(5)->setSoundType(Tile::SOUND_STONE)->setIconName(L"copper_ore")->setDescriptionId(IDS_TILE_COPPER_ORE)->setUseDescriptionId(IDS_DESC_ORE_COPPER);
 	Tile::coalOre = (new OreTile(16))							->setDestroyTime(3.0f)->setExplodeable(5)->setSoundType(Tile::SOUND_STONE)->setIconName(L"coal_ore")->setDescriptionId(IDS_TILE_ORE_COAL)->setUseDescriptionId(IDS_DESC_ORE_COAL);
 	Tile::treeTrunk = (new TreeTile(17))->setDestroyTime(2.0f)	->setSoundType(Tile::SOUND_WOOD)->setIconName(L"log")->setDescriptionId(IDS_TILE_LOG)->sendTileData()->setUseDescriptionId(IDS_DESC_LOG);
 	// 4J - for leaves, have specified that only the data bits that encode the type of leaf are important to be sent
@@ -492,6 +576,90 @@ void Tile::staticCtor()
 
 	Tile::goldBlock = (new MetalTile(41))														->setBaseItemTypeAndMaterial(Item::eBaseItemType_block,	Item::eMaterial_gold)->setDestroyTime(3.0f)->setExplodeable(10)->setSoundType(Tile::SOUND_METAL)->setIconName(L"gold_block")->setDescriptionId(IDS_TILE_BLOCK_GOLD)->setUseDescriptionId(IDS_DESC_BLOCK_GOLD);
 	Tile::ironBlock = (new MetalTile(42))														->setBaseItemTypeAndMaterial(Item::eBaseItemType_block,	Item::eMaterial_iron)->setDestroyTime(5.0f)->setExplodeable(10)->setSoundType(Tile::SOUND_METAL)->setIconName(L"iron_block")->setDescriptionId(IDS_TILE_BLOCK_IRON)->setUseDescriptionId(IDS_DESC_BLOCK_IRON);
+	Tile::rawCopperBlock = (new MetalTile(Tile::raw_copper_block_Id))										->setBaseItemTypeAndMaterial(Item::eBaseItemType_block,	Item::eMaterial_copper)->setDestroyTime(3.0f)->setExplodeable(10)->setSoundType(Tile::SOUND_METAL)->setIconName(L"raw_copper_block")->setDescriptionId(IDS_TILE_RAW_COPPER_BLOCK)->setUseDescriptionId(IDS_DESC_BLOCK_RAW_COPPER);
+
+	// neoLegacy - Copper Age (Phase 3). Copper blocks + rose-gold blocks.
+	// Aux 0-7 = oxidation (0 unaffected, 1 exposed, 2 weathered, 3 oxidized,
+	// 4-7 waxed, same texture as the unwaxed state); rose-gold tiles use aux 0.
+	Tile::copperBlock = (new CopperTile(Tile::copper_block_Id, L"copper_block"))							->setBaseItemTypeAndMaterial(Item::eBaseItemType_block,	Item::eMaterial_copper)->setDestroyTime(3.0f)->setExplodeable(10)->setSoundType(Tile::SOUND_METAL)->setIconName(L"copper_block")->setDescriptionId(IDS_TILE_COPPER_BLOCK)->setUseDescriptionId(IDS_DESC_BLOCK_COPPER);
+	Tile::cutCopper = (new CopperTile(Tile::cut_copper_Id, L"cut_copper"))									->setBaseItemTypeAndMaterial(Item::eBaseItemType_block,	Item::eMaterial_copper)->setDestroyTime(3.0f)->setExplodeable(10)->setSoundType(Tile::SOUND_METAL)->setIconName(L"cut_copper")->setDescriptionId(IDS_TILE_CUT_COPPER)->setUseDescriptionId(IDS_DESC_BLOCK_COPPER);
+	Tile::chiseledCopper = (new CopperTile(Tile::chiseled_copper_Id, L"chiseled_copper"))					->setBaseItemTypeAndMaterial(Item::eBaseItemType_block,	Item::eMaterial_copper)->setDestroyTime(3.0f)->setExplodeable(10)->setSoundType(Tile::SOUND_METAL)->setIconName(L"chiseled_copper")->setDescriptionId(IDS_TILE_CHISELED_COPPER)->setUseDescriptionId(IDS_DESC_BLOCK_COPPER);
+	Tile::copperGrate = (new CopperGrateTile(Tile::copper_grate_Id, L"copper_grate"))							->setBaseItemTypeAndMaterial(Item::eBaseItemType_block,	Item::eMaterial_copper)->setDestroyTime(3.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_COPPER_GRATE)->setIconName(L"copper_grate")->setDescriptionId(IDS_TILE_COPPER_GRATE)->setUseDescriptionId(IDS_DESC_BLOCK_COPPER);
+	// Copper bulb: registered with NO light emission. Level's light cache
+	// reads the per-tile-id Tile::lightEmission[] array, so one tile id
+	// cannot emit a different level per lit/oxidation state; the bulb's
+	// getBrightness()/getLightColor() overrides render it at the correct
+	// per-state brightness (15/12/8/4 when lit). True per-state light
+	// propagation needs a second "lit bulb" tile id (furnace_lit pattern) —
+	// a Phase 4 item.
+	Tile::copperBulb = (new CopperBulbTile(Tile::copper_bulb_Id))											->setBaseItemTypeAndMaterial(Item::eBaseItemType_block,	Item::eMaterial_copper)->setDestroyTime(3.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_METAL)->setIconName(L"copper_bulb")->setDescriptionId(IDS_TILE_COPPER_BULB)->setUseDescriptionId(IDS_DESC_COPPER_BULB);
+	// neoLegacy - Copper Age (Phase 4). The lit bulb (2329): the same
+	// CopperBulbTile class, but a separate tile id with lightEmission 15
+	// so Level's light cache propagates the light (the furnace_lit
+	// pattern). It is created only by toggling an unlit bulb via
+	// CopperBulbTile::checkAndFlip; it has no item form (see the TileItem
+	// exclusion below), no creative entry and no recipe, and it drops the
+	// unlit bulb (CopperBulbTile::getResource). LIMITATION: one lit tile
+	// id can only carry one lightEmission value, so the PROPAGATED light
+	// is 15 for every lit bulb regardless of oxidation; the RENDERED
+	// brightness still varies per oxidation (15/12/8/4) via
+	// getBrightness()/getLightColor(). A 4-id variant (one per oxidation
+	// state) would give exact per-state propagation — a possible follow-up.
+	Tile::copperBulbLit = (new CopperBulbTile(Tile::copper_bulb_lit_Id))->setBaseItemTypeAndMaterial(Item::eBaseItemType_block, Item::eMaterial_copper)->setDestroyTime(3.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_METAL)->setLightEmission(1.0f)->setIconName(L"copper_bulb_lit")->setDescriptionId(IDS_TILE_COPPER_BULB)->setUseDescriptionId(IDS_DESC_COPPER_BULB);
+	Tile::copperChest = static_cast<ChestTile *>((new ChestTile(Tile::copper_chest_Id, ChestTile::TYPE_COPPER))->setBaseItemTypeAndMaterial(Item::eBaseItemType_chest, Item::eMaterial_copper)->setDestroyTime(2.5f)->setSoundType(Tile::SOUND_METAL)->setIconName(L"copper_chest")->setDescriptionId(IDS_TILE_COPPER_CHEST)->sendTileData()->setUseDescriptionId(IDS_DESC_CHEST));
+	Tile::copperDoor = (new DoorTile(Tile::copper_door_Id, Material::metal, L"doorCopper"))->setDestroyTime(3.0f)->setSoundType(Tile::SOUND_METAL)->setIconName(L"copper_door")->setDescriptionId(IDS_TILE_DOOR_COPPER)->setNotCollectStatistics()->sendTileData()->setUseDescriptionId(IDS_DESC_DOOR_COPPER);
+	Tile::copperTrapdoor = (new TrapDoorTile(Tile::copper_trapdoor_Id, Material::metal))->setBaseItemTypeAndMaterial(Item::eBaseItemType_door, Item::eMaterial_trap)->setDestroyTime(3.0f)->setSoundType(Tile::SOUND_METAL)->setIconName(L"copper_trapdoor")->setDescriptionId(IDS_TILE_COPPER_TRAPDOOR)->setUseDescriptionId(IDS_DESC_TRAPDOOR);
+	Tile::copperChain = (new CopperThinTile(Tile::copper_chain_Id, L"copper_chain", 6.5f/16.0f, 0, 6.5f/16.0f, 9.5f/16.0f, 1, 9.5f/16.0f))						->setBaseItemTypeAndMaterial(Item::eBaseItemType_rod,	Item::eMaterial_copper)->setDestroyTime(5.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_METAL)->setIconName(L"copper_chain")->setDescriptionId(IDS_TILE_COPPER_CHAIN)->setUseDescriptionId(IDS_DESC_COPPER_CHAIN);
+	// Iron chain: same bounds / shape as the copper chain (Tile.h:2330).
+	// No oxidation states -- IronThinTile registers one icon only.
+	Tile::ironChain = (new IronThinTile(Tile::iron_chain_Id, L"iron_chain", 6.5f/16.0f, 0, 6.5f/16.0f, 9.5f/16.0f, 1, 9.5f/16.0f))						->setBaseItemTypeAndMaterial(Item::eBaseItemType_rod,	Item::eMaterial_iron)->setDestroyTime(5.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_METAL)->setIconName(L"iron_chain")->setDescriptionId(IDS_TILE_IRON_CHAIN)->setUseDescriptionId(IDS_DESC_IRON_CHAIN);
+	Tile::copperBars = (new CopperFenceTile(Tile::copper_bars_Id, L"copper_bars"))							->setBaseItemTypeAndMaterial(Item::eBaseItemType_fence,	Item::eMaterial_copper)->setDestroyTime(5.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_METAL)->setIconName(L"copper_bars")->setDescriptionId(IDS_TILE_COPPER_BARS)->setUseDescriptionId(IDS_DESC_COPPER_BARS);
+	// Copper lantern: always lit, so a fixed light emission is correct here
+	// (unlike the bulb, it has no lit/unlit state to vary by).
+	Tile::copperLantern = (new CopperThinTile(Tile::copper_lantern_Id, L"copper_lantern", 5.0f/16.0f, 0, 5.0f/16.0f, 11.0f/16.0f, 9.0f/16.0f, 11.0f/16.0f))						->setBaseItemTypeAndMaterial(Item::eBaseItemType_torch,	Item::eMaterial_copper)->setDestroyTime(3.5f)->setExplodeable(6)->setSoundType(Tile::SOUND_METAL)->setLightEmission(1.0f)->setIconName(L"copper_lantern")->setDescriptionId(IDS_TILE_COPPER_LANTERN)->setUseDescriptionId(IDS_DESC_COPPER_LANTERN);
+	// Iron lantern: always lit, like the copper lantern (fixed light
+	// emission; no lit/unlit state to vary by). No oxidation states.
+	Tile::ironLantern = (new IronThinTile(Tile::iron_lantern_Id, L"iron_lantern", 5.0f/16.0f, 0, 5.0f/16.0f, 11.0f/16.0f, 9.0f/16.0f, 11.0f/16.0f))						->setBaseItemTypeAndMaterial(Item::eBaseItemType_torch,	Item::eMaterial_iron)->setDestroyTime(3.5f)->setExplodeable(6)->setSoundType(Tile::SOUND_METAL)->setLightEmission(1.0f)->setIconName(L"iron_lantern")->setDescriptionId(IDS_TILE_IRON_LANTERN)->setUseDescriptionId(IDS_DESC_IRON_LANTERN);
+
+	// HellFire encounter palette: the six decorative Nether brick variants
+	// from More Nether Bricks, plus the Soul Lantern from the Nether backport.
+	Tile::crimsonNetherBricks = (new Tile(Tile::crimson_nether_bricks_Id, Material::stone))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(2.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_STONE)->setIconName(L"crimson_nether_bricks")->setDescriptionId(IDS_TILE_CRIMSON_NETHER_BRICKS)->sendTileData();
+	Tile::crackedCrimsonNetherBricks = (new Tile(Tile::cracked_crimson_nether_bricks_Id, Material::stone))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(2.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_STONE)->setIconName(L"cracked_crimson_nether_bricks")->setDescriptionId(IDS_TILE_CRACKED_CRIMSON_NETHER_BRICKS)->sendTileData();
+	Tile::chiseledCrimsonNetherBricks = (new Tile(Tile::chiseled_crimson_nether_bricks_Id, Material::stone))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(2.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_STONE)->setIconName(L"chiseled_crimson_nether_bricks")->setDescriptionId(IDS_TILE_CHISELED_CRIMSON_NETHER_BRICKS)->sendTileData();
+	Tile::warpedNetherBricks = (new Tile(Tile::warped_nether_bricks_Id, Material::stone))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(2.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_STONE)->setIconName(L"warped_nether_bricks")->setDescriptionId(IDS_TILE_WARPED_NETHER_BRICKS)->sendTileData();
+	Tile::crackedWarpedNetherBricks = (new Tile(Tile::cracked_warped_nether_bricks_Id, Material::stone))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(2.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_STONE)->setIconName(L"cracked_warped_nether_bricks")->setDescriptionId(IDS_TILE_CRACKED_WARPED_NETHER_BRICKS)->sendTileData();
+	Tile::chiseledWarpedNetherBricks = (new Tile(Tile::chiseled_warped_nether_bricks_Id, Material::stone))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(2.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_STONE)->setIconName(L"chiseled_warped_nether_bricks")->setDescriptionId(IDS_TILE_CHISELED_WARPED_NETHER_BRICKS)->sendTileData();
+	Tile::soulLantern = (new IronThinTile(Tile::soul_lantern_Id, L"soul_fire_lantern", 5.0f/16.0f, 0, 5.0f/16.0f, 11.0f/16.0f, 9.0f/16.0f, 11.0f/16.0f))->setBaseItemTypeAndMaterial(Item::eBaseItemType_torch, Item::eMaterial_iron)->setDestroyTime(3.5f)->setExplodeable(6)->setSoundType(Tile::SOUND_METAL)->setLightEmission(1.0f)->setIconName(L"soul_fire_lantern")->setDescriptionId(IDS_TILE_SOUL_LANTERN)->sendTileData();
+
+	// Encounter-only cores. Anchors are breakable in the arena; the altar
+	// is an interactive Flint-and-Steel summon point.
+	Tile::hellfireAnchor = (new CinderSigilAnchorTile(Tile::hellfire_anchor_Id, Material::stone))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(3.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_STONE)->setLightEmission(0.8f)->setIconName(L"hellfire_anchor")->setDescriptionId(IDS_TILE_HELLFIRE_ANCHOR)->sendTileData();
+	Tile::soulAnchor = (new Tile(Tile::soul_anchor_Id, Material::stone))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(3.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_STONE)->setLightEmission(1.0f)->setIconName(L"soul_anchor")->setDescriptionId(IDS_TILE_SOUL_ANCHOR)->sendTileData();
+	Tile::pyreheartAltar = (new PyreheartAltarTile(Tile::pyreheart_altar_Id))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(5.0f)->setExplodeable(1200)->setSoundType(Tile::SOUND_STONE)->setIconName(L"pyreheart_altar")->setDescriptionId(IDS_TILE_PYREHEART_ALTAR)->sendTileData();
+
+	// neoLegacy - HellFire trophy (placeable, 2026-11-30). The placed trophy
+	// block: invisible tile, the 3D mini-boss is drawn by the tile-entity
+	// renderer. FLOOR ONLY — the item only places on a top face.
+	Tile::hellfireTrophy = (new HellfireTrophyTile(Tile::hellfire_trophy_Id))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(1.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_STONE)->setIconName(L"hellfire_trophy")->setDescriptionId(IDS_ITEM_HELLFIRE_TROPHY)->sendTileData();
+
+	Tile::copperTorch = (new TorchTile(Tile::copper_torch_Id))												->setBaseItemTypeAndMaterial(Item::eBaseItemType_torch,	Item::eMaterial_copper)->setDestroyTime(0.0f)->setLightEmission(15 / 16.0f)->setSoundType(Tile::SOUND_WOOD)->setIconName(L"copper_torch")->setDescriptionId(IDS_TILE_COPPER_TORCH)->setUseDescriptionId(IDS_DESC_COPPER_TORCH)->disableMipmap();
+	// Copper button: reuses the copper-block texture (0 new atlas cells).
+	Tile::copperButton = (new CopperButtonTile(Tile::copper_button_Id))										->setBaseItemTypeAndMaterial(Item::eBaseItemType_button,	Item::eMaterial_copper)->setDestroyTime(0.5f)->setSoundType(Tile::SOUND_METAL)->setIconName(L"copper_block")->setDescriptionId(IDS_TILE_COPPER_BUTTON)->setUseDescriptionId(IDS_DESC_COPPER_BUTTON);
+	// Lightning rod: DECORATIVE ONLY (Phase 0 item 6 — natural lightning
+	// never strikes and there is no block-level lightning hook, so the
+	// attraction feature is cut). No strike code is added here.
+	Tile::lightningRod = (new CopperThinTile(Tile::lightning_rod_Id, L"lightning_rod", 6.0f/16.0f, 0, 6.0f/16.0f, 10.0f/16.0f, 1, 10.0f/16.0f))							->setBaseItemTypeAndMaterial(Item::eBaseItemType_rod,	Item::eMaterial_copper)->setDestroyTime(3.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_METAL)->setIconName(L"lightning_rod")->setDescriptionId(IDS_TILE_LIGHTNING_ROD)->setUseDescriptionId(IDS_DESC_LIGHTNING_ROD);
+	// Golem statue: tile only in Phase 3 (oxidation end-state). Entity
+	// rendering + behaviour is Phase 5; for now it renders as a plain cube.
+	Tile::copperGolemStatue = (new CopperGolemStatueBlock(Tile::copper_golem_statue_Id))								->setBaseItemTypeAndMaterial(Item::eBaseItemType_block,	Item::eMaterial_copper)->setDestroyTime(5.0f)->setExplodeable(10)->setSoundType(Tile::SOUND_COPPER_STATUE)->setIconName(L"copper_golem_statue")->setDescriptionId(IDS_TILE_COPPER_GOLEM_STATUE)->setUseDescriptionId(IDS_DESC_COPPER_GOLEM_STATUE);
+	Tile::shelf = (new ShelfTile(Tile::shelf_Id))															->setBaseItemTypeAndMaterial(Item::eBaseItemType_block,	Item::eMaterial_wood)->setDestroyTime(2.0f)->setExplodeable(3)->setSoundType(Tile::SOUND_WOOD)->setIconName(L"oak_shelf")->setDescriptionId(IDS_TILE_SHELF)->setUseDescriptionId(IDS_DESC_SHELF);
+	Tile::cutCopperSlabHalf = static_cast<HalfSlabTile *>((new HalfCopperSlabTile(Tile::cut_copper_slab_Id, Tile::cut_copper_slab_Id))->setBaseItemTypeAndMaterial(Item::eBaseItemType_halfslab, Item::eMaterial_copper)->setDestroyTime(3.0f)->setExplodeable(10)->setSoundType(Tile::SOUND_METAL)->setIconName(L"cut_copper")->setDescriptionId(IDS_TILE_CUT_COPPER_SLAB)->setUseDescriptionId(IDS_DESC_HALFSLAB));
+	Tile::cutCopperSlab = static_cast<HalfSlabTile *>((new FullCopperSlabTile(Tile::cut_copper_slab_full_Id, Tile::cut_copper_slab_Id))->setBaseItemTypeAndMaterial(Item::eBaseItemType_slab, Item::eMaterial_copper)->setDestroyTime(3.0f)->setExplodeable(10)->setSoundType(Tile::SOUND_METAL)->setIconName(L"cut_copper")->setDescriptionId(IDS_TILE_CUT_COPPER_SLAB)->setUseDescriptionId(IDS_DESC_SLAB));
+	Tile::cutCopperStairs = (new CopperStairTile(Tile::cut_copper_stairs_Id))								->setBaseItemTypeAndMaterial(Item::eBaseItemType_stairs,	Item::eMaterial_copper)->setDestroyTime(3.0f)->setExplodeable(6)->setSoundType(Tile::SOUND_METAL)->setIconName(L"cut_copper")->setDescriptionId(IDS_TILE_CUT_COPPER_STAIRS)->setUseDescriptionId(IDS_DESC_STAIRS);
+	Tile::roseGoldBlock = (new MetalTile(Tile::rose_gold_block_Id))										->setBaseItemTypeAndMaterial(Item::eBaseItemType_block,	Item::eMaterial_rose_gold)->setDestroyTime(5.0f)->setExplodeable(10)->setSoundType(Tile::SOUND_METAL)->setIconName(L"rose_gold_block")->setDescriptionId(IDS_TILE_ROSE_GOLD_BLOCK)->setUseDescriptionId(IDS_DESC_BLOCK_ROSE_GOLD);
+	Tile::rawRoseGoldBlock = (new MetalTile(Tile::raw_rose_gold_block_Id))									->setBaseItemTypeAndMaterial(Item::eBaseItemType_block,	Item::eMaterial_rose_gold)->setDestroyTime(5.0f)->setExplodeable(10)->setSoundType(Tile::SOUND_METAL)->setIconName(L"raw_rose_gold_block")->setDescriptionId(IDS_TILE_RAW_ROSE_GOLD_BLOCK)->setUseDescriptionId(IDS_DESC_BLOCK_RAW_ROSE_GOLD);
+	Tile::roseGoldDoor = (new DoorTile(Tile::rose_gold_door_Id, Material::metal, L"doorRoseGold"))->setDestroyTime(5.0f)->setSoundType(Tile::SOUND_METAL)->setIconName(L"rose_gold_door")->setDescriptionId(IDS_TILE_DOOR_ROSE_GOLD)->setNotCollectStatistics()->sendTileData()->setUseDescriptionId(IDS_DESC_DOOR_ROSE_GOLD);
+	Tile::roseGoldTrapdoor = (new TrapDoorTile(Tile::rose_gold_trapdoor_Id, Material::metal))->setBaseItemTypeAndMaterial(Item::eBaseItemType_door, Item::eMaterial_trap)->setDestroyTime(5.0f)->setSoundType(Tile::SOUND_METAL)->setIconName(L"rose_gold_trapdoor")->setDescriptionId(IDS_TILE_ROSE_GOLD_TRAPDOOR)->setUseDescriptionId(IDS_DESC_TRAPDOOR);
 	Tile::stoneSlab = static_cast<HalfSlabTile *>((new FullStoneSlabTile(Tile::double_stone_slab_Id))->setBaseItemTypeAndMaterial(Item::eBaseItemType_slab, Item::eMaterial_stone)->setDestroyTime(2.0f)->setExplodeable(10)->setSoundType(Tile::SOUND_STONE)->setIconName(L"stoneSlab")->setDescriptionId(IDS_TILE_STONESLAB)->setUseDescriptionId(IDS_DESC_SLAB));
 	Tile::stoneSlabHalf = static_cast<HalfSlabTile *>((new HalfStoneSlabTile(Tile::stone_slab_Id))->setBaseItemTypeAndMaterial(Item::eBaseItemType_halfslab, Item::eMaterial_stone)->setDestroyTime(2.0f)->setExplodeable(10)->setSoundType(Tile::SOUND_STONE)->setIconName(L"stoneSlab")->setDescriptionId(IDS_TILE_STONESLAB)->setUseDescriptionId(IDS_DESC_HALFSLAB));
 	Tile::redBrick = (new Tile(45, Material::stone))											->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock,	Item::eMaterial_brick)->setDestroyTime(2.0f)->setExplodeable(10)->setSoundType(Tile::SOUND_STONE)->setIconName(L"brick")->setDescriptionId(IDS_TILE_BRICK)->setUseDescriptionId(IDS_DESC_BRICK);
@@ -662,6 +830,15 @@ void Tile::staticCtor()
 	Tile::nether_wart_block = (new Tile(nether_wart_block_Id, Material::grass))->setBaseItemTypeAndMaterial(Item::eBaseItemType_block, Item::eMaterial_wheat)->setDestroyTime(0.5f)->setSoundType(SOUND_WOOD)->setIconName(L"nether_wart_block")->setDescriptionId(IDS_TILE_NETHER_WART_BLOCK)->setUseDescriptionId(IDS_DESC_NETHER_WART_BLOCK);
 	Tile::red_nether_brick = (new Tile(red_nether_brick_Id, Material::stone))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(2.0f)->setExplodeable(6)->setSoundType(SOUND_STONE)->setIconName(L"red_nether_brick")->setDescriptionId(IDS_TILE_RED_NETHER_BRICK)->setUseDescriptionId(IDS_DESC_RED_NETHER_BRICK);
 	Tile::bone_block = static_cast<BoneBlockTile*>((new BoneBlockTile(bone_block_Id))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(1.5f)->setExplodeable(10)->setSoundType(SOUND_STONE)->setIconName(L"bone_block_side")->setDescriptionId(IDS_TILE_BONE_BLOCK)->setUseDescriptionId(IDS_DESC_BONE_BLOCK)->sendTileData());
+	Tile::end_rod = static_cast<EndRodTile*>((new EndRodTile(end_rod_Id))->setBaseItemTypeAndMaterial(Item::eBaseItemType_torch, Item::eMaterial_purpur)->setDestroyTime(0.0f)->setLightEmission(15 / 16.0f)->setSoundType(SOUND_WOOD)->setIconName(L"end_rod")->setDescriptionId(IDS_TILE_END_ROD)->setUseDescriptionId(IDS_DESC_END_ROD)->sendTileData()->disableMipmap());
+	Tile::end_gateway = static_cast<EndGatewayTile*>((new EndGatewayTile(end_gateway_Id, Material::portal))->setDestroyTime(INDESTRUCTIBLE_DESTROY_TIME)->setExplodeable(6000000)->setDescriptionId(IDS_TILE_END_GATEWAY)->setUseDescriptionId(IDS_DESC_END_GATEWAY));
+	Tile::chorus_plant = static_cast<ChorusPlantTile*>((new ChorusPlantTile(chorus_plant_Id))->setDestroyTime(0.4f)->setSoundType(SOUND_WOOD)->setIconName(L"chorus_flower_plant")->setDescriptionId(IDS_TILE_CHORUS_PLANT)->setUseDescriptionId(IDS_DESC_CHORUS_PLANT));
+	Tile::chorus_flower = static_cast<ChorusFlowerTile*>((new ChorusFlowerTile(chorus_flower_Id))->setDestroyTime(0.4f)->setSoundType(SOUND_WOOD)->setIconName(L"chorus_flower")->setDescriptionId(IDS_TILE_CHORUS_FLOWER)->setUseDescriptionId(IDS_DESC_CHORUS_FLOWER)->sendTileData());
+	Tile::purpur_block = (new Tile(purpur_block_Id, Material::stone))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_purpur)->setDestroyTime(1.5f)->setExplodeable(10)->setSoundType(SOUND_STONE)->setIconName(L"purpur_block")->setDescriptionId(IDS_TILE_PURPUR_BLOCK)->setUseDescriptionId(IDS_DESC_PURPUR_BLOCK);
+	Tile::purpur_pillar = (new PurpurPillarTile(purpur_pillar_Id))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_purpur)->setDestroyTime(1.5f)->setExplodeable(10)->setSoundType(SOUND_STONE)->setIconName(L"purpur_pillar")->setDescriptionId(IDS_TILE_PURPUR_PILLAR)->setUseDescriptionId(IDS_DESC_PURPUR_PILLAR)->sendTileData();
+	Tile::purpur_stairs = (new StairTile(purpur_stairs_Id, Tile::purpur_block, 0))->setBaseItemTypeAndMaterial(Item::eBaseItemType_stairs, Item::eMaterial_purpur)->setIconName(L"stairsPurpur")->setDescriptionId(IDS_TILE_PURPUR_STAIRS)->sendTileData()->setUseDescriptionId(IDS_DESC_STAIRS);
+	Tile::purpurSlab = static_cast<HalfSlabTile *>((new FullPurpurSlabTile(purpur_double_slab_Id))->setBaseItemTypeAndMaterial(Item::eBaseItemType_slab, Item::eMaterial_purpur)->setDestroyTime(2.0f)->setExplodeable(10)->setSoundType(SOUND_STONE)->sendTileData()->setIconName(L"purpur_block")->setDescriptionId(IDS_TILE_PURPUR_SLAB)->setUseDescriptionId(IDS_DESC_SLAB));
+	Tile::purpurSlabHalf = static_cast<HalfSlabTile *>((new HalfPurpurSlabTile(purpur_slab_Id))->setBaseItemTypeAndMaterial(Item::eBaseItemType_halfslab, Item::eMaterial_purpur)->setDestroyTime(2.0f)->setExplodeable(10)->setSoundType(SOUND_STONE)->sendTileData()->setIconName(L"purpur_block")->setDescriptionId(IDS_TILE_PURPUR_SLAB)->setUseDescriptionId(IDS_DESC_HALFSLAB));
 
 
 	Tile::daylight_detector_inverted = static_cast<DaylightDetectorTile*>((new DaylightDetectorTile(178, true))->setDestroyTime(0.2f)->setSoundType(SOUND_WOOD)->setIconName(L"daylight_detector")->setDescriptionId(IDS_TILE_DAYLIGHT_DETECTOR)->setUseDescriptionId(IDS_DESC_DAYLIGHT_DETECTOR));
@@ -696,6 +873,50 @@ void Tile::staticCtor()
     Tile::calcite = (new CalciteTile(217))->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)->setDestroyTime(1.75f)->setExplodeable(6.0f)->setSoundType(Tile::SOUND_STONE)->setDescriptionId(IDS_TILE_CALCITE)->sendTileData()->setUseDescriptionId(IDS_DESC_STONE);
     Tile::stairs_calcite = (new StairTile(218, Tile::calcite, 0))->setBaseItemTypeAndMaterial(Item::eBaseItemType_stairs, Item::eMaterial_stone)->setDestroyTime(1.75f)->setExplodeable(6.0f)->setSoundType(Tile::SOUND_STONE)->setDescriptionId(IDS_TILE_CALCITE_STAIRS)->sendTileData();
     Tile::calciteWall = (new CalciteWallTile(219, Tile::calcite))->setBaseItemTypeAndMaterial(Item::eBaseItemType_fence, Item::eMaterial_stone)->setDescriptionId(IDS_TILE_CALCITE_WALL)->setUseDescriptionId(IDS_DESC_COBBLESTONE_WALL);
+
+    // neoLegacy - Amethyst Geodes (2026-11-26).
+    Tile::amethystStone = (new AmethystTile(amethyst_stone_Id))
+        ->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_stone)
+        ->setDestroyTime(1.5f)->setExplodeable(6.0f)
+        ->setSoundType(Tile::SOUND_STONE)
+        ->setDescriptionId(IDS_TILE_AMETHYST_BLOCK)
+        ->sendTileData()->setUseDescriptionId(IDS_DESC_STONE);
+
+    Tile::amethystCrystal = (new AmethystCrystalTile(amethyst_crystal_Id))
+        ->setDestroyTime(0.2f)->setSoundType(Tile::SOUND_GLASS)
+        ->setDescriptionId(IDS_TILE_AMETHYST_CLUSTER)
+        ->setLightBlock(0)->disableMipmap()->sendTileData();
+
+    // neoLegacy - Amethyst Geodes (2026-11-26): Better Amethyst decorative blocks.
+    Tile::amethystBricks = (new AmethystDecorativeTile(amethyst_bricks_Id, L"amethyst_bricks"))
+        ->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_quartz)
+        ->setDestroyTime(1.5f)->setExplodeable(6.0f)->setSoundType(Tile::SOUND_STONE)
+        ->setDescriptionId(IDS_TILE_AMETHYST_BRICKS)->sendTileData()->setUseDescriptionId(IDS_DESC_STONE);
+
+    Tile::amethystBrickStairs = (new StairTile(amethyst_brick_stairs_Id, Tile::amethystBricks, 0))
+        ->setBaseItemTypeAndMaterial(Item::eBaseItemType_stairs, Item::eMaterial_quartz)
+        ->setDestroyTime(1.5f)->setExplodeable(6.0f)->setSoundType(Tile::SOUND_STONE)
+        ->setDescriptionId(IDS_TILE_AMETHYST_BRICK_STAIRS)->sendTileData()->setUseDescriptionId(IDS_DESC_STAIRS);
+
+    Tile::amethystBrickWall = (new AmethystBrickWallTile(amethyst_brick_wall_Id, Tile::amethystBricks))
+        ->setBaseItemTypeAndMaterial(Item::eBaseItemType_fence, Item::eMaterial_quartz)
+        ->setDestroyTime(1.5f)->setExplodeable(6.0f)->setSoundType(Tile::SOUND_STONE)
+        ->setDescriptionId(IDS_TILE_AMETHYST_BRICK_WALL)->sendTileData()->setUseDescriptionId(IDS_DESC_COBBLESTONE_WALL);
+
+    Tile::amethystCrystalBlock = (new AmethystDecorativeTile(amethyst_crystal_block_Id, L"amethyst_crystal_block"))
+        ->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_quartz)
+        ->setDestroyTime(1.5f)->setExplodeable(6.0f)->setSoundType(Tile::SOUND_STONE)
+        ->setDescriptionId(IDS_TILE_AMETHYST_CRYSTAL_BLOCK)->sendTileData()->setUseDescriptionId(IDS_DESC_STONE);
+
+    Tile::amethystCrystalLamp = (new AmethystDecorativeTile(amethyst_crystal_lamp_Id, L"amethyst_crystal_lamp"))
+        ->setBaseItemTypeAndMaterial(Item::eBaseItemType_torch, Item::eMaterial_glowstone)
+        ->setDestroyTime(1.5f)->setExplodeable(6.0f)->setSoundType(Tile::SOUND_GLASS)
+        ->setLightEmission(1.0f)->setDescriptionId(IDS_TILE_AMETHYST_CRYSTAL_LAMP)->sendTileData()->setUseDescriptionId(IDS_DESC_GLOWSTONE);
+
+    // neoLegacy - Netherite tier (2026-11-26): ancient debris, Java-faithful
+    // hardness 30 (obsidian-tier) and very high blast resistance (1200).
+    Tile::ancientDebris = (new AncientDebrisTile(Tile::ancient_debris_Id))
+        ->setBaseItemTypeAndMaterial(Item::eBaseItemType_block, Item::eMaterial_netherite)->setDestroyTime(30.0f)->setExplodeable(1200.0f)->setSoundType(Tile::SOUND_STONE)->setDescriptionId(IDS_TILE_ANCIENT_DEBRIS)->sendTileData()->setUseDescriptionId(IDS_DESC_ORE_ANCIENT_DEBRIS);
     // neoLegacy - Bamboo cube blocks (same material/hardness/sound as the wooden equivalents)
     Tile::bamboo = (new BambooTile(bamboo_Id))->setDestroyTime(1.0f)->setExplodeable(1)->setSoundType(Tile::SOUND_WOOD)->setDescriptionId(IDS_TILE_BAMBOO)->setNotCollectStatistics()->sendTileData()->disableMipmap();
     Tile::bambooShoot = (new BambooShootTile(bamboo_shoot_Id))->setDestroyTime(0.0f)->setSoundType(Tile::SOUND_GRASS)->setDescriptionId(IDS_TILE_BAMBOO)->setNotCollectStatistics()->disableMipmap();
@@ -958,12 +1179,46 @@ void Tile::staticCtor()
 		Item::items[stripped_log_Id] = (new MultiTextureTileItem(Tile::stripped_log_Id - 256, Tile::strippedLog, strippedNamesA, 4))->setDescriptionId(IDS_TILE_STRIPPED_OAK_LOG)->setUseDescriptionId(IDS_DESC_LOG);
 		Item::items[stripped_log2_Id] = (new MultiTextureTileItem(Tile::stripped_log2_Id - 256, Tile::strippedLog2, strippedNamesB, 3))->setDescriptionId(IDS_TILE_STRIPPED_ACACIA_LOG)->setUseDescriptionId(IDS_DESC_LOG);
 	}
+
+	// neoLegacy - Copper Age variants (2026-11-23). Every copper-family tile
+	// whose texture varies by oxidation/waxed state gets a MultiTextureTileItem
+	// so each aux value (0 unaffected, 1 exposed, 2 weathered, 3 oxidized,
+	// 4-7 waxed) shows its own Java 26.3 name in the creative inventory
+	// ("Exposed Cut Copper Stairs", "Waxed Oxidized Copper Bulb", ...).
+	// The names arrays live on the tile classes (CopperTile, CopperThinTile,
+	// CopperGrateTile, CopperBulbTile, CopperFenceTile, CopperGolemStatueBlock)
+	// except the chest / stairs / trapdoor, whose oxidation lives in a tile
+	// entity -- those use static locals here, like the stripped logs above.
+	// The slab keeps its StoneSlabTileItem (half/full logic); its per-aux
+	// names come from CopperSlabTile::getAuxName instead. The door is a plain
+	// Item (DoorItem), named by DoorItem::getDescriptionId.
+	static const int copperChestNames[8] = { IDS_TILE_COPPER_CHEST, IDS_TILE_EXPOSED_COPPER_CHEST, IDS_TILE_WEATHERED_COPPER_CHEST, IDS_TILE_OXIDIZED_COPPER_CHEST, IDS_TILE_WAXED_COPPER_CHEST, IDS_TILE_WAXED_EXPOSED_COPPER_CHEST, IDS_TILE_WAXED_WEATHERED_COPPER_CHEST, IDS_TILE_WAXED_OXIDIZED_COPPER_CHEST };
+	static const int copperStairNames[8] = { IDS_TILE_CUT_COPPER_STAIRS, IDS_TILE_EXPOSED_CUT_COPPER_STAIRS, IDS_TILE_WEATHERED_CUT_COPPER_STAIRS, IDS_TILE_OXIDIZED_CUT_COPPER_STAIRS, IDS_TILE_WAXED_CUT_COPPER_STAIRS, IDS_TILE_WAXED_EXPOSED_CUT_COPPER_STAIRS, IDS_TILE_WAXED_WEATHERED_CUT_COPPER_STAIRS, IDS_TILE_WAXED_OXIDIZED_CUT_COPPER_STAIRS };
+	static const int copperTrapdoorNames[8] = { IDS_TILE_COPPER_TRAPDOOR, IDS_TILE_EXPOSED_COPPER_TRAPDOOR, IDS_TILE_WEATHERED_COPPER_TRAPDOOR, IDS_TILE_OXIDIZED_COPPER_TRAPDOOR, IDS_TILE_WAXED_COPPER_TRAPDOOR, IDS_TILE_WAXED_EXPOSED_COPPER_TRAPDOOR, IDS_TILE_WAXED_WEATHERED_COPPER_TRAPDOOR, IDS_TILE_WAXED_OXIDIZED_COPPER_TRAPDOOR };
+	Item::items[copper_block_Id] = (new MultiTextureTileItem(Tile::copper_block_Id - 256, Tile::copperBlock, (int*)CopperTile::COPPER_BLOCK_NAMES, 8))->setIconName(L"copper_block")->setDescriptionId(IDS_TILE_COPPER_BLOCK)->setUseDescriptionId(IDS_DESC_BLOCK_COPPER);
+	Item::items[cut_copper_Id] = (new MultiTextureTileItem(Tile::cut_copper_Id - 256, Tile::cutCopper, (int*)CopperTile::CUT_COPPER_NAMES, 8))->setIconName(L"cut_copper")->setDescriptionId(IDS_TILE_CUT_COPPER)->setUseDescriptionId(IDS_DESC_BLOCK_COPPER);
+	Item::items[chiseled_copper_Id] = (new MultiTextureTileItem(Tile::chiseled_copper_Id - 256, Tile::chiseledCopper, (int*)CopperTile::CHISELED_COPPER_NAMES, 8))->setIconName(L"chiseled_copper")->setDescriptionId(IDS_TILE_CHISELED_COPPER)->setUseDescriptionId(IDS_DESC_BLOCK_COPPER);
+	Item::items[copper_grate_Id] = (new MultiTextureTileItem(Tile::copper_grate_Id - 256, Tile::copperGrate, (int*)CopperGrateTile::COPPER_GRATE_NAMES, 8))->setIconName(L"copper_grate")->setDescriptionId(IDS_TILE_COPPER_GRATE)->setUseDescriptionId(IDS_DESC_BLOCK_COPPER);
+	Item::items[copper_bulb_Id] = (new MultiTextureTileItem(Tile::copper_bulb_Id - 256, Tile::copperBulb, (int*)CopperBulbTile::COPPER_BULB_NAMES, 8))->setIconName(L"copper_bulb")->setDescriptionId(IDS_TILE_COPPER_BULB)->setUseDescriptionId(IDS_DESC_COPPER_BULB);
+	Item::items[copper_chest_Id] = (new MultiTextureTileItem(Tile::copper_chest_Id - 256, Tile::copperChest, (int*)copperChestNames, 8))->setIconName(L"copper_chest")->setDescriptionId(IDS_TILE_COPPER_CHEST)->setUseDescriptionId(IDS_DESC_CHEST);
+	Item::items[copper_trapdoor_Id] = (new MultiTextureTileItem(Tile::copper_trapdoor_Id - 256, Tile::copperTrapdoor, (int*)copperTrapdoorNames, 8))->setIconName(L"copper_trapdoor")->setDescriptionId(IDS_TILE_COPPER_TRAPDOOR)->setUseDescriptionId(IDS_DESC_TRAPDOOR);
+	Item::items[copper_chain_Id] = (new MultiTextureTileItem(Tile::copper_chain_Id - 256, Tile::copperChain, (int*)CopperThinTile::COPPER_CHAIN_NAMES, 8))->setIconName(L"copper_chain")->setDescriptionId(IDS_TILE_COPPER_CHAIN)->setUseDescriptionId(IDS_DESC_COPPER_CHAIN);
+	Item::items[copper_bars_Id] = (new MultiTextureTileItem(Tile::copper_bars_Id - 256, Tile::copperBars, (int*)CopperFenceTile::COPPER_BARS_NAMES, 8))->setIconName(L"copper_bars")->setDescriptionId(IDS_TILE_COPPER_BARS)->setUseDescriptionId(IDS_DESC_COPPER_BARS);
+	Item::items[copper_lantern_Id] = (new MultiTextureTileItem(Tile::copper_lantern_Id - 256, Tile::copperLantern, (int*)CopperThinTile::COPPER_LANTERN_NAMES, 8))->setIconName(L"copper_lantern")->setDescriptionId(IDS_TILE_COPPER_LANTERN)->setUseDescriptionId(IDS_DESC_COPPER_LANTERN);
+	Item::items[lightning_rod_Id] = (new MultiTextureTileItem(Tile::lightning_rod_Id - 256, Tile::lightningRod, (int*)CopperThinTile::LIGHTNING_ROD_NAMES, 8))->setIconName(L"lightning_rod")->setDescriptionId(IDS_TILE_LIGHTNING_ROD)->setUseDescriptionId(IDS_DESC_LIGHTNING_ROD);
+	Item::items[copper_golem_statue_Id] = (new MultiTextureTileItem(Tile::copper_golem_statue_Id - 256, Tile::copperGolemStatue, (int*)CopperGolemStatueBlock::COPPER_GOLEM_STATUE_NAMES, 8))->setIconName(L"copper_golem_statue")->setDescriptionId(IDS_TILE_COPPER_GOLEM_STATUE)->setUseDescriptionId(IDS_DESC_COPPER_GOLEM_STATUE);
+	Item::items[cut_copper_stairs_Id] = (new MultiTextureTileItem(Tile::cut_copper_stairs_Id - 256, Tile::cutCopperStairs, (int*)copperStairNames, 8))->setIconName(L"cut_copper")->setDescriptionId(IDS_TILE_CUT_COPPER_STAIRS)->setUseDescriptionId(IDS_DESC_STAIRS);
+	Item::items[shelf_Id] = (new MultiTextureTileItem(Tile::shelf_Id - 256, Tile::shelf, (int*)ShelfTile::SHELF_NAMES, 7))->setIconName(L"oak_shelf")->setDescriptionId(IDS_TILE_OAK_SHELF)->setUseDescriptionId(IDS_DESC_SHELF);
 	Item::items[monster_egg_Id]		= ( new MultiTextureTileItem(Tile::monster_egg_Id - 256, monster_egg, (int *)StoneMonsterTile::STONE_MONSTER_NAMES, 3))->setIconName(L"monster_egg")->setDescriptionId(IDS_TILE_STONE_SILVERFISH)->setUseDescriptionId(IDS_DESC_STONE_SILVERFISH); // 4J - Brought forward from post-1.2 to fix stacking problem
 	Item::items[stone_Id]			= ( new MultiTextureTileItem(Tile::stone_Id - 256,Tile::stone,(int*)StoneTile::STONE_NAMES, StoneTile::STONE_NAMES_LENGTH))->setIconName(L"stone")->setDescriptionId(IDS_TILE_STONE);
 	Item::items[stonebrick_Id]			= ( new MultiTextureTileItem(Tile::stonebrick_Id - 256, stoneBrick,(int *)SmoothStoneBrickTile::SMOOTH_STONE_BRICK_NAMES, 4))->setIconName(L"stonebricksmooth")->setDescriptionId(IDS_TILE_STONE_BRICK_SMOOTH);
 	Item::items[sandstone_Id]			= ( new MultiTextureTileItem(sandstone_Id - 256, sandStone, SandStoneTile::SANDSTONE_NAMES, SandStoneTile::SANDSTONE_BLOCK_NAMES) )->setIconName(L"sandStone")->setDescriptionId(IDS_TILE_SANDSTONE)->setUseDescriptionId(IDS_DESC_SANDSTONE);
 	Item::items[quartz_block_Id]			= ( new MultiTextureTileItem(quartz_block_Id - 256, quartzBlock, QuartzBlockTile::BLOCK_NAMES, QuartzBlockTile::QUARTZ_BLOCK_NAMES) )->setIconName(L"quartzBlock")->setDescriptionId(IDS_TILE_QUARTZ_BLOCK)->setUseDescriptionId(IDS_DESC_QUARTZ_BLOCK);
 	Item::items[stone_slab_Id]		= ( new StoneSlabTileItem(Tile::stone_slab_Id - 256, Tile::stoneSlabHalf,	Tile::stoneSlab, false) )->setIconName(L"stoneSlab")->setDescriptionId(IDS_TILE_STONESLAB)->setUseDescriptionId(IDS_DESC_HALFSLAB);
+	// neoLegacy - Copper Age (Phase 3). Cut-copper slab item (half + full);
+	// the item aux value is the oxidation state, carried into the block data.
+	Item::items[cut_copper_slab_Id]	= ( new StoneSlabTileItem(Tile::cut_copper_slab_Id - 256, Tile::cutCopperSlabHalf,	Tile::cutCopperSlab, false) )->setIconName(L"cut_copper")->setDescriptionId(IDS_TILE_CUT_COPPER_SLAB)->setUseDescriptionId(IDS_DESC_HALFSLAB);
+	Item::items[cut_copper_slab_full_Id]	= ( new StoneSlabTileItem(Tile::cut_copper_slab_full_Id - 256, Tile::cutCopperSlabHalf,	Tile::cutCopperSlab, true) )->setIconName(L"cut_copper")->setDescriptionId(IDS_TILE_CUT_COPPER_SLAB)->setUseDescriptionId(IDS_DESC_SLAB);
 	Item::items[double_stone_slab_Id]			= ( new StoneSlabTileItem(Tile::double_stone_slab_Id - 256,		Tile::stoneSlabHalf,	Tile::stoneSlab, true))->setIconName(L"stoneSlab")->setDescriptionId(IDS_DESC_STONESLAB)->setUseDescriptionId(IDS_DESC_SLAB);
 	Item::items[wooden_slab_Id]		= ( new StoneSlabTileItem(Tile::wooden_slab_Id - 256,	Tile::woodSlabHalf,		Tile::woodSlab, false))->setIconName(L"woodSlab")->setDescriptionId(IDS_DESC_WOODSLAB)->setUseDescriptionId(IDS_DESC_WOODSLAB);
 	Item::items[double_wooden_slab_Id]			= ( new StoneSlabTileItem(Tile::double_wooden_slab_Id - 256,		Tile::woodSlabHalf,		Tile::woodSlab, true))->setIconName(L"woodSlab")->setDescriptionId(IDS_DESC_WOODSLAB)->setUseDescriptionId(IDS_DESC_WOODSLAB);
@@ -989,6 +1244,8 @@ void Tile::staticCtor()
 	Item::items[red_sandstone_Id] = (new MultiTextureTileItem(Tile::red_sandstone_Id - 256, red_sandstone, (int*)RedSandStoneTile::SANDSTONE_NAMES, RedSandStoneTile::SANDSTONE_BLOCK_NAMES))->setIconName(L"red_sandstone")->setDescriptionId(IDS_TILE_RED_SANDSTONE)->setUseDescriptionId(IDS_DESC_SANDSTONE);
 	Item::items[stone_slab2_Id] = (new StoneSlabTileItem(Tile::stone_slab2_Id - 256, Tile::stoneSlab2Half, Tile::stoneSlab2, false))->setIconName(L"red_sandstone")->setDescriptionId(IDS_TILE_RED_SANDSTONE)->setUseDescriptionId(IDS_DESC_HALFSLAB);
 	Item::items[double_stone_slab2_Id] = (new StoneSlabTileItem(Tile::double_stone_slab2_Id - 256, Tile::stoneSlab2Half, Tile::stoneSlab2, true))->setIconName(L"red_sandstone")->setDescriptionId(IDS_TILE_RED_SANDSTONE)->setUseDescriptionId(IDS_DESC_SLAB);
+	Item::items[purpur_slab_Id] = (new StoneSlabTileItem(Tile::purpur_slab_Id - 256, Tile::purpurSlabHalf, Tile::purpurSlab, false))->setIconName(L"purpur_block")->setDescriptionId(IDS_TILE_PURPUR_SLAB)->setUseDescriptionId(IDS_DESC_HALFSLAB);
+	Item::items[purpur_double_slab_Id] = (new StoneSlabTileItem(Tile::purpur_double_slab_Id - 256, Tile::purpurSlabHalf, Tile::purpurSlab, true))->setIconName(L"purpur_block")->setDescriptionId(IDS_TILE_PURPUR_SLAB)->setUseDescriptionId(IDS_DESC_SLAB);
 	Item::items[log2_Id] = (new MultiTextureTileItem(Tile::log2_Id - 256, log2, (int*)TreeTile2::TREE_NAMES, TreeTile2::TREE_NAMES_LENGTH))->setIconName(L"log")->setDescriptionId(IDS_TILE_LOG)->setUseDescriptionId(IDS_DESC_LOG);
 	Item::items[sponge_Id] = (new MultiTextureTileItem(Tile::sponge_Id - 256, sponge, (int*)Sponge::SPONGE_NAMES, Sponge::SPONGE_NAMES_LENGTH))->setIconName(L"sponge")->setDescriptionId(IDS_TILE_SPONGE)->setUseDescriptionId(IDS_DESC_SPONGE);
     Item::items[blackstone_block_Id] =
@@ -1018,7 +1275,7 @@ void Tile::staticCtor()
 		{
 			if( Item::items[i] == nullptr)
 			{
-                if (i != cookie_miner_powered_Id && i != flappy_craft_powered_Id && i != mine_snake_powered_Id && i != bamboo_Id && i != bamboo_shoot_Id)
+                if (i != cookie_miner_powered_Id && i != flappy_craft_powered_Id && i != mine_snake_powered_Id && i != bamboo_Id && i != bamboo_shoot_Id && i != copper_bulb_lit_Id)
                 {
                     Item::items[i] = new TileItem(i - 256);
                 }
@@ -2031,6 +2288,14 @@ Tile::SoundType::SoundType(eMATERIALSOUND_TYPE eMaterialSound, float volume, flo
 		case eMaterialSoundType_METAL:
 			this->iBreakSound=eSoundType_DIG_STONE;
 			break;
+		// neoLegacy - Copper Age (Phase 3): the copper grate's own break sound.
+		case eMaterialSoundType_COPPER_GRATE:
+			this->iBreakSound=eSoundType_COPPER_GRATE_BREAK;
+			break;
+		// neoLegacy - Copper Age (Phase 5): the statue's break sound.
+		case eMaterialSoundType_COPPER_STATUE:
+			this->iBreakSound=eSoundType_COPPER_STATUE_BREAK;
+			break;
 		case eMaterialSoundType_GLASS:
 			this->iBreakSound=eSoundType_RANDOM_GLASS;
 			break;
@@ -2082,6 +2347,15 @@ Tile::SoundType::SoundType(eMATERIALSOUND_TYPE eMaterialSound, float volume, flo
 		break;
 	case eMaterialSoundType_METAL:
 		this->iStepSound=eSoundType_STEP_METAL;
+		break;
+	// neoLegacy - Copper Age (Phase 3): the copper grate's own step sound.
+	case eMaterialSoundType_COPPER_GRATE:
+		this->iStepSound=eSoundType_COPPER_GRATE_STEP;
+		break;
+	// neoLegacy - Copper Age (Phase 5): the statue's hit sound. The engine's
+	// step slot is the block's impact sound, so mining hits play HIT here.
+	case eMaterialSoundType_COPPER_STATUE:
+		this->iStepSound=eSoundType_COPPER_STATUE_HIT;
 		break;
 	case eMaterialSoundType_CLOTH:
 		this->iStepSound=eSoundType_STEP_CLOTH;
@@ -2154,6 +2428,7 @@ const int Tile::sand_Id;
 const int Tile::gravel_Id;
 const int Tile::gold_ore_Id;
 const int Tile::iron_ore_Id;
+const int Tile::copper_ore_Id;
 const int Tile::coal_ore_Id;
 const int Tile::log_Id;
 const int Tile::leaves_Id;
@@ -2181,6 +2456,7 @@ const int Tile::mushroom_brown_Id;
 const int Tile::mushroom_red_Id;
 const int Tile::gold_block_Id;
 const int Tile::iron_block_Id;
+const int Tile::raw_copper_block_Id;
 const int Tile::double_stone_slab_Id;
 const int Tile::stone_slab_Id;
 const int Tile::brick_block_Id;
@@ -2307,6 +2583,15 @@ const int Tile::magma_block_Id;
 const int Tile::nether_wart_block_Id;
 const int Tile::red_nether_brick_Id;
 const int Tile::bone_block_Id;
+const int Tile::end_rod_Id;
+const int Tile::end_gateway_Id;
+const int Tile::chorus_plant_Id;
+const int Tile::chorus_flower_Id;
+const int Tile::purpur_block_Id;
+const int Tile::purpur_pillar_Id;
+const int Tile::purpur_stairs_Id;
+const int Tile::purpur_double_slab_Id;
+const int Tile::purpur_slab_Id;
 const int Tile::stairs_calcite;
 const int Tile::calciteWall;
 const int Tile::blackstone_block_Id;
@@ -2315,3 +2600,25 @@ const int Tile::blackstone_wall_Id;
 const int Tile::lucky_block_Id;
 const int Tile::jelly_block_Id;	// neoLegacy
 #endif
+
+const int Tile::crimson_nether_bricks_Id;
+
+const int Tile::cracked_crimson_nether_bricks_Id;
+
+const int Tile::chiseled_crimson_nether_bricks_Id;
+
+const int Tile::warped_nether_bricks_Id;
+
+const int Tile::cracked_warped_nether_bricks_Id;
+
+const int Tile::chiseled_warped_nether_bricks_Id;
+
+const int Tile::soul_lantern_Id;
+
+const int Tile::hellfire_anchor_Id;
+
+const int Tile::pyreheart_altar_Id;
+
+const int Tile::soul_anchor_Id;
+
+const int Tile::hellfire_trophy_Id;	// neoLegacy - HellFire trophy (placeable, 2026-11-30)

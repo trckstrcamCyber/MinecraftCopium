@@ -1232,7 +1232,10 @@ void Player::die(DamageSource *source)
 	{
 		drop(std::make_shared<ItemInstance>(Item::apple, 1), true);
 	}
-	if (!level->getGameRules()->getBoolean(GameRules::RULE_KEEPINVENTORY))
+	// neoLegacy - Creative players keep their inventory on death (vanilla Java behaviour):
+	// the old check only honoured the keepInventory gamerule, so a Creative-mode
+	// death (e.g. /kill) dropped everything at the death spot and the player respawned empty.
+	if (!level->getGameRules()->getBoolean(GameRules::RULE_KEEPINVENTORY) && !abilities.instabuild)
 	{
 		inventory->dropAll();
 	}
@@ -2944,6 +2947,12 @@ void Player::killed(shared_ptr<LivingEntity> mob)
 		case eTYPE_ENDERDRAGON:
 			awardStat(GenericStats::killsEnderdragon(), GenericStats::param_noArgs());
 			break;
+		case eTYPE_WITHERBOSS:
+			// neoLegacy - Achievements Batch 1 (2026-11-26): 52 Wither. The
+			// gate above already covers the Wither (eTYPE_MONSTER includes
+			// eTYPE_ENEMY), so this case is reachable.
+			awardStat(GenericStats::wither(), GenericStats::param_wither());
+			break;
 		}
 	}
 	else if( mob->GetType() == eTYPE_COW )
@@ -3202,7 +3211,7 @@ void Player::restoreFrom(shared_ptr<Player> oldPlayer, bool restoreAll)
 #if defined(MINECRAFT_SERVER_BUILD)
 	else if (oldPlayer->fk_hasDeathState)
 	{
-		if (oldPlayer->fk_deathKeepInventory || level->getGameRules()->getBoolean(GameRules::RULE_KEEPINVENTORY))
+		if (oldPlayer->fk_deathKeepInventory || oldPlayer->abilities.instabuild || level->getGameRules()->getBoolean(GameRules::RULE_KEEPINVENTORY))
 		{
 			inventory->replaceWith(oldPlayer->inventory);
 		}
@@ -3222,7 +3231,7 @@ void Player::restoreFrom(shared_ptr<Player> oldPlayer, bool restoreAll)
 		setScore(oldPlayer->getScore());
 	}
 #endif
-	else if (level->getGameRules()->getBoolean(GameRules::RULE_KEEPINVENTORY))
+	else if (level->getGameRules()->getBoolean(GameRules::RULE_KEEPINVENTORY) || oldPlayer->abilities.instabuild)
 	{
 		inventory->replaceWith(oldPlayer->inventory);
 
@@ -3292,8 +3301,12 @@ void Player::setEquippedSlot(int slot, shared_ptr<ItemInstance> item)
 	inventory->armor[slot] = item;
 }
 
-bool Player::isInvisibleTo(shared_ptr<Player> player)
+bool Player::isInvisibleTo(shared_ptr<Player> viewer)
 {
+	// neoLegacy - JDemon/CMonster v3: reveal REMOVED (Cameron, Nov 27) — a
+	// CMonster user must NOT see a JDemon user. CMonster highlights players
+	// blue the same way it highlights mobs red instead (amplifier-1 scan
+	// in CMonsterSword::use + renderGlow). Back to the plain flag test.
 	return isInvisible();
 }
 

@@ -1884,13 +1884,11 @@ AABBList *Level::getCubes(shared_ptr<Entity> source, AABB *box, bool noEntities/
 	int z0 = Mth::floor(box->z0);
 	int z1 = Mth::floor(box->z1 + 1);
 
-	int maxxz = ( dimension->getXZSize() * 16 ) / 2;
-	int minxz = -maxxz;
 	for (int x = x0; x < x1; x++)
 		for (int z = z0; z < z1; z++)
 		{
 			// 4J - If we are outside the map, return solid AABBs (rock is a bit of an arbitrary choice here, just need a correct AABB)
-			if( blockAtEdge && ( ( x < minxz ) || ( x >= maxxz ) || ( z < minxz ) || ( z >= maxxz ) ) )
+			if( blockAtEdge && dimension->isOutsideWorldEdge(x, z) )
 			{
 				for (int y = y0 - 1; y < y1; y++)
 				{
@@ -3177,6 +3175,12 @@ void Level::tick()
 	PIXBeginNamedEvent(0,"Weather tick");
 	tickWeather();
 	PIXEndNamedEvent();
+	// neoLegacy - Copper Age (Phase 4). Weathering (copper oxidation) is
+	// driven from the Level tick — there is no working block tick in this
+	// tree (Tile::tick is a dead virtual), and tickTiles() has no caller.
+	// Server-side only; the client just renders the result.
+	if (!isClientSide)
+		tickCopperWeathering();
 }
 
 void Level::prepareWeather()
@@ -3394,6 +3398,196 @@ void Level::tickClientSideTiles(int xo, int zo, LevelChunk *lc)
 void Level::tickTiles()
 {
 	buildAndPrepareChunksToPoll();
+}
+
+// neoLegacy - Copper Age (Phase 4). Weathering scan. Once per tick, one
+// random block position is sampled in each chunk near a player
+// (chunksToPoll, rebuilt here by buildAndPrepareChunksToPoll — the set is
+// only ever inserted into and never cleared, so it is cleared here first
+// to stop it growing without bound). If the sampled block is an unwaxed
+// oxidizable copper block at stage 0-2, it advances one stage with
+// probability 1/8. A chunk holds 16*256*16 = 65,536 positions, so the
+// expected time per stage for one block is 65,536 * 8 = 524,288 ticks
+// (~21.8 MC days), inside the 504,000-552,000-tick spec (the brief's
+// "~7-7.7 days" is a conversion error: 504,000 ticks / 24,000 ticks/day
+// is 21 days, not 7). Waxed blocks (field bit 2, values 4-7) never
+// advance; fully oxidized blocks (stage 3) never advance; rose-gold
+// blocks never oxidize. Cost is one getTile per polled chunk per tick.
+void Level::tickCopperWeathering()
+{
+	chunksToPoll.clear();
+	buildAndPrepareChunksToPoll();
+
+	for (auto &cp : chunksToPoll)
+	{
+		if (!hasChunk(cp.x, cp.z)) continue;
+		int x = cp.x * 16 + random->nextInt(16);
+		int y = random->nextInt(maxBuildHeight);
+		int z = cp.z * 16 + random->nextInt(16);
+		int tile = getTile(x, y, z);
+		if (tile == 0) continue;
+		advanceCopperOxidation(x, y, z, tile);
+	}
+}
+
+// Advance one oxidation stage for the copper block at (x, y, z), if it is
+// an unwaxed oxidizable copper block at stage 0-2. The oxidation field is
+// a 3-bit value (0-7: stage 0-3, +4 when waxed); only values 0-2 advance,
+// so a single `field >= 3` test covers both waxed (4-7) and fully
+// oxidized (3). For the nibble-stored families the field lives in data
+// bits 0-2. For the chest, door, trapdoor and stairs it lives in a tile
+// entity instead (ChestTileEntity / CopperOxidationTileEntity, on the
+// door's LOWER half) — the nibble has no room for it alongside the
+// structural bits — so those cases read/write the TE and broadcast the
+// change instead of calling setTileAndData. The statue keeps its field
+// in nibble bits 0-2 and is unchanged.
+// Returns true if the block advanced.
+bool Level::advanceCopperOxidation(int x, int y, int z, int tile)
+{
+	int data = getData(x, y, z);
+	int field;
+	int newData = 0;
+	// Oxidation stored in a tile entity (chest, door, trapdoor, stairs):
+	// the TE holding it, its position, and the advanced field value. Null
+	// for the nibble-stored families, which use newData instead.
+	shared_ptr<ChestTileEntity> chestTe;
+	shared_ptr<CopperOxidationTileEntity> oxTe;
+	int oxX = x, oxY = y, oxZ = z;
+	int newField = 0;
+	switch (tile)
+	{
+	// Field = data bits 0-2. CopperTile family (block, cut, chiseled,
+	// grate, lantern, rod, statue), CopperFenceTile (chain, bars), bulb
+	// (unlit and lit) and slab (half and full; bit 3 is TOP_SLOT_BIT and
+	// is preserved by the ~7 mask).
+	case Tile::copper_block_Id:
+	case Tile::cut_copper_Id:
+	case Tile::chiseled_copper_Id:
+	case Tile::copper_grate_Id:
+	case Tile::copper_lantern_Id:
+	case Tile::lightning_rod_Id:
+	case Tile::copper_golem_statue_Id:
+	case Tile::copper_chain_Id:
+	case Tile::copper_bars_Id:
+	case Tile::copper_bulb_Id:
+	case Tile::copper_bulb_lit_Id:
+	case Tile::cut_copper_slab_Id:
+	case Tile::cut_copper_slab_full_Id:
+		field = data & 7;
+		if (field >= 3) return false;
+		newData = (data & ~7) | (field + 1);
+		break;
+	// Chest: the field lives in the ChestTileEntity, not the nibble
+	// (facing is bits 0-2, so the nibble has no room for it).
+	case Tile::copper_chest_Id:
+		chestTe = dynamic_pointer_cast<ChestTileEntity>(getTileEntity(x, y, z));
+		if (chestTe == nullptr) return false;
+		field = chestTe->getOxidation();
+		if (field >= 3) return false;
+		newField = field + 1;
+		break;
+	// Door: the field lives in the CopperOxidationTileEntity on the LOWER
+	// half. Only a sampled LOWER half advances the door: both halves
+	// share the same TE, so counting upper-half samples too would
+	// weather doors ~2x as fast as every other copper block. The other
+	// half must still be a copper door (it could have been removed
+	// between the sample and this read).
+	case Tile::copper_door_Id:
+	{
+		bool isUpper = (data & 8) != 0;
+		if (isUpper) return false;
+		// isUpper is always false here (upper-half samples returned
+		// above); the ternary is kept so the lower-half resolution
+		// stays obvious and matches HatchetItem::scrapeCopper.
+		int ux = x, uy = isUpper ? y - 1 : y + 1, uz = z;
+		if (getTile(ux, uy, uz) != Tile::copper_door_Id) return false;
+		oxX = x; oxY = isUpper ? y - 1 : y; oxZ = z;
+		oxTe = dynamic_pointer_cast<CopperOxidationTileEntity>(getTileEntity(oxX, oxY, oxZ));
+		if (oxTe == nullptr) return false;
+		field = oxTe->getOxidation();
+		if (field >= 3) return false;
+		newField = field + 1;
+		break;
+	}
+	// Trapdoor: the field lives in the CopperOxidationTileEntity, not the
+	// nibble (hinge/open/top leave no room for it).
+	case Tile::copper_trapdoor_Id:
+		oxTe = dynamic_pointer_cast<CopperOxidationTileEntity>(getTileEntity(x, y, z));
+		if (oxTe == nullptr) return false;
+		field = oxTe->getOxidation();
+		if (field >= 3) return false;
+		newField = field + 1;
+		break;
+	// Stairs: the field lives in the CopperOxidationTileEntity, not the
+	// nibble (facing is bits 0-1, upside-down bit 2, so no room for it).
+	case Tile::cut_copper_stairs_Id:
+		oxTe = dynamic_pointer_cast<CopperOxidationTileEntity>(getTileEntity(x, y, z));
+		if (oxTe == nullptr) return false;
+		field = oxTe->getOxidation();
+		if (field >= 3) return false;
+		newField = field + 1;
+		break;
+	default:
+		// Not an oxidizable copper block. (The copper torch and shelf do
+		// not oxidize, the copper button is a plain StoneButtonTile with
+		// no oxidation states, and rose-gold tiles never oxidize.)
+		return false;
+	}
+	// 1-in-8 chance per sampled oxidizable block.
+	if (random->nextInt(8) != 0) return false;
+	if (chestTe != nullptr)
+	{
+		// Chest oxidation lives in the TE; broadcast so clients see it
+		// live. The chest renderer reads the TE every frame, so no chunk
+		// rebuild is needed (setTilesDirty is harmless here).
+		chestTe->setOxidation(newField);
+		broadcastTileEntityUpdate(chestTe);
+		// Double chest: both halves share one oxidation stage
+		// (Cameron's call, 2026-11-20), so the paired half takes the
+		// same new STAGE, keeping its own waxed bit. A waxed half
+		// never advances on its own (field >= 3 returned above), but
+		// when its partner weathers its stage still moves with the
+		// partner — only the waxed bit is its own. A single chest has
+		// no partner (all four neighbour pointers null). checkNeighbors
+		// only pairs same-type chests (isSameChest), so the partner
+		// here is always a copper chest.
+		chestTe->checkNeighbors();
+		shared_ptr<ChestTileEntity> pairTe = chestTe->e.lock();
+		if (pairTe == nullptr) pairTe = chestTe->w.lock();
+		if (pairTe == nullptr) pairTe = chestTe->n.lock();
+		if (pairTe == nullptr) pairTe = chestTe->s.lock();
+		if (pairTe != nullptr)
+		{
+			pairTe->setOxidation((newField & 3) | (pairTe->getOxidation() & 4));
+			broadcastTileEntityUpdate(pairTe);
+			setTilesDirty(pairTe->x, pairTe->y, pairTe->z, pairTe->x, pairTe->y, pairTe->z);
+		}
+		setTilesDirty(x, y, z, x, y, z);
+		return true;
+	}
+	if (oxTe != nullptr)
+	{
+		// Door/trapdoor/stairs oxidation lives in the TE; the texture is
+		// baked into the chunk mesh, so rebuild it, and broadcast so
+		// clients see it live. A door's oxidation is read from the LOWER
+		// half's TE by BOTH halves, so rebuild both halves (the upper
+		// half would otherwise keep the stale texture).
+		oxTe->setOxidation(newField);
+		broadcastTileEntityUpdate(oxTe);
+		if (tile == Tile::copper_door_Id) setTilesDirty(oxX, oxY - 1, oxZ, oxX, oxY + 1, oxZ);
+		else setTilesDirty(oxX, oxY, oxZ, oxX, oxY, oxZ);
+		return true;
+	}
+	// Nibble-stored family. The statue is an entity tile too (its
+	// pose/facing live in the TE), and a same-id setTileAndData rewrite
+	// runs onRemove on the server, deleting the TE and recreating it
+	// with default pose/facing — so write its data with setData
+	// instead (only the data changes; the statue emits no light, so
+	// nothing setTileAndData adds is needed). The other nibble blocks
+	// keep setTileAndData (the bulb needs its light re-check).
+	if (tile == Tile::copper_golem_statue_Id) setData(x, y, z, newData, Tile::UPDATE_ALL);
+	else setTileAndData(x, y, z, tile, newData, Tile::UPDATE_ALL);
+	return true;
 }
 
 bool Level::shouldFreezeIgnoreNeighbors(int x, int y, int z)
@@ -4171,7 +4365,12 @@ shared_ptr<Player> Level::getNearestAttackablePlayer(double x, double y, double 
 	for (auto& p : players)
 	{
 		// 4J Stu - Added privilege check
-		if (p->abilities.invulnerable || !p->isAlive() || p->hasInvisiblePrivilege() )
+		// neoLegacy - JDemon true invisibility: a JDemon-invisible player is
+		// not attackable at all. An invisibility potion is just a visual
+		// change and does NOT hide the drinker from mobs — this keys off the
+		// JDemon marker, not isInvisible(). (The Java-style range scaling
+		// below stays deleted: a potion changes nothing about detection.)
+		if (p->abilities.invulnerable || !p->isAlive() || p->hasInvisiblePrivilege() || p->isJDemonInvisible())
 		{
 			continue;
 		}
@@ -4179,20 +4378,10 @@ shared_ptr<Player> Level::getNearestAttackablePlayer(double x, double y, double 
 		double dist = p->distanceToSqr(x, y, z);
 		double visibleDist = maxDist;
 
-		// decrease the max attackable distance if the target player
-		// is sneaking or invisible
+		// decrease the max attackable distance if the target player is sneaking
 		if (p->isSneaking())
 		{
 			visibleDist *= .8f;
-		}
-		if (p->isInvisible())
-		{
-			float coverPercentage = p->getArmorCoverPercentage();
-			if (coverPercentage < .1f)
-			{
-				coverPercentage = .1f;
-			}
-			visibleDist *= (.7f * coverPercentage);
 		}
 
 		if ((visibleDist < 0 || dist < visibleDist * visibleDist) && (best == -1 || dist < best))
@@ -4431,6 +4620,13 @@ bool Level::mayInteract(shared_ptr<Player> player, int xt, int yt, int zt, int c
 
 
 void Level::broadcastEntityEvent(shared_ptr<Entity> e, byte event)
+{
+}
+
+// neoLegacy - Copper Age (oxidation workaround, 2026-11-20). Base no-op:
+// the client-side Level has no players to send to. ServerLevel overrides
+// this to push te->getUpdatePacket() to every player.
+void Level::broadcastTileEntityUpdate(shared_ptr<TileEntity> te)
 {
 }
 
@@ -4780,7 +4976,8 @@ bool Level::canCreateMore(eINSTANCEOF type, ESPAWN_TYPE spawnType)
 			max = MobCategory::MAX_XBOX_IRONGOLEM;
 			break;
 		case eTYPE_WITHERBOSS:
-			count = countInstanceOf(eTYPE_WITHERBOSS, true) + countInstanceOf(eTYPE_ENDERDRAGON, true);
+		case eTYPE_HELLFIRE:
+			count = countInstanceOf(eTYPE_WITHERBOSS, true) + countInstanceOf(eTYPE_HELLFIRE, true) + countInstanceOf(eTYPE_ENDERDRAGON, true);
 			max = MobCategory::MAX_CONSOLE_BOSS;
 			break;
 		default:

@@ -157,6 +157,7 @@ void LivingEntity::defineSynchedData()
 	entityData->define(DATA_EFFECT_AMBIENCE_ID, static_cast<byte>(0));
 	entityData->define(DATA_ARROW_COUNT_ID, static_cast<byte>(0));
 	entityData->define(DATA_HEALTH_ID, 1.0f);
+	entityData->define(DATA_GLOWING_ID, static_cast<byte>(0));
 }
 
 void LivingEntity::registerAttributes()
@@ -263,7 +264,7 @@ void LivingEntity::baseTick()
 
 	if (!level->isClientSide && isAlive() && onGround && !isSneaking() && tickCount % 10 == 0)
 	{
-		int tileBelow = level->getTile(Mth::floor(x), Mth::floor(bb->y0) - 1, Mth::floor(z));
+		int tileBelow = level->getTile(Mth::floor(x), y - 0.1f, Mth::floor(z));
 		bool hasFrostWalker = EnchantmentHelper::getEnchantmentLevel(Enchantment::frostWalker->id, getEquipmentSlots()) > 0;
 		if (tileBelow == Tile::magma_block_Id && !hasFrostWalker && !isFireImmune())
 		{
@@ -568,7 +569,7 @@ void LivingEntity::readAdditionalSaveData(CompoundTag *tag)
 		{
 			CompoundTag *effectTag = effects->get(i);
 			MobEffectInstance *effect = MobEffectInstance::load(effectTag);
-			activeEffects.insert( unordered_map<int, MobEffectInstance *>::value_type( effect->getId(), effect ) );
+			if (effect != nullptr) activeEffects.insert( unordered_map<int, MobEffectInstance *>::value_type( effect->getId(), effect ) );
 		}
 	}
 
@@ -637,6 +638,7 @@ void LivingEntity::tickEffects()
 				entityData->set(DATA_EFFECT_COLOR_ID, 0);
 				setInvisible(false);
 				setWeakened(false);
+				setGlowing(false);
 			}
 			else
 			{
@@ -651,7 +653,30 @@ void LivingEntity::tickEffects()
 				entityData->set(DATA_EFFECT_COLOR_ID, colorValue);
 				setInvisible(hasEffect(MobEffect::invisibility->id));
 				setWeakened(hasEffect(MobEffect::weakness->id));
+				setGlowing(hasEffect(MobEffect::glowing->id));
 			}
+			// neoLegacy - JDemon true invisibility: the marker is set only by
+			// the JDemon sword (WeaponItem.cpp). Clear it whenever the
+			// invisibility effect itself is gone — expiry after 30 s, release,
+			// milk, /effect clear — or a player whose effect ended would keep
+			// the marker and stay undetectable. Never set here: a potion
+			// grants the same effect and must NOT set the marker. The flag
+			// and the marker clear in this same pass, so they agree to
+			// within a tick.
+			if (!hasEffect(MobEffect::invisibility->id)) setJDemonInvisible(false);
+		}
+		else
+		{
+			// neoLegacy - JDemon/CMonster v3: the client derives FLAG_INVISIBLE
+			// from its own synced effect list. The server-side branch above was
+			// the only place the flag was ever (re-)derived, so a server-granted
+			// invisibility (JDemon block, invisibility potion) left the
+			// client-side flag false forever and every renderer read
+			// (renderModel, hideGear, first-person held item) kept drawing the
+			// player. The effect itself arrives via UpdateMobEffectPacket and
+			// effectsDirty is set by onEffectAdded/onEffectRemoved on both
+			// sides, so this also clears the flag when the effect expires.
+			setInvisible(hasEffect(MobEffect::invisibility->id));
 		}
 		effectsDirty = false;
 	}
@@ -833,23 +858,28 @@ void LivingEntity::onEffectAdded(MobEffectInstance *effect)
 {
 	effectsDirty = true;
 	if (!level->isClientSide && effect->getId() == MobEffect::freezing->id) playSound(eSoundType_RANDOM_FREEZING, 1.0f, 1.0f);	// neoLegacy - plays once when the freeze starts
-	if (!level->isClientSide) MobEffect::effects[effect->getId()]->addAttributeModifiers(dynamic_pointer_cast<LivingEntity>(shared_from_this()), getAttributes(), effect->getAmplifier());
+	int _id0 = effect->getId();
+	if (!level->isClientSide && _id0 >= 0 && _id0 < MobEffect::NUM_EFFECTS && MobEffect::effects[_id0])
+		MobEffect::effects[_id0]->addAttributeModifiers(dynamic_pointer_cast<LivingEntity>(shared_from_this()), getAttributes(), effect->getAmplifier());
 }
 
 void LivingEntity::onEffectUpdated(MobEffectInstance *effect, bool doRefreshAttributes)
 {
 	effectsDirty = true;
-	if (doRefreshAttributes && !level->isClientSide)
+	int _id1 = effect->getId();
+	if (doRefreshAttributes && !level->isClientSide && _id1 >= 0 && _id1 < MobEffect::NUM_EFFECTS && MobEffect::effects[_id1])
 	{
-		MobEffect::effects[effect->getId()]->removeAttributeModifiers(dynamic_pointer_cast<LivingEntity>(shared_from_this()), getAttributes(), effect->getAmplifier());
-		MobEffect::effects[effect->getId()]->addAttributeModifiers(dynamic_pointer_cast<LivingEntity>(shared_from_this()), getAttributes(), effect->getAmplifier());
+		MobEffect::effects[_id1]->removeAttributeModifiers(dynamic_pointer_cast<LivingEntity>(shared_from_this()), getAttributes(), effect->getAmplifier());
+		MobEffect::effects[_id1]->addAttributeModifiers(dynamic_pointer_cast<LivingEntity>(shared_from_this()), getAttributes(), effect->getAmplifier());
 	}
 }
 
 void LivingEntity::onEffectRemoved(MobEffectInstance *effect)
 {
 	effectsDirty = true;
-	if (!level->isClientSide) MobEffect::effects[effect->getId()]->removeAttributeModifiers(dynamic_pointer_cast<LivingEntity>(shared_from_this()), getAttributes(), effect->getAmplifier());
+	int _id2 = effect->getId();
+	if (!level->isClientSide && _id2 >= 0 && _id2 < MobEffect::NUM_EFFECTS && MobEffect::effects[_id2])
+		MobEffect::effects[_id2]->removeAttributeModifiers(dynamic_pointer_cast<LivingEntity>(shared_from_this()), getAttributes(), effect->getAmplifier());
 }
 
 void LivingEntity::heal(float heal)
@@ -1243,7 +1273,7 @@ void LivingEntity::causeFallDamage(float distance)
 	MobEffectInstance *jumpBoost = getEffect(MobEffect::jump);
 	float padding = jumpBoost != nullptr ? jumpBoost->getAmplifier() + 1 : 0;
 
-	int dmg = static_cast<int>(ceil(distance - 3 - padding));
+	int dmg = static_cast<int>(ceil((distance - 3 - padding) * fallDamageMultiplier));
 	if (dmg > 0)
 	{
 		// 4J - new sounds here brought forward from 1.2.3
@@ -1847,7 +1877,16 @@ void LivingEntity::travel(float xa, float ya)
 
 		if (!level->isClientSide || (level->hasChunkAt(static_cast<int>(x), 0, static_cast<int>(z)) && level->getChunkAt(static_cast<int>(x), static_cast<int>(z))->loaded))
 		{
-			yd -= 0.08;
+			MobEffectInstance *levitation = getEffect(MobEffect::levitation);
+			if (levitation != nullptr)
+			{
+				yd += (0.05 * (levitation->getAmplifier() + 1) - yd) * 0.2;
+				fallDistance = 0;
+			}
+			else
+			{
+				yd -= 0.08;
+			}
 		}
 		else if (y > 0)
 		{
@@ -2404,4 +2443,14 @@ HitResult *LivingEntity::rayTrace(double blockReachDistance, float partialTicks)
     
     
     return this->level->clip(vec3, vec32, false, false);
+}
+
+bool LivingEntity::isGlowing()
+{
+	return entityData->getByte(DATA_GLOWING_ID) != 0;
+}
+
+void LivingEntity::setGlowing(bool value)
+{
+	entityData->set(DATA_GLOWING_ID, static_cast<byte>(value ? 1 : 0));
 }

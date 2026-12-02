@@ -93,7 +93,11 @@ public:
 		eMaterial_wheat,
 		eMaterial_acaciawood,
 		eMaterial_darkwood,
-		eMaterial_crossbow	// neoLegacy
+		eMaterial_crossbow,	// neoLegacy
+		eMaterial_copper,	// neoLegacy - Copper Age (Phase 1)
+		eMaterial_rose_gold,	// neoLegacy - Copper Age (Phase 2)
+		eMaterial_purpur,
+		eMaterial_netherite	// neoLegacy - Netherite tier (2026-11-26)
 
 	}
 	eMaterial;
@@ -172,6 +176,9 @@ public:
 		static const Tier *ZORO;
 		static const Tier *JDMON;	// neoLegacy - JDemon sword tier
 		static const Tier *CMON;	// neoLegacy - CMonster sword tier
+		static const Tier *COPPER;	// neoLegacy - Copper Age (Phase 2)
+		static const Tier *ROSE_GOLD;	// neoLegacy - Copper Age (Phase 2)
+		static const Tier *NETHERITE;	// neoLegacy - Netherite tier (2026-11-26)
 
 	private:
 		const int level;
@@ -213,7 +220,18 @@ public:
 	static Item *coal;
 	static Item *diamond;
 	static Item *iron_ingot;
+	static Item *iron_nugget;	// neoLegacy - Iron additions (2026-11-22)
 	static Item *gold_ingot;
+	static Item *copper_ingot;
+	static Item *copper_nugget;
+	static Item *raw_copper;
+	static Item *raw_rose_gold;
+	static Item *rose_gold_ingot;
+	static Item *rose_gold_nugget;
+	static Item *netherite_scrap;
+	static Item *netherite_ingot;
+	static Item *netherite_nugget;
+	static Item *netherite_stick;
 	static Item *iron_sword;
 
 	static Item *wooden_sword;
@@ -236,6 +254,9 @@ public:
 	static Item *cursed_hilt;
 	// neoLegacy - JDemon / CMonster swords
 	static Item *jdemon_sword;
+	static Item *jdemon_fragment;
+	static Item *cinder_sigil;	// HellFire structure progression item
+	static Item *hellfire_trophy;	// HellFire boss reward, displayable in item frames
 	static Item *cmonster_sword;
 	// neoLegacy - MAC-10 firearm system
 	static Item *mac10;
@@ -254,6 +275,18 @@ public:
 	static Item *crossbow_loaded;	// neoLegacy - Crossbow with an arrow drawn
 	static Item *crossbow_loaded_firework;	// neoLegacy - Crossbow with a firework rocket drawn
 	static Item *ominous_bottle;			// neoLegacy - Ominous Bottle (data 0-4 = level I-V)
+	static Item *platinum_chunk;			// neoLegacy - Illager Invasion items
+	static Item *platinum_sheet;
+	static Item *platinum_hatchet;			// Platinum Infused Hatchet (throwable)
+	static Item *unusual_dust;
+	static Item *illusionary_dust;
+	static Item *lost_candle;
+	static Item *primal_essence;
+	static Item *hallowed_gem;			// neoLegacy - Illager Invasion items (recipes)
+	static Item *horn_of_sight;
+	static Item *amethyst_shard;
+	static Item *spyglass;
+	static Item *goat_horn;
 	static Item *bamboo;	// neoLegacy
 	static Item *bamboo_door;
 	static Item *diamond_shovel;
@@ -270,6 +303,21 @@ public:
 	static Item *golden_pickaxe;
 	static Item *golden_axe;
 
+	static Item *copper_sword;
+	static Item *copper_shovel;
+	static Item *copper_pickaxe;
+	static Item *copper_axe;
+
+	static Item *rose_gold_sword;
+	static Item *rose_gold_shovel;
+	static Item *rose_gold_pickaxe;
+	static Item *rose_gold_axe;
+
+	static Item *netherite_sword;
+	static Item *netherite_shovel;
+	static Item *netherite_pickaxe;
+	static Item *netherite_axe;
+
 	static Item *string;
 	static Item *feather;
 	static Item *gunpowder;
@@ -279,6 +327,11 @@ public:
 	static Item *iron_hoe;
 	static Item *diamond_hoe;
 	static Item *golden_hoe;
+
+	static Item *copper_hoe;
+	static Item *rose_gold_hoe;
+
+	static Item *netherite_hoe;
 
 	static Item *wheat_seeds;
 	static Item *wheat;
@@ -309,6 +362,21 @@ public:
 	static ArmorItem *golden_leggings;
 	static ArmorItem *golden_boots;
 
+	static ArmorItem *copper_helmet;
+	static ArmorItem *copper_chestplate;
+	static ArmorItem *copper_leggings;
+	static ArmorItem *copper_boots;
+
+	static ArmorItem *rose_gold_helmet;
+	static ArmorItem *rose_gold_chestplate;
+	static ArmorItem *rose_gold_leggings;
+	static ArmorItem *rose_gold_boots;
+
+	static ArmorItem *netherite_helmet;
+	static ArmorItem *netherite_chestplate;
+	static ArmorItem *netherite_leggings;
+	static ArmorItem *netherite_boots;
+
 	static Item *flint;
 	static Item *raw_porkchop;
 	static Item *cooked_porkchop;
@@ -318,6 +386,18 @@ public:
 
 	static Item *sign;
 	static Item *wooden_door;
+	static Item *copper_door;	// neoLegacy - Copper Age (Phase 3)
+	static Item *rose_gold_door;	// neoLegacy - Copper Age (Phase 3)
+	static Item *honeycomb;	// neoLegacy - Copper Age (Phase 4)
+	static Item *rose_gilded_beetroot;	// neoLegacy - Copper Age (Phase 6)
+	static Item *rose_gilded_mushroom;	// neoLegacy - Copper Age (Phase 6)
+	static Item *rose_gilded_cookie;	// neoLegacy - Copper Age (Phase 6)
+	static Item *rose_full_jelly;	// neoLegacy - Copper Age (Phase 6)
+	static Item *rose_half_jelly;	// neoLegacy - Copper Age (Phase 6)
+	static Item *rose_mushroom_omelette;	// neoLegacy - Copper Age (Phase 6)
+	static Item *rose_mushroom_partial;	// neoLegacy - Copper Age (Phase 6)
+	static Item *rose_mushroom_crumbs;	// neoLegacy - Copper Age (Phase 6)
+	static Item *rosey_beetroot_stew;	// neoLegacy - Copper Age (Phase 6)
 
 	static Item *bucket;
 	static Item *water_bucket;
@@ -454,6 +534,7 @@ public:
 	static Item *iron_horse_armor;
 	static Item *golden_horse_armor;
 	static Item *diamond_horse_armor;
+	static Item *copper_horse_armor;
 	static Item *lead;
 	static Item *name_tag;
 
@@ -475,6 +556,13 @@ public:
 	static Item* prismarine_crystal;
 	static Item* prismarine_shard;
 	static Item* elytra;
+	static Item* chorus_fruit;
+	static Item* chorus_fruit_popped;
+	static Item* end_crystal;
+	static Item* dragon_breath;
+	static Item* spectral_arrow;
+	static Item* tipped_arrow;
+	static PotionItem* lingering_potion;
 
 	static Item* beetroot;
 	static Item* beetroot_seeds;
@@ -510,6 +598,9 @@ public:
 	static const int shusui_Id				= 454;
 	static const int cursed_hilt_Id			= 455;	// neoLegacy
 	static const int jdemon_sword_Id			= 456;	// neoLegacy - JDemon sword
+	static const int jdemon_fragment_Id		= 634;	// HellFire boss guaranteed drop
+	static const int cinder_sigil_Id			= 635;	// Pyreheart Sanctum progression
+	static const int hellfire_trophy_Id		= 636;	// HellFire boss trophy
 	static const int cmonster_sword_Id		= 457;	// neoLegacy - CMonster sword
 	static const int mac10_Id				= 465;	// neoLegacy - reserved custom item ID
 	static const int bullet_9mm_Id			= 466;	// neoLegacy - reserved custom item ID
@@ -518,6 +609,44 @@ public:
 	static const int flintlock_copper_Id	= 469;	// neoLegacy - Flintlock Pistol (copper)
 	static const int flintlock_iron_Id		= 470;	// neoLegacy - Flintlock Pistol (iron)
 	static const int flintlock_gold_Id		= 471;	// neoLegacy - Flintlock Pistol (gold)
+	static const int copper_ingot_Id		= 472;	// neoLegacy - Copper Age (Phase 1)
+	static const int copper_nugget_Id		= 473;	// neoLegacy - Copper Age (Phase 1)
+	static const int raw_copper_Id		= 474;	// neoLegacy - Copper Age (Phase 1)
+	static const int copper_sword_Id		= 475;	// neoLegacy - Copper Age (Phase 2)
+	static const int copper_pickaxe_Id		= 476;	// neoLegacy - Copper Age (Phase 2)
+	static const int copper_axe_Id		= 477;	// neoLegacy - Copper Age (Phase 2)
+	static const int copper_shovel_Id		= 478;	// neoLegacy - Copper Age (Phase 2)
+	static const int copper_hoe_Id		= 479;	// neoLegacy - Copper Age (Phase 2)
+	static const int copper_helmet_Id		= 480;	// neoLegacy - Copper Age (Phase 2)
+	static const int copper_chestplate_Id		= 481;	// neoLegacy - Copper Age (Phase 2)
+	static const int copper_leggings_Id		= 482;	// neoLegacy - Copper Age (Phase 2)
+	static const int copper_boots_Id		= 483;	// neoLegacy - Copper Age (Phase 2)
+	static const int copper_horse_armor_Id		= 484;	// neoLegacy - Copper Age (Phase 2)
+	static const int raw_rose_gold_Id		= 485;	// neoLegacy - Copper Age (Phase 2)
+	static const int rose_gold_ingot_Id		= 486;	// neoLegacy - Copper Age (Phase 2)
+	static const int rose_gold_nugget_Id		= 487;	// neoLegacy - Copper Age (Phase 2)
+	static const int rose_gold_sword_Id		= 488;	// neoLegacy - Copper Age (Phase 2)
+	static const int rose_gold_pickaxe_Id		= 489;	// neoLegacy - Copper Age (Phase 2)
+	static const int rose_gold_axe_Id		= 490;	// neoLegacy - Copper Age (Phase 2)
+	static const int rose_gold_shovel_Id		= 491;	// neoLegacy - Copper Age (Phase 2)
+	static const int rose_gold_hoe_Id		= 492;	// neoLegacy - Copper Age (Phase 2)
+	static const int rose_gold_helmet_Id		= 493;	// neoLegacy - Copper Age (Phase 2)
+	static const int rose_gold_chestplate_Id	= 494;	// neoLegacy - Copper Age (Phase 2)
+	static const int rose_gold_leggings_Id		= 495;	// neoLegacy - Copper Age (Phase 2)
+	static const int rose_gold_boots_Id		= 496;	// neoLegacy - Copper Age (Phase 2)
+	static const int copper_door_Id		= 497;	// neoLegacy - Copper Age (Phase 3)
+	static const int rose_gold_door_Id		= 498;	// neoLegacy - Copper Age (Phase 3)
+	static const int honeycomb_Id			= 499;	// neoLegacy - Copper Age (Phase 4)
+	static const int rose_gilded_beetroot_Id	= 500;	// neoLegacy - Copper Age (Phase 6)
+	static const int rose_gilded_mushroom_Id	= 501;	// neoLegacy - Copper Age (Phase 6)
+	static const int rose_gilded_cookie_Id	= 502;	// neoLegacy - Copper Age (Phase 6)
+	static const int rose_full_jelly_Id		= 503;	// neoLegacy - Copper Age (Phase 6)
+	static const int rose_half_jelly_Id		= 504;	// neoLegacy - Copper Age (Phase 6)
+	static const int rose_mushroom_omelette_Id	= 505;	// neoLegacy - Copper Age (Phase 6)
+	static const int rose_mushroom_partial_Id	= 506;	// neoLegacy - Copper Age (Phase 6)
+	static const int rose_mushroom_crumbs_Id	= 507;	// neoLegacy - Copper Age (Phase 6)
+	static const int rosey_beetroot_stew_Id	= 508;	// neoLegacy - Copper Age (Phase 6)
+	static const int iron_nugget_Id			= 509;	// neoLegacy - Iron additions (2026-11-22): first free id after the 472-508 copper/rose-gold block (509-599 free at head)
 	static const int mace_Id					= 601;	// neoLegacy - Mace
 	static const int jelly_ball_Id			= 602;	// neoLegacy - Jelly Ball
 	static const int ice_ball_Id			= 603;	// neoLegacy - Ice Ball
@@ -526,6 +655,31 @@ public:
 	static const int crossbow_loaded_Id		= 606;	// neoLegacy - loaded Crossbow
 	static const int crossbow_loaded_firework_Id = 607;	// neoLegacy - Crossbow loaded with a firework rocket
 	static const int ominous_bottle_Id		= 608;	// neoLegacy - Ominous Bottle
+	static const int platinum_chunk_Id		= 609;	// neoLegacy - Illager Invasion items (icons: items.png row 17, columns 3-8)
+	static const int platinum_sheet_Id		= 610;
+	static const int platinum_hatchet_Id	= 611;
+	static const int unusual_dust_Id		= 612;
+	static const int illusionary_dust_Id	= 613;
+	static const int lost_candle_Id			= 614;
+	static const int primal_essence_Id		= 615;	// icon: items.png row 17, column 9
+	static const int hallowed_gem_Id			= 616;	// neoLegacy - Illager Invasion items (recipes; icons: items.png row 17, columns 10-13)
+	static const int horn_of_sight_Id			= 617;
+	static const int amethyst_shard_Id		= 618;
+	static const int goat_horn_Id			= 619;
+	static const int spyglass_Id			= 620;	// neoLegacy - Amethyst Geodes (2026-11-26): next free id after goat_horn 619
+	static const int netherite_scrap_Id	= 621;	// neoLegacy - Netherite tier (2026-11-26)
+	static const int netherite_ingot_Id	= 622;
+	static const int netherite_sword_Id	= 623;
+	static const int netherite_pickaxe_Id	= 624;
+	static const int netherite_axe_Id	= 625;
+	static const int netherite_shovel_Id	= 626;
+	static const int netherite_hoe_Id	= 627;
+	static const int netherite_helmet_Id	= 628;
+	static const int netherite_chestplate_Id	= 629;
+	static const int netherite_leggings_Id	= 630;
+	static const int netherite_boots_Id	= 631;
+	static const int netherite_nugget_Id	= 632;
+	static const int netherite_stick_Id	= 633;
 	static const int enchantment_encyclopedia_Id = 600;	// neoLegacy - Enchantment Encyclopedia (kept well clear of the 472+ block for new wood items)
 	static const int diamond_shovel_Id		= 277;
 	static const int diamond_pickaxe_Id		= 278;
@@ -740,6 +894,13 @@ public:
 	static const int dark_oak_door_Id = 431;
 
 
+	static const int chorus_fruit_Id = 432;
+	static const int chorus_fruit_popped_Id = 433;
+	static const int end_crystal_Id = 426;
+	static const int dragon_breath_Id = 437;
+	static const int spectral_arrow_Id = 439;
+	static const int tipped_arrow_Id = 440;
+	static const int lingering_potion_Id = 441;
 	static const int elytra_Id = 443;
 
 	static const int beetroot_Id = 434;
@@ -891,6 +1052,7 @@ public:
 	virtual int getEnchantmentValue();
 	virtual bool hasMultipleSpriteLayers();
 	virtual Icon *getLayerIcon(int auxValue, int spriteLayer);
+	virtual Icon *GetOverrideCountIcon(shared_ptr<ItemInstance> itemInstance, shared_ptr<Player> player) { return nullptr; }
 	virtual bool mayBePlacedInAdventureMode();
 	virtual bool isValidRepairItem(shared_ptr<ItemInstance> source, shared_ptr<ItemInstance> repairItem);
 	virtual void registerIcons(IconRegister *iconRegister);

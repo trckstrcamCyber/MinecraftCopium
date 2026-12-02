@@ -9,9 +9,13 @@
 #include "MobSpawnerRenderer.h"
 #include "PistonPieceRenderer.h"
 #include "ChestRenderer.h"
+#include "CopperGolemStatueRenderer.h"	// neoLegacy - Copper Age (Phase 5)
+#include "ShelfTileEntityRenderer.h"	// neoLegacy - Copper Age (Round 5)
 #include "EnchantTableRenderer.h"
 #include "TheEndPortalRenderer.h"
+#include "TheEndGatewayRenderer.h"
 #include "SkullTileRenderer.h"
+#include "HellfireTrophyTileRenderer.h"	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
 #include "EnderChestRenderer.h"
 #include "BeaconRenderer.h"
 #include "BannerRenderer.h"
@@ -44,10 +48,14 @@ TileEntityRenderDispatcher::TileEntityRenderDispatcher()
 	renderers[eTYPE_MOBSPAWNERTILEENTITY] = new MobSpawnerRenderer();
 	renderers[eTYPE_PISTONPIECEENTITY] = new PistonPieceRenderer();
 	renderers[eTYPE_CHESTTILEENTITY] = new ChestRenderer();
+	renderers[eTYPE_COPPERGOLEMSTATUETILEENTITY] = new CopperGolemStatueRenderer();	// neoLegacy - Copper Age (Phase 5)
+	renderers[eTYPE_SHELFTILEENTITY] = new ShelfTileEntityRenderer();	// neoLegacy - Copper Age (Round 5)
 	renderers[eTYPE_ENDERCHESTTILEENTITY] = new EnderChestRenderer();
 	renderers[eTYPE_ENCHANTMENTTABLEENTITY] = new EnchantTableRenderer();
 	renderers[eTYPE_THEENDPORTALTILEENTITY] = new TheEndPortalRenderer();
+	renderers[eTYPE_THEENDGATEWAYTILEENTITY] = new TheEndGatewayRenderer();
 	renderers[eTYPE_SKULLTILEENTITY] = new SkullTileRenderer();
+	renderers[eTYPE_HELLFIRETROPHYTILEENTITY] = new HellfireTrophyTileRenderer();	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
 	renderers[eTYPE_FURNACETILEENTITY] = nullptr;
 	renderers[eTYPE_BEACONTILEENTITY] = new BeaconRenderer();
 	renderers[eTYPE_BANNERTILEENTITY] = new BannerRenderer();

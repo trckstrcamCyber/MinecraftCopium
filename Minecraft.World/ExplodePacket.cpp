@@ -5,8 +5,7 @@
 #include "PacketListener.h"
 #include "ExplodePacket.h"
 
-
-
+const size_t MAX_EXPLOSION_BLOCKS = 32768;
 ExplodePacket::ExplodePacket() 
 {
 	x = 0;
@@ -50,9 +49,14 @@ void ExplodePacket::read(DataInputStream *dis) //throws IOException
 		y = dis->readDouble();
 		z = dis->readDouble();
 		r = dis->readFloat();
-		int count = dis->readInt();
-
-		if (count < 0 || count > 32768) count = 0;
+		int wireCount = dis->readInt();
+		if (wireCount < 0) wireCount = 0;
+		// A conforming writer never sends more than MAX_EXPLOSION_BLOCKS
+		// (write() truncates), so anything above that is a corrupt or
+		// non-conforming peer. Keep only the first MAX entries, but still
+		// consume the excess bytes, or the knockback floats below (and the
+		// next packet header) would be parsed from explosion data.
+		int count = wireCount > static_cast<int>(MAX_EXPLOSION_BLOCKS) ? static_cast<int>(MAX_EXPLOSION_BLOCKS) : wireCount;
 
 		int xp = static_cast<int>(x);
 		int yp = static_cast<int>(y);
@@ -63,6 +67,12 @@ void ExplodePacket::read(DataInputStream *dis) //throws IOException
 			int yy = static_cast<signed char>(dis->readByte())+yp;
 			int zz = static_cast<signed char>(dis->readByte())+zp;
 			toBlow.push_back( TilePos(xx, yy, zz) );
+		}
+		for (int i = count; i < wireCount; i++)
+		{
+			dis->readByte();
+			dis->readByte();
+			dis->readByte();
 		}
 	}
 
@@ -81,14 +91,17 @@ void ExplodePacket::write(DataOutputStream *dos) //throws IOException
 		dos->writeDouble(y);
 		dos->writeDouble(z);
 		dos->writeFloat(r);
-		dos->writeInt(static_cast<int>(toBlow.size()));
+
+		const size_t count = toBlow.size() < MAX_EXPLOSION_BLOCKS ? toBlow.size() : MAX_EXPLOSION_BLOCKS;
+		dos->writeInt(static_cast<int>(count));
 
 		int xp = static_cast<int>(x);
 		int yp = static_cast<int>(y);
 		int zp = static_cast<int>(z);
 
-		for ( const TilePos& tp : toBlow )
+		for (size_t i = 0; i < count; ++i)
 		{
+			const TilePos& tp = toBlow[i];
 			int xx = tp.x-xp;
 			int yy = tp.y-yp;
 			int zz = tp.z-zp;
@@ -110,7 +123,8 @@ void ExplodePacket::handle(PacketListener *listener)
 
 int ExplodePacket::getEstimatedSize() 
 {
-	return 8*3+4+4+static_cast<int>(toBlow.size())*3+12;
+	const size_t count = toBlow.size() < MAX_EXPLOSION_BLOCKS ? toBlow.size() : MAX_EXPLOSION_BLOCKS;
+	return 8 * 3 + 4 + 4 + static_cast<int>(count) * 3 + 12;
 }
 
 float ExplodePacket::getKnockbackX()

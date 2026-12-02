@@ -1,10 +1,14 @@
 #include "stdafx.h"
+#include "AABB.h"
 #include "net.minecraft.world.item.h"
 #include "net.minecraft.world.entity.h"
 #include "net.minecraft.world.entity.ai.attributes.h"
 #include "net.minecraft.world.entity.player.h"
 #include "net.minecraft.world.entity.monster.h"
+#include "Enemy.h"	// neoLegacy - JDemon/CMonster v3: CMonster scan filters by Enemy
 #include "net.minecraft.world.level.tile.h"
+#include "net.minecraft.world.level.h"
+#include "com.mojang.nbt.h"	// neoLegacy - JDemon/CMonster v2: the 1-minute cooldown lives on the item tag (HornOfSightItem.cpp)
 #include "WeaponItem.h"
 #include "MobEffect.h"
 #include "MobEffectInstance.h"
@@ -189,22 +193,56 @@ bool JDemonSword::hurtEnemy(shared_ptr<ItemInstance> itemInstance, shared_ptr<Li
 
 shared_ptr<ItemInstance> JDemonSword::use(shared_ptr<ItemInstance> instance, Level *level, shared_ptr<Player> player)
 {
-	player->setInvisible(true);
+	// neoLegacy - JDemon/CMonster v2: the invisibility special lasts 45 seconds
+	// (EFFECT_TICKS) and then needs a 1-minute cooldown (COOLDOWN_TICKS) before it
+	// can be granted again. The cooldown is armed on the server-side item tag
+	// when the special is granted, following the Horn of Sight
+	// (HornOfSightItem.cpp): the server applies the effect and it syncs to the
+	// client. Blocking itself still works on cooldown, it just grants no
+	// invisibility, and the timer is not re-armed by blocking again.
+	if (!level->isClientSide)
+	{
+		int64_t now = level->getGameTime();
+		if (!instance->hasTag()) instance->setTag(new CompoundTag());
+		CompoundTag *tag = instance->getTag();
+		if (now >= tag->getLong(L"JDemonReady"))
+		{
+			tag->putLong(L"JDemonReady", now + COOLDOWN_TICKS);
+			// Grant the invisibility EFFECT for the 45-second special, not just the flag:
+			// LivingEntity's effect tick re-syncs FLAG_INVISIBLE from the active
+			// effects (LivingEntity.cpp, effectsDirty block: empty list clears the
+			// flag, otherwise it is set from hasEffect(invisibility)), so a bare
+			// setInvisible(true) would be wiped the next time any effect is added,
+			// removed or expires while the player is still blocking. The effect
+			// keeps the flag in sync through the effect system. setInvisible(true)
+			// is kept as well for immediacy.
+			player->addEffect(new MobEffectInstance(MobEffect::invisibility->id, EFFECT_TICKS, 0));
+			player->setInvisible(true);
+			// neoLegacy - JDemon true invisibility: set the JDemon-only marker
+			// alongside the effect/flag. A potion grants the same effect and
+			// flag but never sets this — mob detection gates key off the
+			// marker, not off isInvisible(). Cleared on release/expiry.
+			player->setJDemonInvisible(true);
+		}
+	}
 	return WeaponItem::use(instance, level, player);
 }
 
 shared_ptr<ItemInstance> JDemonSword::useTimeDepleted(shared_ptr<ItemInstance> instance, Level *level, shared_ptr<Player> player)
 {
-	player->setInvisible(false);
+	// neoLegacy - JDemon 45s special: the invisibility effect is NOT cleared
+	// here. It expires naturally after EFFECT_TICKS (900) and
+	// LivingEntity::tickEffects clears the marker/flag on expiry. (This only
+	// fires after an hour of blocking anyway — long after the effect ended.)
 	return instance;
 }
 
 void JDemonSword::releaseUsing(shared_ptr<ItemInstance> instance, Level *level, shared_ptr<Player> player, int durationLeft)
 {
-	// Blocking ends here when the player lets go early. useTimeDepleted only
-	// fires if the full use duration elapses, which is an hour for a sword,
-	// so invisibility must be cleared here too or it would stick.
-	player->setInvisible(false);
+	// neoLegacy - JDemon 45s special: letting go of block does NOT end the
+	// invisibility. The effect runs its full EFFECT_TICKS (900) and
+	// LivingEntity::tickEffects clears the marker/flag when it expires.
+	// (Old code stripped the effect here, so a tap-block ended it instantly.)
 }
 
 CMonsterSword::CMonsterSword(int id, const Tier *tier) : WeaponItem(id, tier)
@@ -219,6 +257,84 @@ bool CMonsterSword::hurtEnemy(shared_ptr<ItemInstance> itemInstance, shared_ptr<
 
 shared_ptr<ItemInstance> CMonsterSword::use(shared_ptr<ItemInstance> instance, Level *level, shared_ptr<Player> player)
 {
-	player->addEffect(new MobEffectInstance(MobEffect::nightVision->id, 100, 0));
+	// neoLegacy - JDemon/CMonster v2: the night-vision + highlight special lasts
+	// 45 seconds (EFFECT_TICKS) and then needs a 1-minute cooldown
+	// (COOLDOWN_TICKS) before it can be granted again. Same arming as the
+	// JDemon sword above (server-side item tag, Horn of Sight pattern):
+	// blocking still works on cooldown, it just grants no effects, and the
+	// timer is not re-armed by blocking again.
+	if (!level->isClientSide)
+	{
+		int64_t now = level->getGameTime();
+		if (!instance->hasTag()) instance->setTag(new CompoundTag());
+		CompoundTag *tag = instance->getTag();
+		if (now >= tag->getLong(L"CMonsterReady"))
+		{
+			tag->putLong(L"CMonsterReady", now + COOLDOWN_TICKS);
+			// Night vision for the 45-second special, not just 100 ticks (5 seconds):
+			// blocking can last up to the full use duration (an hour), and the old
+			// effect expired while the player was still blocking.
+			player->addEffect(new MobEffectInstance(MobEffect::nightVision->id, EFFECT_TICKS, 0));
+			// Enemy highlight: the Horn of Sight scan (HornOfSightItem.cpp), but for
+			// EVERY hostile mob, not just illager kin, and with no line-of-sight check —
+			// the point is revealing enemies through walls. Server-side only; the
+			// glow is applied by the server and synced to clients. One-shot on block
+			// start: there is no per-tick hook while an item is being used (Item.h has
+			// only use / useTimeDepleted / releaseUsing), so monsters that arrive
+			// later are not highlighted until the player blocks again.
+			// Amplifier 1 marks this as the CMonster highlight: renderGlow colours
+			// amplifier-1 glows blue for players and red for every mob, while the
+			// Horn's amplifier-0 glows keep their rainbow/purple/green/red colours.
+			AABB *box = player->bb->grow(SCAN_RANGE, 48.0, SCAN_RANGE);
+			// neoLegacy - JDemon/CMonster v3: scan Mob, not Monster. Slime,
+			// Ghast and EnderDragon are Enemy but not Monster (Slime.h,
+			// Ghast.h, EnderDragon.h), so a typeid(Monster) scan never saw
+			// them. The Enemy filter keeps friendlies (animals, villagers,
+			// golems, EvokerFangs/IceCube) out; only Monster, Slime, Ghast
+			// and EnderDragon inherit Enemy anywhere in the codebase.
+			vector<shared_ptr<Entity> > *found = level->getEntitiesOfClass(typeid(Mob), box);
+			if (found != nullptr)
+			{
+				for (size_t i = 0; i < found->size(); i++)
+				{
+					shared_ptr<LivingEntity> target = dynamic_pointer_cast<LivingEntity>(found->at(i));
+					if (target == nullptr || dynamic_cast<Enemy*>(target.get()) == nullptr || !target->isAlive()) continue;
+					if (target->distanceToSqr(player) > SCAN_RANGE * SCAN_RANGE) continue;
+					target->addEffect(new MobEffectInstance(MobEffect::glowing->id, EFFECT_TICKS, 1));
+				}
+				delete found;
+			}
+			// Players in range glow too, so the CMonster user can tell friend from
+			// foe through walls (blue for players, red for mobs — see renderGlow).
+			// The user themself is excluded.
+			vector<shared_ptr<Entity> > *players = level->getEntitiesOfClass(typeid(Player), box);
+			if (players != nullptr)
+			{
+				for (size_t i = 0; i < players->size(); i++)
+				{
+					shared_ptr<Player> other = dynamic_pointer_cast<Player>(players->at(i));
+					if (other == nullptr || other == player || !other->isAlive()) continue;
+					if (other->distanceToSqr(player) > SCAN_RANGE * SCAN_RANGE) continue;
+					other->addEffect(new MobEffectInstance(MobEffect::glowing->id, EFFECT_TICKS, 1));
+				}
+				delete players;
+			}
+		}
+	}
 	return WeaponItem::use(instance, level, player);
+}
+
+shared_ptr<ItemInstance> CMonsterSword::useTimeDepleted(shared_ptr<ItemInstance> instance, Level *level, shared_ptr<Player> player)
+{
+	// neoLegacy - CMonster 45s special: the night-vision effect is NOT cleared
+	// here; it expires naturally after EFFECT_TICKS (900). (Only fires after
+	// an hour of blocking anyway — long after the effect ended.)
+	return instance;
+}
+
+void CMonsterSword::releaseUsing(shared_ptr<ItemInstance> instance, Level *level, shared_ptr<Player> player, int durationLeft)
+{
+	// neoLegacy - CMonster 45s special: letting go of block does NOT end the
+	// night vision. The effect runs its full EFFECT_TICKS (900).
+	// (Old code stripped it here, so a tap-block ended it instantly.)
 }

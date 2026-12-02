@@ -18,7 +18,6 @@
 #include "../Minecraft.Client/GameRenderer.h"
 #include "ItemEntity.h"
 #include "Minecart.h"
-#include <mutex>
 #include <unordered_map>
 #include <atomic>
 
@@ -53,10 +52,31 @@ void LevelChunk::staticCtor()
 }
 
 // neoLegacy - side table for tile ids >= 256, keyed by chunk-local position
+//
+// Crash 1 (Nov 24): the ext-tile lock is an SRWLOCK, not a std::mutex.
+// MSVC's std::mutex unlock path calls RtlWakeAddressAll, and Wine's
+// implementation faults (null read inside ntdll) under the End-entry
+// chunk-save load, crashing the server thread out of collectExtTiles.
+// SRWLOCK never goes through WaitOnAddress/WakeByAddressAll, so the save
+// path can't hit that Wine bug. Exclusive-only use: every site below
+// takes the lock exclusively, exactly as the mutex was used.
 struct LevelChunk::ExtTileTable
 {
-	std::mutex lock;
+	SRWLOCK lock;
 	std::unordered_map<int, int> tiles;
+	ExtTileTable() { InitializeSRWLock(&lock); }
+};
+
+// RAII exclusive guard for an ExtTileTable SRWLOCK (replaces
+// std::lock_guard<std::mutex> at the sites below).
+struct ExtTileTableLock
+{
+	SRWLOCK *lock;
+	explicit ExtTileTableLock(SRWLOCK *l) : lock(l) { AcquireSRWLockExclusive(lock); }
+	~ExtTileTableLock() { ReleaseSRWLockExclusive(lock); }
+private:
+	ExtTileTableLock(const ExtTileTableLock &) = delete;
+	ExtTileTableLock &operator=(const ExtTileTableLock &) = delete;
 };
 static inline int extKey(int x, int y, int z) { return (y << 8) | (z << 4) | x; }
 
@@ -305,7 +325,7 @@ void LevelChunk::stopSharingTilesAndData()
 		std::shared_ptr<ExtTileTable> copy = std::make_shared<ExtTileTable>();
 		if (cur != nullptr)
 		{
-			std::lock_guard<std::mutex> g(cur->lock);
+			ExtTileTableLock g(&cur->lock);
 			copy->tiles = cur->tiles;
 		}
 		std::atomic_store(&extTiles, copy);
@@ -982,7 +1002,7 @@ bool LevelChunk::setTileAndData(int x, int y, int z, int _tile, int _data)
 	int zOffs = this->z * 16 + z;
 
 	Tile *oldTile = Tile::tiles[old];
-	if (oldTile == nullptr & old != 0) return false; // tu31 tutorial world fix
+	if (oldTile == nullptr && old != 0) return false; // tu31 tutorial world fix
 	if (old != 0 && !level->isClientSide)
 	{
 		oldTile->onRemoving(level, xOffs, y, zOffs, oldData);
@@ -1414,9 +1434,8 @@ void LevelChunk::addTileEntity(shared_ptr<TileEntity> te)
 	setTileEntity(xx, yy, zz, te);
 	if( loaded )
 	{
-		EnterCriticalSection(&level->m_tileEntityListCS);
-		level->tileEntityList.push_back(te);
-		LeaveCriticalSection(&level->m_tileEntityListCS);
+		vector<shared_ptr<TileEntity> > added(1, te);
+		level->addAllPendingTileEntities(added);
 	}
 }
 
@@ -1429,7 +1448,11 @@ void LevelChunk::setTileEntity(int x, int y, int z, shared_ptr<TileEntity> tileE
 	tileEntity->y = y;
 	tileEntity->z = this->z * 16 + z;
 
-	if (getTile(x, y, z) == 0 || !Tile::tiles[getTile(x, y, z)]->isEntityTile())	// 4J - was !(Tile.tiles[getTile(x, y, z)] instanceof EntityTile))
+	// neoLegacy - worker-crash fix: getTile() can return an unregistered ext id (e.g. from a corrupted save); Tile::tiles[]
+	// would then be null and the virtual call below would fault. Resolve once, bounds-check, and null-check.
+	int _tileId = getTile(x, y, z);
+	Tile *_tile = (_tileId > 0 && _tileId < Tile::TILE_NUM_COUNT) ? Tile::tiles[_tileId] : nullptr;
+	if (_tile == nullptr || !_tile->isEntityTile())	// 4J - was !(Tile.tiles[getTile(x, y, z)] instanceof EntityTile))
 	{
 		app.DebugPrintf("Attempted to place a tile entity where there was no entity tile!\n");
 		return;
@@ -2508,7 +2531,21 @@ byteArray LevelChunk::getReorderedBlocksAndData(int x0, int y0, int z0, int xs, 
 			{
 				int slot = (y*xs*zs) + (z*xs) + x;
 
-				data[slot] = getTile(x,y,z);
+				// neoLegacy - morphing round 2 (2026-11-21): extended tile ids (>= 256) do not fit in
+				// this byte buffer. Writing the raw id truncated it to its low byte (2311 chest -> 7
+				// bedrock, 2324 rose gold -> 20 glass, 2318 button -> 14 gold ore, 2306 copper block
+				// -> 2 grass, ...), morphing every extended block in a full-chunk send, even though
+				// the packet also carries the real ids as ext-tile quads - the client only overlays
+				// those where the block byte is the placeholder. The truncated bytes also broke the
+				// reshare self-heal: startSharingTilesAndData compares raw bytes (isSameAs), which
+				// never matched the server's placeholders. Write the placeholder for ids >= 256,
+				// mirroring Level::getBlocksAndData (which returns the stored placeholder bytes).
+				// Region offsets: the data/light loops below use
+				// x0/y0/z0; the tile loop must too (today the only
+				// caller passes 0,0,0, but any other origin would
+				// read the wrong tiles).
+				int tileId = getTile(x + x0, y + y0, z + z0);
+				data[slot] = (tileId >= 256) ? (unsigned char)Tile::EXT_TILE_PLACEHOLDER : (unsigned char)tileId;
 			}
 		}
 	}
@@ -2636,7 +2673,7 @@ int LevelChunk::resolveExtTile(int lowValue, int x, int y, int z)
 	if (lowValue != Tile::EXT_TILE_PLACEHOLDER) return lowValue;
 	std::shared_ptr<ExtTileTable> t = std::atomic_load(&extTiles);
 	if (t == nullptr) return 0;
-	std::lock_guard<std::mutex> g(t->lock);
+	ExtTileTableLock g(&t->lock);
 	std::unordered_map<int, int>::iterator it = t->tiles.find(extKey(x, y, z));
 	return it != t->tiles.end() ? it->second : 0;	// placeholder without an entry (not received yet) reads as air, never as the null tile 255
 }
@@ -2645,16 +2682,25 @@ void LevelChunk::setExtTile(int x, int y, int z, int tile)
 {
 	std::shared_ptr<ExtTileTable> t = std::atomic_load(&extTiles);
 	if (t == nullptr) return;
-	std::lock_guard<std::mutex> g(t->lock);
-	if (tile >= 256) t->tiles[extKey(x, y, z)] = tile;
-	else t->tiles.erase(extKey(x, y, z));
+	ExtTileTableLock g(&t->lock);
+	// neoLegacy - worker-crash fix: validate the ext id before storing it. Tile::tiles[] has only TILE_NUM_COUNT (4096)
+	// entries, and the chunk mesher (Chunk::rebuild) indexes it with the id from this table. An id >= 4096 (e.g. from a
+	// corrupted ExtTiles save tag or a bad network packet) would read out of bounds and crash the rebuild worker.
+	// An id with no registered tile is likewise dropped (it would otherwise read as a bogus tile / crash setTileEntity).
+	// Anything invalid is treated as "no ext tile" (erased), the same as tile < 256.
+	if (tile >= 256 && tile < Tile::TILE_NUM_COUNT && Tile::tiles[tile] != nullptr) t->tiles[extKey(x, y, z)] = tile;
+	else
+	{
+		if (tile >= 256) app.DebugPrintf("setExtTile: dropping invalid ext tile id %d at (%d,%d,%d)\n", tile, x, y, z);
+		t->tiles.erase(extKey(x, y, z));
+	}
 }
 
 bool LevelChunk::hasExtTiles()
 {
 	std::shared_ptr<ExtTileTable> t = std::atomic_load(&extTiles);
 	if (t == nullptr) return false;
-	std::lock_guard<std::mutex> g(t->lock);
+	ExtTileTableLock g(&t->lock);
 	return !t->tiles.empty();
 }
 
@@ -2673,7 +2719,7 @@ void LevelChunk::collectExtTiles(int minX, int minY, int minZ, int maxX, int max
 	// deadlocked the game as soon as the first extended tile existed.
 	std::vector< std::pair<int, int> > snapshot;
 	{
-		std::lock_guard<std::mutex> g(t->lock);
+		ExtTileTableLock g(&t->lock);
 		snapshot.reserve(t->tiles.size());
 		for (std::unordered_map<int, int>::iterator it = t->tiles.begin(); it != t->tiles.end(); ++it)
 		{
@@ -2719,7 +2765,7 @@ void LevelChunk::getTileIds16(unsigned short *out)
 
 	std::shared_ptr<ExtTileTable> t = std::atomic_load(&extTiles);
 	if (t == nullptr) return;
-	std::lock_guard<std::mutex> g(t->lock);
+	ExtTileTableLock g(&t->lock);
 	for (std::unordered_map<int, int>::iterator it = t->tiles.begin(); it != t->tiles.end(); ++it)
 	{
 		int x = it->first & 15;

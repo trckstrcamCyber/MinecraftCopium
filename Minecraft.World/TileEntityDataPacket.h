@@ -16,6 +16,12 @@ public:
 	static const int TYPE_CONCRETE_COLOR = 6;	// neoLegacy - concrete stairs/slabs color
 	static const int TYPE_BED = 7;				// neoLegacy - Fancy Beds (which bed: color / straw)
 	static const int TYPE_FLOWER_POT = 8;
+	static const int TYPE_SHELF = 9;			// neoLegacy - Copper Age (shelf contents + facing)
+	static const int TYPE_COPPER_OXIDATION = 10;	// neoLegacy - Copper Age (oxidation workaround: door/trapdoor/stairs oxidation)
+	static const int TYPE_COPPER_CHEST = 11;		// neoLegacy - Copper Age (oxidation workaround: chest oxidation)
+	static const int TYPE_COPPER_STATUE = 12;		// neoLegacy - Copper Age (oxidation workaround: statue pose + facing)
+	static const int TYPE_END_GATEWAY = 13;		// TU46 - The End (upstream 7 collides with TYPE_BED)
+	static const int TYPE_HELLFIRE_TROPHY = 14;	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
 
 	int x, y, z;
 	int type;

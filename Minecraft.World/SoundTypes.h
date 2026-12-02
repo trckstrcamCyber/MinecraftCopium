@@ -260,6 +260,13 @@ enum eSOUND_TYPE
 	eSoundType_ITEM_ARMOR_equipGeneric5,
 	eSoundType_ITEM_ARMOR_equipGeneric6,
 
+	eSoundType_ITEM_ARMOR_equipCopper1,
+	eSoundType_ITEM_ARMOR_equipCopper2,
+	eSoundType_ITEM_ARMOR_equipCopper3,
+	eSoundType_ITEM_ARMOR_equipCopper4,
+	eSoundType_ITEM_ARMOR_equipCopper5,
+	eSoundType_ITEM_ARMOR_equipCopper6,
+
 	eSoundType_DAMAGE_CRITICAL,
 	eSoundType_ITEM_ELYTRA_FLYING,
 
@@ -381,6 +388,54 @@ enum eSOUND_TYPE
 	eSoundType_MOB_RAVAGER_STUN,
 	eSoundType_MOB_RAVAGER_CELEBRATE,
 
+	// neoLegacy - provoker (files under Windows64Media/Sound/Minecraft/mob/provoker)
+	eSoundType_MOB_PROVOKER_IDLE,
+	eSoundType_MOB_PROVOKER_HURT,
+	eSoundType_MOB_PROVOKER_DEATH,
+	eSoundType_MOB_PROVOKER_CELEBRATE,
+
+	// neoLegacy - sorcerer (files under Windows64Media/Sound/Minecraft/mob/sorcerer)
+	eSoundType_MOB_SORCERER_IDLE,
+	eSoundType_MOB_SORCERER_HURT,
+	eSoundType_MOB_SORCERER_DEATH,
+	eSoundType_MOB_SORCERER_CELEBRATE,
+	eSoundType_MOB_SORCERER_CAST,			// the spell's wind-up
+	eSoundType_MOB_SORCERER_COMPLETECAST,	// the spell going off
+
+	// neoLegacy - archivist and necromancer (files under Windows64Media/Sound/Minecraft/mob/archivist and /necromancer)
+	eSoundType_MOB_ARCHIVIST_IDLE,
+	eSoundType_MOB_ARCHIVIST_HURT,
+	eSoundType_MOB_ARCHIVIST_DEATH,
+	eSoundType_MOB_NECROMANCER_SUMMON,
+
+	// neoLegacy - basher (files under Windows64Media/Sound/Minecraft/mob/basher)
+	eSoundType_MOB_BASHER_IDLE,
+	eSoundType_MOB_BASHER_HURT,
+	eSoundType_MOB_BASHER_DEATH,
+	eSoundType_MOB_BASHER_CELEBRATE,
+
+	// neoLegacy - firecaller, inquisitor, surrendered, invoker (files under Windows64Media/Sound/Minecraft/mob/<name>)
+	eSoundType_MOB_FIRECALLER_IDLE,
+	eSoundType_MOB_FIRECALLER_HURT,
+	eSoundType_MOB_FIRECALLER_DEATH,
+	eSoundType_MOB_FIRECALLER_CAST,
+	eSoundType_MOB_INQUISITOR_IDLE,
+	eSoundType_MOB_INQUISITOR_HURT,
+	eSoundType_MOB_INQUISITOR_DEATH,
+	eSoundType_MOB_SURRENDERED_IDLE,
+	eSoundType_MOB_SURRENDERED_HURT,
+	eSoundType_MOB_SURRENDERED_DEATH,
+	eSoundType_MOB_INVOKER_IDLE,
+	eSoundType_MOB_INVOKER_HURT,
+	eSoundType_MOB_INVOKER_DEATH,
+	eSoundType_MOB_INVOKER_CAST,
+	eSoundType_MOB_INVOKER_BIG_CAST,
+	eSoundType_MOB_INVOKER_TELEPORT_CAST,
+	eSoundType_MOB_INVOKER_SUMMON_CAST,
+	eSoundType_MOB_INVOKER_FANGS_CAST,
+	eSoundType_MOB_INVOKER_SHIELD_CREATE,
+	eSoundType_MOB_INVOKER_SHIELD_BREAK,
+
 	// neoLegacy - mace smash (files: Windows64Media/Sound/Minecraft/item/mace/*)
 	eSoundType_ITEM_MACE_SMASH_AIR,			// target was in the air: smash_air1-3
 	eSoundType_ITEM_MACE_SMASH_GROUND,		// target on the ground: smash_ground1-4
@@ -427,6 +482,105 @@ enum eSOUND_TYPE
 	eSoundType_ENTITY_PAINTING_PLACE,
 	eSoundType_ENTITY_PAINTING_BREAK,
 
+	eSoundType_ENTITY_SHULKER_AMBIENT,
+	eSoundType_ENTITY_SHULKER_CLOSE,
+	eSoundType_ENTITY_SHULKER_DEATH,
+	eSoundType_ENTITY_SHULKER_HURT,
+	eSoundType_ENTITY_SHULKER_HURT_CLOSED,
+	eSoundType_ENTITY_SHULKER_OPEN,
+	eSoundType_ENTITY_SHULKER_SHOOT,
+	eSoundType_ENTITY_SHULKER_BULLET_HIT,
+
+	eSoundType_ENTITY_STRAY_IDLE,
+	eSoundType_ENTITY_STRAY_HURT,
+	eSoundType_ENTITY_STRAY_DEATH,
+	eSoundType_ENTITY_STRAY_STEP,
+	eSoundType_ENTITY_HUSK_IDLE,
+	eSoundType_ENTITY_HUSK_HURT,
+	eSoundType_ENTITY_HUSK_DEATH,
+	eSoundType_ENTITY_HUSK_STEP,
+	eSoundType_BLOCK_CHORUS_FLOWER_GROW,
+	eSoundType_BLOCK_CHORUS_FLOWER_DEATH,
+	eSoundType_ITEM_BOTTLE_FILL,
+	eSoundType_ITEM_BOTTLE_FILL_DRAGONBREATH,
+	eSoundType_BLOCK_WOODEN_DOOR_OPEN,
+	eSoundType_BLOCK_WOODEN_DOOR_CLOSE,
+	eSoundType_BLOCK_IRON_DOOR_OPEN,
+	eSoundType_BLOCK_IRON_DOOR_CLOSE,
+	eSoundType_BLOCK_WOODEN_TRAPDOOR_OPEN,
+	eSoundType_BLOCK_WOODEN_TRAPDOOR_CLOSE,
+	eSoundType_BLOCK_IRON_TRAPDOOR_OPEN,
+	eSoundType_BLOCK_IRON_TRAPDOOR_CLOSE,
+	eSoundType_BLOCK_FENCE_GATE_OPEN,
+	eSoundType_BLOCK_FENCE_GATE_CLOSE,
+	eSoundType_BLOCK_ENCHANTMENT_TABLE_ENCHANT,
+	eSoundType_BLOCK_WATERLILY_PLACE,
+	eSoundType_ITEM_BUCKET_EMPTY,
+	eSoundType_ITEM_BUCKET_EMPTY_LAVA,
+	eSoundType_ITEM_BUCKET_FILL,
+	eSoundType_ITEM_BUCKET_FILL_LAVA,
+	eSoundType_ITEM_HOE_TILL,
+
+	// neoLegacy - Copper Age (Phase 3). Copper bulb toggle + copper chest
+	// open/close. The oggs are staged for Deck-fetch (jar1201).
+	eSoundType_COPPER_BULB_TOGGLE,
+	eSoundType_COPPER_CHEST_OPEN,
+	eSoundType_COPPER_CHEST_CLOSE,
+	// neoLegacy - Copper Age (Phase 3): copper grate break/step sounds.
+	eSoundType_COPPER_GRATE_BREAK,
+	eSoundType_COPPER_GRATE_STEP,
+	// neoLegacy - Copper Age (Phase 5). Copper golem + statue sounds.
+	// UNAFFECTED and EXPOSED share the regular set; WEATHERED and OXIDIZED
+	// have their own sets (Java CopperGolemOxidationLevels). The table names
+	// are stems, not variant files: SoundEngine::play tries the exact path
+	// first (death.ogg, spawn.ogg, ...) then scans numbered variants
+	// (hurt1-4, spin1-7, step1-9, become_statue1-4, break1-3, hit1-4,
+	// place1-4) and picks one at random.
+	eSoundType_MOB_COPPER_GOLEM_SPIN,
+	eSoundType_MOB_COPPER_GOLEM_HURT,
+	eSoundType_MOB_COPPER_GOLEM_DEATH,
+	eSoundType_MOB_COPPER_GOLEM_STEP,
+	eSoundType_MOB_COPPER_GOLEM_WEATHERED_SPIN,
+	eSoundType_MOB_COPPER_GOLEM_WEATHERED_HURT,
+	eSoundType_MOB_COPPER_GOLEM_WEATHERED_DEATH,
+	eSoundType_MOB_COPPER_GOLEM_WEATHERED_STEP,
+	eSoundType_MOB_COPPER_GOLEM_OXIDIZED_SPIN,
+	eSoundType_MOB_COPPER_GOLEM_OXIDIZED_HURT,
+	eSoundType_MOB_COPPER_GOLEM_OXIDIZED_DEATH,
+	eSoundType_MOB_COPPER_GOLEM_OXIDIZED_STEP,
+	eSoundType_MOB_COPPER_GOLEM_SPAWN,
+	eSoundType_MOB_COPPER_GOLEM_ITEM_DROP,
+	eSoundType_MOB_COPPER_GOLEM_ITEM_NO_DROP,
+	eSoundType_MOB_COPPER_GOLEM_NO_ITEM_GET,
+	eSoundType_MOB_COPPER_GOLEM_NO_ITEM_NO_GET,
+	eSoundType_COPPER_STATUE_BECOME_STATUE,
+	eSoundType_COPPER_STATUE_BREAK,
+	eSoundType_COPPER_STATUE_HIT,
+	eSoundType_COPPER_STATUE_PLACE,
+	// neoLegacy - Copper Age (Phase 6). Copper chest open/close per
+	// oxidation state (UNAFFECTED/EXPOSED share the regular set, as with
+	// the golem sounds) + shelf interaction sounds (jar1201 sounds.json).
+	eSoundType_COPPER_CHEST_WEATHERED_OPEN,
+	eSoundType_COPPER_CHEST_WEATHERED_CLOSE,
+	eSoundType_COPPER_CHEST_OXIDIZED_OPEN,
+	eSoundType_COPPER_CHEST_OXIDIZED_CLOSE,
+	eSoundType_SHELF_ACTIVATE,
+	eSoundType_SHELF_DEACTIVATE,
+	eSoundType_SHELF_PLACE_ITEM,
+	eSoundType_SHELF_TAKE_ITEM,
+	eSoundType_SHELF_SINGLE_SWAP,
+	eSoundType_SHELF_MULTI_SWAP,
+
+	eSoundType_ENTITY_BOAT_PADDLE_WATER,
+	eSoundType_ENTITY_BOAT_PADDLE_LAND,
+
+	// neoLegacy - goat (files under Windows64Media/Sound/Minecraft/mob/goat and item/goat_horn)
+	eSoundType_MOB_GOAT_STEP,			// goat step: step1-6
+	eSoundType_MOB_GOAT_EAT,			// goat eating wheat: eat1-3
+	eSoundType_MOB_GOAT_PRE_RAM,		// ram wind-up: pre_ram1-4
+	eSoundType_MOB_GOAT_HORN_BREAK,		// horn knocked loose on a wall hit: horn_break1-4
+	eSoundType_ITEM_GOAT_HORN_CALL,		// blowing the goat horn item: call1-8
+
 	eSoundType_MAX
 };
 
@@ -459,6 +613,12 @@ enum eMATERIALSOUND_TYPE
 	eMaterialSoundType_SNOW,
 	eMaterialSoundType_LADDER,
 	eMaterialSoundType_ANVIL,
+	// neoLegacy - Copper Age (Phase 3): the copper grate has its own
+	// break/step sounds (block/copper_grate/break1.ogg, step1.ogg).
+	eMaterialSoundType_COPPER_GRATE,
+	// neoLegacy - Copper Age (Phase 5): the copper golem statue has its own
+	// break/step/place sounds (block/copper_statue/*.ogg).
+	eMaterialSoundType_COPPER_STATUE,
 };
 
 /*

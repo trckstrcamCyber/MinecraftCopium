@@ -301,6 +301,7 @@ void Entity::_init(bool useSmallId, Level *level)
 	moveDist = 0.0f;
 
 	fallDistance = 0;
+	fallDamageMultiplier = 1.0f;
 
 	nextStep = 1;
 
@@ -350,6 +351,7 @@ void Entity::_init(bool useSmallId, Level *level)
 	dimension = 0;
 	portalEntranceDir = 0;
 	invulnerable = false;
+	jdemonInvisible = false;
 	if( useSmallId )
 	{
 		uuid = L"ent" + Mth::createInsecureUUID(random);
@@ -1108,7 +1110,10 @@ void Entity::checkFallDamage(double ya, bool onGround)
 	{
 		if (fallDistance > 0)
 		{
+			int landedOn = level->getTile(Mth::floor(x), Mth::floor(y - 0.2f - heightOffset), Mth::floor(z));
+			fallDamageMultiplier = (landedOn > 0 && Tile::tiles[landedOn] != nullptr) ? Tile::tiles[landedOn]->getFallDamageMultiplier() : 1.0f;
 			causeFallDamage(fallDistance);
+			fallDamageMultiplier = 1.0f;
 			fallDistance = 0;
 		}
 	}
@@ -1485,6 +1490,12 @@ void Entity::saveWithoutId(CompoundTag *entityTag)
 	entityTag->putBoolean(L"OnGround", onGround);
 	entityTag->putInt(L"Dimension", dimension);
 	entityTag->putBoolean(L"Invulnerable", invulnerable);
+	// neoLegacy - JDemon true invisibility marker. Written only when set, so
+	// old saves and non-player entities carry no key (load defaults false).
+	if (jdemonInvisible)
+	{
+		entityTag->putBoolean(L"JDemonInvisible", true);
+	}
 	entityTag->putInt(L"PortalCooldown", changingDimensionDelay);
 
 	entityTag->putString(L"UUID", uuid);
@@ -1537,6 +1548,14 @@ void Entity::load(CompoundTag *tag)
 	onGround = tag->getBoolean(L"OnGround");
 	dimension = tag->getInt(L"Dimension");
 	invulnerable = tag->getBoolean(L"Invulnerable");
+	// neoLegacy - JDemon true invisibility marker (see save above). The
+	// invisibility effect itself is restored by
+	// LivingEntity::readAdditionalSaveData, so the marker must restore too
+	// or a reloaded JDemon-invisible player would be detectable by mobs.
+	if (tag->contains(L"JDemonInvisible"))
+	{
+		jdemonInvisible = tag->getBoolean(L"JDemonInvisible");
+	}
 	changingDimensionDelay = tag->getInt(L"PortalCooldown");
 
 	if (tag->contains(L"UUID"))
@@ -1756,17 +1775,17 @@ void Entity::ride(shared_ptr<Entity> e)
 		{
 			// 4J Stu - Position should already be updated before the SetEntityLinkPacket comes in
 			if(!level->isClientSide) moveTo(riding->x, riding->bb->y0 + riding->bbHeight, riding->z, yRot, xRot);
-			riding->rider = weak_ptr<Entity>();
+			riding->removeRider(shared_from_this());
 		}
 		riding = nullptr;
 		return;
 	}
 	if (riding != nullptr)
 	{
-		riding->rider = weak_ptr<Entity>();
+		riding->removeRider(shared_from_this());
 	}
 	riding = e;
-	e->rider = shared_from_this();
+	e->addRider(shared_from_this());
 }
 
 void Entity::lerpTo(double x, double y, double z, float yRot, float xRot, int steps)
@@ -1897,14 +1916,37 @@ bool Entity::isInvisible()
 	return getSharedFlag(FLAG_INVISIBLE);
 }
 
-bool Entity::isInvisibleTo(shared_ptr<Player> plr)
+bool Entity::isInvisibleTo(shared_ptr<Player> viewer)
 {
+	// neoLegacy - JDemon/CMonster v3: reveal REMOVED, see Player::isInvisibleTo.
 	return isInvisible();
 }
 
 void Entity::setInvisible(bool value)
 {
 	setSharedFlag(FLAG_INVISIBLE, value);
+}
+
+// neoLegacy - JDemon true invisibility marker. Plain member, not a shared
+// flag (see Entity.h): mob detection is server-side only, so it needs no
+// client sync — the visual invisibility still rides FLAG_INVISIBLE.
+bool Entity::isJDemonInvisible()
+{
+	return jdemonInvisible;
+}
+
+void Entity::setJDemonInvisible(bool value)
+{
+	jdemonInvisible = value;
+}
+
+bool Entity::isGlowing()
+{
+	return false;
+}
+
+void Entity::setGlowing(bool value)
+{
 }
 
 bool Entity::isWeakened()
@@ -2153,7 +2195,7 @@ void Entity::changeDimension(int i)
 		if (lastDimension == 1 && i == 1)
 		{
 			Pos *spawnPos = newLevel->getSharedSpawnPos();
-			spawnPos->y = level->getTopSolidBlock(spawnPos->x, spawnPos->z);
+			spawnPos->y = newLevel->getTopSolidBlock(spawnPos->x, spawnPos->z);
 			newEntity->moveTo(spawnPos->x, spawnPos->y, spawnPos->z, newEntity->yRot, newEntity->xRot);
 			delete spawnPos;
 		}

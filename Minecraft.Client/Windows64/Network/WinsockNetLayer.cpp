@@ -68,7 +68,7 @@ BYTE WinsockNetLayer::s_localSmallId = 0;
 BYTE WinsockNetLayer::s_hostSmallId = 0;
 unsigned int WinsockNetLayer::s_nextSmallId = XUSER_MAX_COUNT;
 
-CRITICAL_SECTION WinsockNetLayer::s_sendLock;
+CRITICAL_SECTION WinsockNetLayer::s_sendLock[MINECRAFT_NET_MAX_PLAYERS];
 CRITICAL_SECTION WinsockNetLayer::s_connectionsLock;
 
 std::vector<Win64RemoteConnection> WinsockNetLayer::s_connections;
@@ -135,7 +135,9 @@ bool WinsockNetLayer::Initialize()
 		return false;
 	}
 
-	InitializeCriticalSection(&s_sendLock);
+	for (int i = 0; i < MINECRAFT_NET_MAX_PLAYERS; i++) {
+		InitializeCriticalSection(&s_sendLock[i]);
+	}
 	InitializeCriticalSection(&s_connectionsLock);
 	InitializeCriticalSection(&s_advertiseLock);
 	InitializeCriticalSection(&s_discoveryLock);
@@ -258,7 +260,19 @@ void WinsockNetLayer::Shutdown()
 
 		ResetClientCipher();
 		DeleteCriticalSection(&s_clientCipherLock);
-		DeleteCriticalSection(&s_sendLock);
+		// Quiesce in-flight senders before destroying the send locks:
+		// s_active = false (above) stops new sends via SendToSmallId, and
+		// the sockets were all closed above (which fails any send blocked
+		// in send()), but a sender already inside SendOnSocket may still
+		// hold a lock. Taking each lock once waits for its current holder
+		// to finish, so no sender can be inside a lock when it is deleted.
+		for (int i = 0; i < MINECRAFT_NET_MAX_PLAYERS; i++) {
+			EnterCriticalSection(&s_sendLock[i]);
+			LeaveCriticalSection(&s_sendLock[i]);
+		}
+		for (int i = 0; i < MINECRAFT_NET_MAX_PLAYERS; i++) {
+			DeleteCriticalSection(&s_sendLock[i]);
+		}
 		DeleteCriticalSection(&s_connectionsLock);
 		DeleteCriticalSection(&s_advertiseLock);
 		DeleteCriticalSection(&s_discoveryLock);
@@ -283,9 +297,9 @@ bool WinsockNetLayer::SendAckAndActivateClientSendCipher()
 	if (s_hostConnectionSocket == INVALID_SOCKET)
 		return false;
 
-	// Atomic: send the MC|CAck plaintext then activate the send cipher, all under s_sendLock.
+	// Atomic: send the MC|CAck plaintext then activate the send cipher, all under the host-connection send lock (s_sendLock[0]).
 	// No other send can interleave between the ack and cipher activation.
-	EnterCriticalSection(&s_sendLock);
+	EnterCriticalSection(&s_sendLock[0]);
 
 	// Write framed packet: 4-byte length header + ack pattern
 	BYTE header[4];
@@ -326,7 +340,7 @@ bool WinsockNetLayer::SendAckAndActivateClientSendCipher()
 		s_hostConnectionSocket = INVALID_SOCKET;
 	}
 
-	LeaveCriticalSection(&s_sendLock);
+	LeaveCriticalSection(&s_sendLock[0]);
 	return ok;
 }
 
@@ -381,9 +395,9 @@ bool WinsockNetLayer::SendCOnAndCommitServerCipher(BYTE smallId)
 		return false;
 	}
 
-	// Atomic: send MC|COn plaintext then commit the cipher, all under s_sendLock.
+	// Atomic: send MC|COn plaintext then commit the cipher, all under this client's send lock (s_sendLock[smallId]).
 	// No other send to this smallId can happen between MC|COn and CommitCipher.
-	EnterCriticalSection(&s_sendLock);
+	EnterCriticalSection(&s_sendLock[smallId]);
 
 	BYTE header[4];
 	header[0] = static_cast<BYTE>((kCipherOnPatternSize >> 24) & 0xFF);
@@ -422,7 +436,7 @@ bool WinsockNetLayer::SendCOnAndCommitServerCipher(BYTE smallId)
 		ClearSocketForSmallId(smallId);
 	}
 
-	LeaveCriticalSection(&s_sendLock);
+	LeaveCriticalSection(&s_sendLock[smallId]);
 	return ok;
 }
 #endif
@@ -715,6 +729,11 @@ bool WinsockNetLayer::JoinGame(const char* ip, int port)
 	DWORD noTimeout = 0;
 	setsockopt(s_hostConnectionSocket, SOL_SOCKET, SO_RCVTIMEO, (const char*)&noTimeout, sizeof(noTimeout));
 
+	// Bound send() so a stalled/dead peer cannot hold s_sendLock[]
+	// forever inside SendOnSocket() (see M14).
+	DWORD sendTimeout = 30000;
+	setsockopt(s_hostConnectionSocket, SOL_SOCKET, SO_SNDTIMEO, (const char*)&sendTimeout, sizeof(sendTimeout));
+
 	s_localSmallId = assignedSmallId;
 
 	// Save the host IP and port so JoinSplitScreen can connect to the same host
@@ -910,6 +929,11 @@ DWORD WINAPI WinsockNetLayer::JoinThreadProc(LPVOID param)
 	DWORD noTimeout = 0;
 	setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, (const char*)&noTimeout, sizeof(noTimeout));
 
+	// Bound send() so a stalled/dead peer cannot hold s_sendLock[]
+	// forever inside SendOnSocket() (see M14).
+	DWORD sendTimeout = 30000;
+	setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, (const char*)&sendTimeout, sizeof(sendTimeout));
+
 	s_hostConnectionSocket = sock;
 	s_joinAssignedSmallId = assignedSmallId;
 	s_joinState = eJoinState_Success;
@@ -968,18 +992,11 @@ int WinsockNetLayer::GetJoinAttempt() { return s_joinAttempt; }
 int WinsockNetLayer::GetJoinMaxAttempts() { return JOIN_MAX_ATTEMPTS; }
 DisconnectPacket::eDisconnectReason WinsockNetLayer::GetJoinRejectReason() { return s_joinRejectReason; }
 
-bool WinsockNetLayer::SendOnSocket(SOCKET sock, const void* data, int dataSize)
+bool WinsockNetLayer::SendOnSocket(BYTE targetSmallId, SOCKET sock, const void* data, int dataSize)
 {
 	if (sock == INVALID_SOCKET || dataSize <= 0 || dataSize > WIN64_NET_MAX_PACKET_SIZE) return false;
 
-	// TODO: s_sendLock is a single global lock for ALL sockets. If one client's
-	// send() blocks (TCP window full, slow WiFi), every other write thread stalls
-	// waiting for this lock — no data flows to any player until the slow send
-	// completes. This scales badly with player count (8+ players = noticeable).
-	// Fix: replace with per-socket locks indexed by smallId (s_perSocketSendLock[256]).
-	// The lock only needs to prevent interleaving of header+payload on the SAME socket;
-	// sends to different sockets are independent and should never block each other.
-	EnterCriticalSection(&s_sendLock);
+	EnterCriticalSection(&s_sendLock[targetSmallId]);
 
 	BYTE header[4];
 	header[0] = static_cast<BYTE>((dataSize >> 24) & 0xFF);
@@ -994,7 +1011,7 @@ bool WinsockNetLayer::SendOnSocket(SOCKET sock, const void* data, int dataSize)
 		int sent = send(sock, (const char*)header + totalSent, toSend - totalSent, 0);
 		if (sent == SOCKET_ERROR || sent == 0)
 		{
-			LeaveCriticalSection(&s_sendLock);
+			LeaveCriticalSection(&s_sendLock[targetSmallId]);
 			return false;
 		}
 		totalSent += sent;
@@ -1006,13 +1023,13 @@ bool WinsockNetLayer::SendOnSocket(SOCKET sock, const void* data, int dataSize)
 		int sent = send(sock, static_cast<const char *>(data) + totalSent, dataSize - totalSent, 0);
 		if (sent == SOCKET_ERROR || sent == 0)
 		{
-			LeaveCriticalSection(&s_sendLock);
+			LeaveCriticalSection(&s_sendLock[targetSmallId]);
 			return false;
 		}
 		totalSent += sent;
 	}
 
-	LeaveCriticalSection(&s_sendLock);
+	LeaveCriticalSection(&s_sendLock[targetSmallId]);
 	return true;
 }
 
@@ -1022,9 +1039,16 @@ bool WinsockNetLayer::SendToSmallId(BYTE targetSmallId, const void* data, int da
 
 	if (s_isHost)
 	{
+		// Hold the per-target send lock across the socket lookup and the
+		// send: otherwise a concurrent close can free the socket (and
+		// Winsock can reuse the handle) between GetSocketForSmallId() and
+		// SendOnSocket(). The lock is a recursive CRITICAL_SECTION, so
+		// SendOnSocket() re-entering it on this thread is safe.
+		EnterCriticalSection(&s_sendLock[targetSmallId]);
 		SOCKET sock = GetSocketForSmallId(targetSmallId);
-		if (sock == INVALID_SOCKET) return false;
-
+		bool result = false;
+		if (sock != INVALID_SOCKET)
+		{
 #if defined(MINECRAFT_SERVER_BUILD)
 		// Encrypt outgoing data if a cipher is active for this connection.
 		// TryEncryptOutgoing atomically checks and encrypts under a single lock
@@ -1036,11 +1060,16 @@ bool WinsockNetLayer::SendToSmallId(BYTE targetSmallId, const void* data, int da
 			if (ServerRuntime::Security::GetCipherRegistry().TryEncryptOutgoing(
 				targetSmallId, buf.data(), dataSize))
 			{
-				return SendOnSocket(sock, buf.data(), dataSize);
+				result = SendOnSocket(targetSmallId, sock, buf.data(), dataSize);
+				LeaveCriticalSection(&s_sendLock[targetSmallId]);
+				return result;
 			}
 		}
 #endif
-		return SendOnSocket(sock, data, dataSize);
+			result = SendOnSocket(targetSmallId, sock, data, dataSize);
+		}
+		LeaveCriticalSection(&s_sendLock[targetSmallId]);
+		return result;
 	}
 	else
 	{
@@ -1052,10 +1081,10 @@ bool WinsockNetLayer::SendToSmallId(BYTE targetSmallId, const void* data, int da
 				static_cast<const BYTE*>(data) + dataSize);
 			s_clientSendCipher.Encrypt(buf.data(), dataSize);
 			LeaveCriticalSection(&s_clientCipherLock);
-			return SendOnSocket(s_hostConnectionSocket, buf.data(), dataSize);
+			return SendOnSocket(targetSmallId, s_hostConnectionSocket, buf.data(), dataSize);
 		}
 		LeaveCriticalSection(&s_clientCipherLock);
-		return SendOnSocket(s_hostConnectionSocket, data, dataSize);
+		return SendOnSocket(targetSmallId, s_hostConnectionSocket, data, dataSize);
 	}
 }
 
@@ -1290,6 +1319,11 @@ DWORD WINAPI WinsockNetLayer::AcceptThreadProc(LPVOID param)
 
 		int noDelay = 1;
 		setsockopt(clientSocket, IPPROTO_TCP, TCP_NODELAY, (const char*)&noDelay, sizeof(noDelay));
+
+		// Bound send() so a stalled/dead peer cannot hold s_sendLock[]
+		// forever inside SendOnSocket() (see M14).
+		DWORD sendTimeout = 30000;
+		setsockopt(clientSocket, SOL_SOCKET, SO_SNDTIMEO, (const char*)&sendTimeout, sizeof(sendTimeout));
 
 #if defined(MINECRAFT_SERVER_BUILD)
 		std::string remoteIp;
@@ -1566,6 +1600,11 @@ DWORD WINAPI WinsockNetLayer::RecvThreadProc(LPVOID param)
 	}
 	LeaveCriticalSection(&s_connectionsLock);
 
+	// The socket handle is closed above; clear it from the smallId map too,
+	// or GetSocketForSmallId() keeps returning the closed handle (and Winsock
+	// may later reuse that handle number for a different player).
+	ClearSocketForSmallId(clientSmallId);
+
 	EnterCriticalSection(&s_disconnectLock);
 	s_disconnectedSmallIds.push_back(clientSmallId);
 	LeaveCriticalSection(&s_disconnectLock);
@@ -1618,6 +1657,10 @@ void WinsockNetLayer::PushFreeSmallId(BYTE smallId)
 
 void WinsockNetLayer::CloseConnectionBySmallId(BYTE smallId)
 {
+	// Take the per-target send lock first (lock order: s_sendLock, then
+	// s_connectionsLock) so a send in flight on this socket finishes before
+	// the socket is closed under it.
+	EnterCriticalSection(&s_sendLock[smallId]);
 	EnterCriticalSection(&s_connectionsLock);
 	for (size_t i = 0; i < s_connections.size(); i++)
 	{
@@ -1630,6 +1673,10 @@ void WinsockNetLayer::CloseConnectionBySmallId(BYTE smallId)
 		}
 	}
 	LeaveCriticalSection(&s_connectionsLock);
+	LeaveCriticalSection(&s_sendLock[smallId]);
+	// The socket handle is closed above; clear it from the smallId map too
+	// (same stale-handle hazard as the RecvThreadProc exit path).
+	ClearSocketForSmallId(smallId);
 }
 
 BYTE WinsockNetLayer::GetSplitScreenSmallId(int padIndex)
@@ -1683,6 +1730,11 @@ bool WinsockNetLayer::JoinSplitScreen(int padIndex, BYTE* outSmallId)
 
 	int noDelay = 1;
 	setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (const char*)&noDelay, sizeof(noDelay));
+
+	// Bound send() so a stalled/dead peer cannot hold s_sendLock[]
+	// forever inside SendOnSocket() (see M14).
+	DWORD sendTimeout = 30000;
+	setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, (const char*)&sendTimeout, sizeof(sendTimeout));
 
 	if (connect(sock, result->ai_addr, (int)result->ai_addrlen) == SOCKET_ERROR)
 	{

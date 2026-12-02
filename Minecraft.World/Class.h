@@ -154,6 +154,7 @@ enum eINSTANCEOF
 
 						eTYPE_SNOWMAN		= eTYPE_GOLEM | eTYPE_ANIMALS_SPAWN_LIMIT_CHECK | 0x1, //0x4,
 						eTYPE_VILLAGERGOLEM	= eTYPE_GOLEM  									| 0x2, //0x1000,
+						eTYPE_COPPER_GOLEM	= eTYPE_GOLEM  									| 0x1e, // neoLegacy - Copper Age (Phase 5)
 
 
 					// 4J Stu - If you add new hostile mobs here you should also update the string lookup function at CConsoleMinecraftApp::getEntityName
@@ -174,6 +175,17 @@ enum eINSTANCEOF
 							eTYPE_ILLUSIONER	= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x16,	// neoLegacy
 							eTYPE_PILLAGER		= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x17,	// neoLegacy
 							eTYPE_RAVAGER		= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x18,	// neoLegacy
+							eTYPE_PROVOKER		= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x19,	// neoLegacy
+							eTYPE_SORCERER		= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x1a,	// neoLegacy
+							eTYPE_ALCHEMIST		= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x1b,	// neoLegacy
+							eTYPE_ARCHIVIST		= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x1c,	// neoLegacy
+							eTYPE_NECROMANCER		= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x1d,	// neoLegacy
+							eTYPE_BASHER		= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x1e,	// neoLegacy
+							eTYPE_MARAUDER		= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x1f,	// neoLegacy
+							eTYPE_INQUISITOR		= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x20,	// neoLegacy
+							eTYPE_FIRECALLER		= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x21,	// neoLegacy
+							eTYPE_SURRENDERED		= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x22,	// neoLegacy
+							eTYPE_INVOKER		= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x23,	// neoLegacy
 							eTYPE_EVOKER_FANGS	= eTYPE_MOB | 0x6,	// neoLegacy - harmless mob-based entities (see EvokerFangs / IceCube)
 							eTYPE_ICE_CUBE		= eTYPE_MOB | 0x7,	// neoLegacy
 
@@ -190,6 +202,8 @@ enum eINSTANCEOF
 
 						eTYPE_ENDERMITE	= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x10,
 						eTYPE_ELDER_GUARDIAN = eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x11,
+						eTYPE_SHULKER	= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x24,	// TU46: upstream uses 0x12, taken by VINDICATOR at head
+							eTYPE_HELLFIRE	= eTYPE_MONSTER | eTYPE_VALID_IN_SPAWNER_FLAG | 0x25,	// Pyreheart Sanctum boss
 
 
 				eTYPE_AMBIENT			= eTYPE_MOB | BIT_AMBIENT_MOB,
@@ -268,6 +282,8 @@ enum eINSTANCEOF
 	eTYPE_MULTIENTITY_MOB_PART	= (eTYPE_OTHER_ENTITIES + 12),
 	eTYPE_NETHER_SPHERE			= (eTYPE_OTHER_ENTITIES + 13),
 	eTYPE_ENDER_CRYSTAL			= (eTYPE_OTHER_ENTITIES + 14),
+	eTYPE_SHULKER_BULLET		= (eTYPE_OTHER_ENTITIES + 16) | eTYPE_PROJECTILE,
+	eTYPE_AREA_EFFECT_CLOUD		= (eTYPE_OTHER_ENTITIES + 15),
 	
 	
 	// === PARTICLES === //
@@ -314,6 +330,8 @@ enum eINSTANCEOF
 
 	//TU 31
 	eType_WAKEPARTICLE,
+	eType_ENDRODPARTICLE,
+	eType_FALLINGDUSTPARTICLE,
 
 	//neoLegacy
 	eType_MACEEFFECTPARTICLE,
@@ -346,6 +364,11 @@ enum eINSTANCEOF
 		eTYPE_PROCESSORTILEENTITY			= eTYPE_TILEENTITY | 0x16,
 		eTYPE_BEDTILEENTITY					= eTYPE_TILEENTITY | 0x17,
 		eTYPE_FLOWERPOTTILEENTITY			= eTYPE_TILEENTITY | 0x18,
+		eTYPE_COPPERGOLEMSTATUETILEENTITY	= eTYPE_TILEENTITY | 0x19, // neoLegacy - Copper Age (Phase 5)
+		eTYPE_SHELFTILEENTITY				= eTYPE_TILEENTITY | 0x1a, // neoLegacy - Copper Age (Phase 6)
+		eTYPE_COPPEROXIDATIONTILEENTITY		= eTYPE_TILEENTITY | 0x1b, // neoLegacy - Copper Age (oxidation workaround, 2026-11-20)
+		eTYPE_THEENDGATEWAYTILEENTITY		= eTYPE_TILEENTITY | 0x1c, // TU46 - The End (upstream 0x14 collides with CONCRETECOLOR)
+		eTYPE_HELLFIRETROPHYTILEENTITY	= eTYPE_TILEENTITY | 0x1d, // neoLegacy - HellFire trophy (placeable, 2026-11-30)
 		
 		eTYPE_DISPENSERTILEENTITY			= eTYPE_TILEENTITY | BIT_DISPENSERTILEENTITY,
 			eTYPE_DROPPERTILEENTITY			= eTYPE_DISPENSERTILEENTITY | 0x1,
@@ -460,6 +483,7 @@ public:
 		classes->push_back( SUBCLASS(eTYPE_GOLEM			)->addParent( eTYPE_PATHFINDER_MOB ) );
 		classes->push_back( SUBCLASS(eTYPE_SNOWMAN		)->addParent( eTYPE_GOLEM)->addParent(eTYPE_ANIMALS_SPAWN_LIMIT_CHECK ) );
 		classes->push_back( SUBCLASS(eTYPE_VILLAGERGOLEM	)->addParent( eTYPE_GOLEM  ) );
+		classes->push_back( SUBCLASS(eTYPE_COPPER_GOLEM	)->addParent( eTYPE_GOLEM  ) ); // neoLegacy - Copper Age (Phase 5)
 		classes->push_back( SUBCLASS(eTYPE_MONSTER     )->addParent(	eTYPE_ENEMY)->addParent(eTYPE_PATHFINDER_MOB ) );
 		classes->push_back( SUBCLASS(eTYPE_SPIDER			)->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG  ) );
 		classes->push_back( SUBCLASS(eTYPE_CAVESPIDER	)->addParent( eTYPE_SPIDER  ) );
@@ -475,6 +499,17 @@ public:
 		classes->push_back( SUBCLASS(eTYPE_ILLUSIONER	)->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
 		classes->push_back( SUBCLASS(eTYPE_PILLAGER	)->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
 		classes->push_back( SUBCLASS(eTYPE_RAVAGER	)->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
+		classes->push_back( SUBCLASS(eTYPE_PROVOKER	)->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
+		classes->push_back( SUBCLASS(eTYPE_SORCERER	)->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
+		classes->push_back( SUBCLASS(eTYPE_ALCHEMIST	)->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
+		classes->push_back( SUBCLASS(eTYPE_ARCHIVIST	)->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
+		classes->push_back( SUBCLASS(eTYPE_NECROMANCER	)->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
+		classes->push_back( SUBCLASS(eTYPE_BASHER	)->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
+		classes->push_back( SUBCLASS(eTYPE_MARAUDER	)->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
+		classes->push_back( SUBCLASS(eTYPE_INQUISITOR	)->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
+		classes->push_back( SUBCLASS(eTYPE_FIRECALLER	)->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
+		classes->push_back( SUBCLASS(eTYPE_SURRENDERED	)->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG )->addParent( eTYPE_VEX) );
+		classes->push_back( SUBCLASS(eTYPE_INVOKER	)->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
 		classes->push_back( SUBCLASS(eTYPE_EVOKER_FANGS	)->addParent( eTYPE_MOB ) );
 		classes->push_back( SUBCLASS(eTYPE_ICE_CUBE		)->addParent( eTYPE_MOB ) );
 		classes->push_back( SUBCLASS(eTYPE_CREEPER		)->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
@@ -539,7 +574,11 @@ public:
 		classes->push_back( SUBCLASS(eTYPE_MULTIENTITY_MOB_PART	)->addParent( eTYPE_ENTITY  ) );
 		classes->push_back( SUBCLASS(eTYPE_NETHER_SPHERE			)->addParent( eTYPE_ENTITY  ) );
 		classes->push_back( SUBCLASS(eTYPE_ENDER_CRYSTAL			)->addParent( eTYPE_ENTITY  ) );
+		classes->push_back( SUBCLASS(eTYPE_AREA_EFFECT_CLOUD		)->addParent( eTYPE_ENTITY  ) );
+		classes->push_back( SUBCLASS(eTYPE_SHULKER_BULLET		)->addParent( eTYPE_ENTITY  )->addParent( eTYPE_PROJECTILE ) );
 		classes->push_back( SUBCLASS(eTYPE_ENDERMITE    )->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
+		classes->push_back( SUBCLASS(eTYPE_SHULKER      )->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
+		classes->push_back( SUBCLASS(eTYPE_HELLFIRE     )->addParent( eTYPE_MONSTER)->addParent(eTYPE_VALID_IN_SPAWNER_FLAG ) );
 		classes->push_back( SUBCLASS(eType_BREAKINGITEMPARTICLE)->addParent(eTYPE_ENTITY) );
 		classes->push_back( SUBCLASS(eType_BUBBLEPARTICLE)->addParent(eTYPE_ENTITY) );
 		classes->push_back( SUBCLASS(eType_EXPLODEPARTICLE)->addParent(eTYPE_ENTITY) );
@@ -554,6 +593,8 @@ public:
 		classes->push_back( SUBCLASS(eType_SNOWSHOVELPARTICLE)->addParent(eTYPE_ENTITY) );
 		classes->push_back( SUBCLASS(eType_SPLASHPARTICLE)->addParent(eTYPE_ENTITY) );
 		classes->push_back( SUBCLASS(eType_WAKEPARTICLE)->addParent(eTYPE_ENTITY) );
+		classes->push_back( SUBCLASS(eType_ENDRODPARTICLE)->addParent(eTYPE_ENTITY) );
+		classes->push_back( SUBCLASS(eType_FALLINGDUSTPARTICLE)->addParent(eTYPE_ENTITY) );
 		classes->push_back( SUBCLASS(eType_MACEEFFECTPARTICLE)->addParent(eTYPE_ENTITY) );
 		classes->push_back( SUBCLASS(eType_TAKEANIMATIONPARTICLE)->addParent(eTYPE_ENTITY) );
 		classes->push_back( SUBCLASS(eType_TERRAINPARTICLE)->addParent(eTYPE_ENTITY) );
@@ -598,6 +639,11 @@ public:
 		classes->push_back( SUBCLASS(eTYPE_PROCESSORTILEENTITY				)->addParent( eTYPE_TILEENTITY			) );
 		classes->push_back( SUBCLASS(eTYPE_BEDTILEENTITY					)->addParent( eTYPE_TILEENTITY			) );
 		classes->push_back( SUBCLASS(eTYPE_FLOWERPOTTILEENTITY			)->addParent( eTYPE_TILEENTITY			) );
+		classes->push_back( SUBCLASS(eTYPE_COPPERGOLEMSTATUETILEENTITY	)->addParent( eTYPE_TILEENTITY			) ); // neoLegacy - Copper Age (Phase 5)
+		classes->push_back( SUBCLASS(eTYPE_SHELFTILEENTITY				)->addParent( eTYPE_TILEENTITY			) ); // neoLegacy - Copper Age (Phase 6)
+		classes->push_back( SUBCLASS(eTYPE_COPPEROXIDATIONTILEENTITY		)->addParent( eTYPE_TILEENTITY			) ); // neoLegacy - Copper Age (oxidation workaround, 2026-11-20)
+		classes->push_back( SUBCLASS(eTYPE_THEENDGATEWAYTILEENTITY		)->addParent( eTYPE_TILEENTITY			) ); // TU46 - The End
+		classes->push_back( SUBCLASS(eTYPE_HELLFIRETROPHYTILEENTITY		)->addParent( eTYPE_TILEENTITY			) ); // neoLegacy - HellFire trophy (placeable, 2026-11-30)
 		classes->push_back( SUBCLASS(eTYPE_DISPENSERTILEENTITY			)->addParent( eTYPE_TILEENTITY			) );
 		classes->push_back( SUBCLASS(eTYPE_DROPPERTILEENTITY			)->addParent( eTYPE_DISPENSERTILEENTITY ) );
 		

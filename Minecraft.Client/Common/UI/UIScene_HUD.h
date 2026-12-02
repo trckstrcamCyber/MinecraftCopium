@@ -130,7 +130,7 @@ private:
 	void SetExpLevel(int level);
 	void SetActiveSlot(int slot);
 
-	void SetHealth(int iHealth, int iLastHealth, bool bBlink, bool bPoison, bool bWither);
+	void SetHealth(int iHealth, int iLastHealth, bool bBlink, bool bPoison, bool bWither, bool bFrozen);
 	void SetFood(int iFood, int iLastFood, bool bPoison);
 	void SetAir(int iAir, int extra);
 	void SetArmour(int iArmour);
@@ -164,7 +164,7 @@ private:
 	void SetHardcoreMode(bool bHardcore);
 
 public:
-	void SetSelectedLabel(const wstring &label);
+	void SetSelectedLabel(const wstring &label, const wstring& infoName1 = L"", const wstring& infoName2 = L"", const wstring& infoName3 = L"");
 	void ShowDisplayName(bool show);
 
 	void handleGameTick();

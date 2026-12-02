@@ -16,6 +16,9 @@
 #include "Options.h"
 #include "../Minecraft.World/TallGrass2.h"
 #include "../Minecraft.World/BambooTile.h"
+#include "../Minecraft.World/CopperThinTile.h"
+#include "../Minecraft.World/ShelfTile.h"
+#include "../Minecraft.World/ShelfTileEntity.h"
 
 bool TileRenderer::fancy = true;
 
@@ -263,6 +266,71 @@ namespace
 		}
 	}
 
+	// COPPER_CHAIN_JAVA (2026-11-22): Java's chain (template_chain.json,
+	// verified from the official 1.21.9 jar -- see FIX-NOTES.md) is two
+	// full-height (y 0-16), 3-wide, zero-thick flat quads crossed at 45
+	// degrees about Y through the block centre [8,8,8], shade:false. The
+	// square links are PAINTED in the texture, not modelled: plane A samples
+	// texture cols 0-2, plane B cols 3-5. renderCopperModelCuboid cannot
+	// express a zero-thickness plane (its six cuboid faces would collapse),
+	// so the chain has its own emitter, in the style of the engine's
+	// tesselateCrossTexture: each diagonal plane is emitted TWICE, once per
+	// winding, so both faces draw whichever way the viewer looks at it.
+	// (ax,az)-(bx,bz) are the plane's two bottom/top corners in model space
+	// (0..1 inside the block cell); (ox,oy,oz) is where the cell sits (the
+	// block's WORLD position in a chunk build, 0,0,0 in the inventory).
+	// u0pix/u1pix are ICON PIXELS (0-16) via grindstoneU, like every other
+	// copper-model UV in this file; v always spans the full 0-16 height.
+	// writeNormal is true only on the inventory/hand path: chunk geometry is
+	// lit by tex2()/color() and, like every other tesselator here, does not
+	// set a normal. The normal is the geometric normal of the first winding
+	// (cross product of its edges, (-dz, 0, dx) / len); both planes are exact
+	// 45-degree diagonals so |dx| == |dz| and the unit normal is
+	// (+/-1/sqrt(2), 0, +/-1/sqrt(2)) -- no sqrt call needed.
+	static void emitCopperChainPlane(
+		Tesselator *t,
+		Icon *icon,
+		float u0pix, float u1pix,
+		float ax, float az,
+		float bx, float bz,
+		float ox, float oy, float oz,
+		bool writeNormal)
+	{
+		if (icon == nullptr)
+			return;
+
+		const float u0 = grindstoneU(icon, u0pix);
+		const float u1 = grindstoneU(icon, u1pix);
+		const float v0 = grindstoneV(icon, 0.0f);
+		const float v1 = grindstoneV(icon, 16.0f);
+
+		const float dx = bx - ax;
+		const float dz = bz - az;
+		const float k = 0.70710678f; // 1/sqrt(2)
+		const float nx = (dz >= 0.0f) ? -k : k;
+		const float nz = (dx >= 0.0f) ? k : -k;
+
+		auto emit = [&](float px, float py, float pz, float u, float v)
+		{
+			t->vertexUV(ox + px, oy + py, oz + pz, u, v);
+		};
+
+		// Winding 1 (u runs a -> b), seen from the +normal side.
+		if (writeNormal) t->normal(nx, 0.0f, nz);
+		emit(ax, 1.0f, az, u0, v0);
+		emit(ax, 0.0f, az, u0, v1);
+		emit(bx, 0.0f, bz, u1, v1);
+		emit(bx, 1.0f, bz, u1, v0);
+
+		// Winding 2 (u runs b -> a, i.e. mirrored -- Java's flipped face),
+		// seen from the -normal side.
+		if (writeNormal) t->normal(-nx, 0.0f, -nz);
+		emit(bx, 1.0f, bz, u0, v0);
+		emit(bx, 0.0f, bz, u0, v1);
+		emit(ax, 0.0f, az, u1, v1);
+		emit(ax, 1.0f, az, u1, v0);
+	}
+
 	// faceLight (world path only): packed sky/block light for the six
 	// neighbouring cells, indexed by GS_*, with the block's own cell at [6].
 	// nullptr for the inventory/hand path, which uses fixed lighting instead.
@@ -375,6 +443,284 @@ namespace
 		emitGrindstoneFace(t, eastWestTexture, GS_EAST,
 			x0, y0, z0, x1, y1, z1, uvs[GS_EAST], quarterTurns, ox, oy, oz, writeNormal);
 	}
+	// COPPER_MODELS_RENDERER: same explicit-UV cuboid machinery as the
+	// grindstone above, but with ONE icon per face instead of the grindstone's
+	// north/south-vs-east/west split. The copper lantern, lightning rod and
+	// shelf need per-face icons (e.g. the shelf's boards take the front icon
+	// on their north/east/west faces and the back icon on up/down). The
+	// helpers it reuses (GrindstoneUV, emitGrindstoneFace, rotateGrindstone*,
+	// GS_*) are generic despite the names; the grindstone itself is untouched.
+	// faceIcons are indexed by GS_* (DOWN, UP, NORTH, SOUTH, WEST, EAST).
+	static void renderCopperModelCuboid(
+		Tesselator *t,
+		LevelSource *level,
+		Tile *tile,
+		int blockX, int blockY, int blockZ,
+		float x0, float y0, float z0,
+		float x1, float y1, float z1,
+		Icon *const faceIcons[6],
+		const GrindstoneUV *uvs,
+		bool worldLighting,
+		int quarterTurns,
+		float brightness,
+		float alpha,
+		const int *faceLight = nullptr)
+	{
+		(void)level;
+
+		if (tile == nullptr)
+			return;
+
+		// Where the block's cell sits: its world position in a chunk build,
+		// 0,0,0 for the inventory (callers pass 0,0,0 there).
+		const float ox = static_cast<float>(blockX);
+		const float oy = static_cast<float>(blockY);
+		const float oz = static_cast<float>(blockZ);
+
+		const float shade[6] =
+		{
+			0.5f, // down
+			1.0f, // up
+			0.8f, // north
+			0.8f, // south
+			0.6f, // west
+			0.6f  // east
+		};
+
+		// Does this face of the (unrotated) cuboid lie on the edge of the block
+		// cell? Those faces take the light of the neighbour they face; faces
+		// inside the cell take the block's own light. Sampling the neighbour for
+		// an inset face would leave a lantern beside a wall pitch black.
+		auto onCellEdge =
+			[&](int face) -> bool
+			{
+				const float eps = 0.001f;
+				switch (face)
+				{
+				case GS_DOWN:  return y0 <= eps;
+				case GS_UP:    return y1 >= 1.0f - eps;
+				case GS_NORTH: return z0 <= eps;
+				case GS_SOUTH: return z1 >= 1.0f - eps;
+				case GS_WEST:  return x0 <= eps;
+				case GS_EAST:  return x1 >= 1.0f - eps;
+				}
+				return false;
+			};
+
+		auto setFaceLighting =
+			[&](int face)
+			{
+				// The direction this quad really faces once the model is turned.
+				// Shading and light lookups must use it, not the base-model face.
+				const int facing = rotateGrindstoneFace(face, quarterTurns);
+
+#ifdef GRINDSTONE_DEBUG_MAGENTA
+				tessColor(t, 1.0f, 0.0f, 1.0f, 1.0f);
+				return;
+#endif
+				const float s = shade[facing];
+
+				if (worldLighting && faceLight != nullptr &&
+					SharedConstants::TEXTURE_LIGHTING)
+				{
+					t->tex2(onCellEdge(face) ? faceLight[facing] : faceLight[6]);
+					tessColor(t, s, s, s, alpha);
+				}
+				else
+				{
+					const float c = s * brightness;
+					tessColor(t, c, c, c, alpha);
+				}
+			};
+
+		const bool writeNormal = !worldLighting;
+
+		setFaceLighting(GS_NORTH);
+		emitGrindstoneFace(t, faceIcons[GS_NORTH], GS_NORTH,
+			x0, y0, z0, x1, y1, z1, uvs[GS_NORTH], quarterTurns, ox, oy, oz, writeNormal);
+
+		setFaceLighting(GS_SOUTH);
+		emitGrindstoneFace(t, faceIcons[GS_SOUTH], GS_SOUTH,
+			x0, y0, z0, x1, y1, z1, uvs[GS_SOUTH], quarterTurns, ox, oy, oz, writeNormal);
+
+		setFaceLighting(GS_UP);
+		emitGrindstoneFace(t, faceIcons[GS_UP], GS_UP,
+			x0, y0, z0, x1, y1, z1, uvs[GS_UP], quarterTurns, ox, oy, oz, writeNormal);
+
+		setFaceLighting(GS_DOWN);
+		emitGrindstoneFace(t, faceIcons[GS_DOWN], GS_DOWN,
+			x0, y0, z0, x1, y1, z1, uvs[GS_DOWN], quarterTurns, ox, oy, oz, writeNormal);
+
+		setFaceLighting(GS_WEST);
+		emitGrindstoneFace(t, faceIcons[GS_WEST], GS_WEST,
+			x0, y0, z0, x1, y1, z1, uvs[GS_WEST], quarterTurns, ox, oy, oz, writeNormal);
+
+		setFaceLighting(GS_EAST);
+		emitGrindstoneFace(t, faceIcons[GS_EAST], GS_EAST,
+			x0, y0, z0, x1, y1, z1, uvs[GS_EAST], quarterTurns, ox, oy, oz, writeNormal);
+	}
+
+	// COPPER_MODELS_RENDERER: Java face UVs for the three models, shared by
+	// the world and inventory renderers below (unlike the grindstone, whose
+	// world and inventory tables differ, these models use identical UVs in
+	// both paths). Tables are indexed GS_* (DOWN, UP, NORTH, SOUTH, WEST,
+	// EAST) and hold ICON PIXELS (0-16) into the model's atlas cell.
+	//   * Lantern / rod: the icon IS the official 16x16 texture (frame 1 for
+	//     the lantern), so the values are the Java JSON UVs verbatim.
+	//   * Shelf: the texture is 32x32 and Java UV space is 0-16 = the full
+	//     texture, so 1 UV unit = 2 PNG px. The port's atlas cells are 16x16:
+	//     the FRONT icon is the top-left quadrant (PNG x0-16, y0-16) and the
+	//     BACK icon the top-right quadrant (PNG x16-32, y0-16), so icon px =
+	//     PNG px (front) or PNG px - 16 in x (back).
+	// {0,0,0,0} = the JSON has no such face: emitGrindstoneFace skips it,
+	// which is what keeps coincident faces from z-fighting (cap bottom vs
+	// body top, shaft top vs head bottom, board backs vs back-panel front).
+	static const GrindstoneUV LANTERN_BODY_UV[6] =
+	{
+		{0, 9, 6, 15}, // down  (template_lantern body)
+		{0, 9, 6, 15}, // up
+		{0, 2, 6, 9},  // north
+		{0, 2, 6, 9},  // south
+		{0, 2, 6, 9},  // west
+		{0, 2, 6, 9}   // east
+	};
+
+	static const GrindstoneUV LANTERN_CAP_UV[6] =
+	{
+		{0, 0, 0, 0},   // no down (Java omits it)
+		{1, 10, 5, 14}, // up
+		{1, 0, 5, 2},   // north
+		{1, 0, 5, 2},   // south
+		{1, 0, 5, 2},   // west
+		{1, 0, 5, 2}    // east
+	};
+
+	// LANTERN_CAP_HANGING (template_hanging_lantern.json, cap): same UVs
+	// as the standing cap, PLUS the down face Java gives the hanging cap
+	// ([1,10,5,14]). The down face is coplanar with the hanging body top
+	// (y=8) and interior -- see tesselateCopperLanternInWorld.
+	static const GrindstoneUV LANTERN_CAP_HANGING_UV[6] =
+	{
+		{1, 10, 5, 14}, // down (hanging cap only; standing omits it)
+		{1, 10, 5, 14}, // up
+		{1, 0, 5, 2},   // north
+		{1, 0, 5, 2},   // south
+		{1, 0, 5, 2},   // west
+		{1, 0, 5, 2}    // east
+	};
+
+	// LANTERN_HANGER_A / LANTERN_HANGER_B (template_hanging_lantern.json,
+	// hanger bars): Java UVs verbatim. The bars are flat quads rotated 45
+	// degrees about Y; the port approximates them with 1-px-thick crossed
+	// cuboids, so only the two faces of each bar's plane are modelled and
+	// the rest are omitted ({0,0,0,0}). The u-flips are Java's own
+	// (north/south and west/east faces of one flat quad show mirrored
+	// art). NOTE the bars are NOT copies of each other: bar A is 4 tall
+	// (UV rows 1-4) and bar B is 6 tall (UV rows 6-11, with a 2-row
+	// transparent gap mid-bar, rows 8-9).
+	static const GrindstoneUV LANTERN_HANGER_A_UV[6] =
+	{
+		{0, 0, 0, 0},   // no down
+		{0, 0, 0, 0},   // no up
+		{14, 1, 11, 5}, // north (u flipped, Java [14,1,11,5])
+		{11, 1, 14, 5}, // south (Java [11,1,14,5])
+		{0, 0, 0, 0},   // no west
+		{0, 0, 0, 0}    // no east
+	};
+
+	static const GrindstoneUV LANTERN_HANGER_B_UV[6] =
+	{
+		{0, 0, 0, 0},    // no down
+		{0, 0, 0, 0},    // no up
+		{0, 0, 0, 0},    // no north
+		{0, 0, 0, 0},    // no south
+		{14, 6, 11, 12}, // west (u flipped, Java [14,6,11,12])
+		{11, 6, 14, 12}  // east (Java [11,6,14,12])
+	};
+
+	// LANTERN_CHAIN (hanging-lantern chain segment): side-face UVs for the
+	// [6.5,10,6.5]->[9.5,16,9.5] segment, reusing the copper chain block's
+	// own icon (row 34, cols 4-7), so no new atlas cell is needed. U
+	// 6.5-9.5 is the same slice the chain block's own faces show
+	// (renderNorth: U from tileShapeX0/X1 * 16, chain shape x/z 6.5-9.5,
+	// Tile.cpp:575); V 0-6 is the wrapped continuation of the chain block
+	// above, which shows rows 0-15 -- the chain texture tiles vertically
+	// (official row 15 == row 0), so the segment's top row continues the
+	// block above's bottom row with no seam. Down/up are omitted: both
+	// are coplanar with the cap top (y=10) / the block above (y=16), and
+	// emitting them would z-fight (same convention as the cap's omitted
+	// down face). SUPERSEDES the staging-lantern-chain table (V 0-7 for
+	// the old y 9-16 segment under the STANDING cap): the hanging cap top
+	// is y=10, so the segment is 6 tall, not 7.
+	static const GrindstoneUV LANTERN_CHAIN_UV[6] =
+	{
+		{0, 0, 0, 0},        // no down (coplanar with the cap top)
+		{0, 0, 0, 0},        // no up (coplanar with the block above)
+		{6.5f, 0, 9.5f, 6}, // north
+		{6.5f, 0, 9.5f, 6}, // south
+		{6.5f, 0, 9.5f, 6}, // west
+		{6.5f, 0, 9.5f, 6}  // east
+	};
+
+	static const GrindstoneUV ROD_HEAD_UV[6] =
+	{
+		{0, 0, 4, 4}, // down  (template_lightning_rod head)
+		{4, 4, 0, 0}, // up (reversed in the JSON)
+		{0, 0, 4, 4}, // north
+		{0, 0, 4, 4}, // south
+		{0, 0, 4, 4}, // west
+		{0, 0, 4, 4}  // east
+	};
+
+	static const GrindstoneUV ROD_SHAFT_UV[6] =
+	{
+		{0, 4, 2, 6},  // down
+		{0, 0, 0, 0},  // no up (Java omits it)
+		{0, 4, 2, 16}, // north
+		{0, 4, 2, 16}, // south
+		{0, 4, 2, 16}, // west
+		{0, 4, 2, 16}  // east
+	};
+
+	static const GrindstoneUV SHELF_BODY_UV[6] =
+	{
+		{16, 12, 0, 9}, // down  (template_shelf_body, back panel; back icon)
+		{16, 10, 0, 7}, // up
+		{0, 0, 0, 0},   // no north (Java omits it: the overlay covers the front)
+		{0, 0, 16, 16}, // south
+		{13, 0, 16, 16},// west
+		{0, 0, 3, 16}   // east
+	};
+
+	static const GrindstoneUV SHELF_BOTTOM_UV[6] =
+	{
+		{16, 9, 0, 7},  // down  (bottom board; back icon)
+		{0, 7, 16, 9},  // up    (back icon)
+		{0, 12, 16, 16},// north (front icon)
+		{0, 0, 0, 0},   // no south (Java omits it)
+		{11, 12, 13, 16},// west (front icon)
+		{3, 12, 5, 16}  // east  (front icon)
+	};
+
+	static const GrindstoneUV SHELF_TOP_UV[6] =
+	{
+		{0, 10, 16, 12},// down  (top board; back icon)
+		{16, 12, 0, 10},// up    (back icon)
+		{0, 0, 16, 4},  // north (front icon)
+		{0, 0, 0, 0},   // no south (Java omits it)
+		{11, 0, 13, 4}, // west  (front icon)
+		{3, 0, 5, 4}    // east  (front icon)
+	};
+
+	static const GrindstoneUV SHELF_OVERLAY_UV[6] =
+	{
+		{0, 0, 0, 0},   // down  (unpowered overlay plane; north face only)
+		{0, 0, 0, 0},   // up
+		{0, 4, 16, 12}, // north (front icon: divider pattern, open middle)
+		{0, 0, 0, 0},   // south
+		{0, 0, 0, 0},   // west
+		{0, 0, 0, 0}    // east
+	};
 }
 
 
@@ -830,6 +1176,15 @@ bool TileRenderer::tesselateInWorld( Tile* tt, int x, int y, int z, int forceDat
 	case Tile::SHAPE_THIN_PANE:
 		retVal = tesselateThinPaneInWorld(tt, x, y, z);
 		break;
+	case Tile::SHAPE_END_ROD:
+		retVal = tesselateEndRodInWorld(tt, x, y, z);
+		break;
+	case Tile::SHAPE_CHORUS_PLANT:
+		retVal = tesselateChorusPlantInWorld(tt, x, y, z);
+		break;
+	case Tile::SHAPE_CHORUS_FLOWER:
+		retVal = tesselateChorusFlowerInWorld(tt, x, y, z);
+		break;
 	case Tile::SHAPE_VINE:
 		retVal = tesselateVineInWorld( tt, x, y, z );
 		break;
@@ -872,6 +1227,24 @@ bool TileRenderer::tesselateInWorld( Tile* tt, int x, int y, int z, int forceDat
 		break;
 	case Tile::SHAPE_BAMBOO:
 		retVal = tesselateBambooInWorld(tt, x, y, z);
+		break;
+	case Tile::SHAPE_COPPER_LANTERN:
+		retVal = tesselateCopperLanternInWorld(static_cast<CopperThinTile *>(tt), x, y, z);
+		break;
+	case Tile::SHAPE_IRON_LANTERN:
+		retVal = tesselateIronLanternInWorld(static_cast<CopperThinTile *>(tt), x, y, z);
+		break;
+	case Tile::SHAPE_LIGHTNING_ROD:
+		retVal = tesselateLightningRodInWorld(static_cast<CopperThinTile *>(tt), x, y, z);
+		break;
+	case Tile::SHAPE_COPPER_CHAIN:
+		retVal = tesselateCopperChainInWorld(static_cast<CopperThinTile *>(tt), x, y, z);
+		break;
+	case Tile::SHAPE_IRON_CHAIN:
+		retVal = tesselateIronChainInWorld(static_cast<CopperThinTile *>(tt), x, y, z);
+		break;
+	case Tile::SHAPE_SHELF:
+		retVal = tesselateShelfInWorld(static_cast<ShelfTile *>(tt), x, y, z);
 		break;
 	};
 
@@ -5781,6 +6154,927 @@ void TileRenderer::renderGrindstoneInventory(
 		14.0f / 16.0f, 1.0f, 14.0f / 16.0f);
 }
 
+
+bool TileRenderer::tesselateCopperLanternInWorld(CopperThinTile *tt, int x, int y, int z)
+{
+	if (tt == nullptr)
+		return false;
+
+	Tesselator *t = Tesselator::getInstance();
+
+	// One icon per oxidation state (waxed reuses the unwaxed icon, as in
+	// CopperThinTile::getTexture); every face of both boxes samples it.
+	Icon *icon = getTexture(tt, level, x, y, z, Facing::NORTH);
+	// Block-breaking cracks (LevelRenderer re-tesselates with a fixed
+	// texture): renderNorth et al. substitute it for the face icon, so do
+	// the same here or the cracks would never show on these models.
+	if (hasFixedTexture()) icon = fixedTexture;
+	Icon *faces[6] = { icon, icon, icon, icon, icon, icon };
+
+	const float b = tt->getBrightness(level, x, y, z);
+	const float alpha = 1.0f;
+
+	// Packed sky/block light for the six neighbouring cells (indexed by GS_*)
+	// and, at [6], the block's own cell -- read through the chunk compiler's
+	// light cache like every other tesselator in this file.
+	int faceLight[7];
+	faceLight[GS_DOWN]  = getLightColor(tt, level, x, y - 1, z);
+	faceLight[GS_UP]    = getLightColor(tt, level, x, y + 1, z);
+	faceLight[GS_NORTH] = getLightColor(tt, level, x, y, z - 1);
+	faceLight[GS_SOUTH] = getLightColor(tt, level, x, y, z + 1);
+	faceLight[GS_WEST]  = getLightColor(tt, level, x - 1, y, z);
+	faceLight[GS_EAST]  = getLightColor(tt, level, x + 1, y, z);
+	faceLight[6]        = getLightColor(tt, level, x, y, z);
+
+	// NOTE: tesselateCopperLanternInWorld runs *inside* the chunk compiler's
+	// single begin()/end() pass for the whole chunk section (see
+	// tesselateInWorld above -- none of the other SHAPE_* handlers call
+	// begin()/end() either), so do not call t->begin()/t->end() here: just
+	// append quads into the already-active batch. Vertices submitted here
+	// must be in WORLD coordinates.
+	//
+	// Java models (template_lantern.json / template_hanging_lantern.json,
+	// verified against the official 1.21.9 client jar, SHA-1
+	// ce92fd8d1b2460c41ceda07ae7b3fe863a80d045 -- see
+	// java-1.21.9/RESEARCH.md):
+	//   Standing: body [5,0,5]->[11,7,11] + cap [6,7,6]->[10,9,10] (no
+	//     cap down face) + two 45-degree rotated hanger bars y 9-11.
+	//   Hanging:  body [5,1,5]->[11,8,11] + cap [6,8,6]->[10,10,10]
+	//     (WITH a cap down face, UV [1,10,5,14]) + two UNEQUAL 45-degree
+	//     hanger bars: N/S plane y 11-15 (UV rows 1-4), E/W plane y 10-16
+	//     (UV rows 6-11, with a 2-row transparent gap mid-bar). The
+	//     hanging model contains NO chain element -- a chain above is a
+	//     separate block; the chain segment below is this port's bridge
+	//     from the cap to that block.
+	// There is no hanging state anywhere in the port (CopperThinTile has
+	// no setPlacedBy / neighbour check / hanging bit; updateShape ignores
+	// the level), so hanging is read off the neighbour at render time --
+	// no tile state, no save change, and already-placed lanterns pick it
+	// up as soon as their chunk re-tesselates. Hanging = a copper chain
+	// (tile 2314) or a solid-blocking tile directly above.
+	//   The 45-degree hanger bars cannot be expressed with axis-aligned
+	// cuboids, so they are approximated by two 1-px-thick crossed
+	// cuboids (a + from above, not Java's X): the helper CAN emit
+	// zero-thickness quads (the shelf overlay does), but a flat quad
+	// needs both its faces at the same plane, and 1 px of thickness
+	// keeps the two faces off each other so they cannot z-fight. All
+	// other faces of each bar are omitted ({0,0,0,0}), so edge-on a bar
+	// is invisible, exactly like Java's flat quad.
+	const int aboveId = level->getTile(x, y + 1, z);
+	// neoLegacy - Iron additions (2026-11-22): a lantern hangs from an
+	// iron chain as well as a copper chain -- either chain above counts.
+	// A lantern standing on a solid block below is standing, even with a
+	// solid block or a chain directly above it (1-high gap): rendering it
+	// hanging would mismatch its standing selection box.
+	const bool hanging = (aboveId == Tile::copper_chain_Id ||
+		aboveId == Tile::iron_chain_Id ||
+		level->isSolidBlockingTile(x, y + 1, z)) &&
+		!level->isSolidBlockingTile(x, y - 1, z);
+
+	if (hanging)
+	{
+		// Hanging body: [5,1,5] -> [11,8,11] (exactly +1 Y vs standing;
+		// same UVs as the standing body).
+		renderCopperModelCuboid(
+			t, level, tt, x, y, z,
+			5.0f / 16.0f, 1.0f / 16.0f, 5.0f / 16.0f,
+			11.0f / 16.0f, 8.0f / 16.0f, 11.0f / 16.0f,
+			faces, LANTERN_BODY_UV, true, 0, b, alpha, faceLight);
+
+		// Hanging cap: [6,8,6] -> [10,10,10], WITH the down face Java
+		// gives it (UV [1,10,5,14]). The down face is coplanar with the
+		// body top (y=8) and interior -- the body sits directly below
+		// it -- so it is invisible from every outside viewpoint; it is
+		// emitted only because Java's hanging template has it. If the
+		// cap/body seam flickers in-game, drop it (set the down entry
+		// of LANTERN_CAP_HANGING_UV to {0,0,0,0}); nothing visible
+		// changes.
+		renderCopperModelCuboid(
+			t, level, tt, x, y, z,
+			6.0f / 16.0f, 8.0f / 16.0f, 6.0f / 16.0f,
+			10.0f / 16.0f, 10.0f / 16.0f, 10.0f / 16.0f,
+			faces, LANTERN_CAP_HANGING_UV, true, 0, b, alpha, faceLight);
+
+		// Hanger bar A (N/S plane, Java [6.5,11,8]->[9.5,15,8]): 1-px-
+		// thick crossed cuboid, z 7.5-8.5, sampling the lantern icon's
+		// hanger art cols 11-13, rows 1-4 (solid ends, hollow middle).
+		renderCopperModelCuboid(
+			t, level, tt, x, y, z,
+			6.5f / 16.0f, 11.0f / 16.0f, 7.5f / 16.0f,
+			9.5f / 16.0f, 15.0f / 16.0f, 8.5f / 16.0f,
+			faces, LANTERN_HANGER_A_UV, true, 0, b, alpha, faceLight);
+
+		// Hanger bar B (E/W plane, Java [8,10,6.5]->[8,16,9.5]): 1-px-
+		// thick crossed cuboid, x 7.5-8.5, sampling rows 6-11 -- note
+		// the 2 transparent rows 8-9 mid-bar, i.e. Java's bar B has a
+		// hole in its middle third. Reaches the cell ceiling (y=16).
+		renderCopperModelCuboid(
+			t, level, tt, x, y, z,
+			7.5f / 16.0f, 10.0f / 16.0f, 6.5f / 16.0f,
+			8.5f / 16.0f, 1.0f, 9.5f / 16.0f,
+			faces, LANTERN_HANGER_B_UV, true, 0, b, alpha, faceLight);
+
+		// Chain segment, ONLY when a chain (copper or iron) is above (a solid
+		// ceiling needs none: bar B already reaches it). The hanging
+		// model has no chain element, so this bridges the cap top
+		// (y=10) to the cell top (y=16) in the chain block's own
+		// cross-section (x/z 6.5-9.5, Tile.cpp:575), so a chain placed
+		// above forms one continuous vertical line. For a copper chain the
+		// segment takes the LANTERN's oxidation state (data & 3), matching
+		// the cap it hangs from; for an iron chain above it samples the
+		// single iron icon (iron has no oxidation states). NOTE: the
+		// segment cuboid surrounds the hanger
+		// bars (y 10-16) -- where the chain texture's texels are
+		// transparent the bars show through the segment's faces; judge
+		// in-game whether that reads as chain or clutter.
+		if (aboveId == Tile::copper_chain_Id || aboveId == Tile::iron_chain_Id)
+		{
+			const int data = level->getData(x, y, z);
+			Icon *chainIcon = nullptr;
+			if (aboveId == Tile::iron_chain_Id)
+			{
+				if (Tile::ironChain != nullptr)
+					chainIcon = getTexture(Tile::ironChain, 0, 0);
+			}
+			else if (Tile::copperChain != nullptr)
+				chainIcon = getTexture(Tile::copperChain, 0, data & 3);
+			// Block-breaking cracks: same substitution as the lantern
+			// icon above, or the cracks would never show on the segment.
+			if (hasFixedTexture()) chainIcon = fixedTexture;
+			Icon *chainFaces[6] = { chainIcon, chainIcon, chainIcon, chainIcon, chainIcon, chainIcon };
+
+			// Chain segment: [6.5,10,6.5] -> [9.5,16,9.5]
+			renderCopperModelCuboid(
+				t, level, tt, x, y, z,
+				6.5f / 16.0f, 10.0f / 16.0f, 6.5f / 16.0f,
+				9.5f / 16.0f, 1.0f, 9.5f / 16.0f,
+				chainFaces, LANTERN_CHAIN_UV, true, 0, b, alpha, faceLight);
+		}
+	}
+	else
+	{
+		// Standing body: [5,0,5] -> [11,7,11]
+		renderCopperModelCuboid(
+			t, level, tt, x, y, z,
+			5.0f / 16.0f, 0.0f, 5.0f / 16.0f,
+			11.0f / 16.0f, 7.0f / 16.0f, 11.0f / 16.0f,
+			faces, LANTERN_BODY_UV, true, 0, b, alpha, faceLight);
+
+		// Standing cap: [6,7,6] -> [10,9,10]
+		renderCopperModelCuboid(
+			t, level, tt, x, y, z,
+			6.0f / 16.0f, 7.0f / 16.0f, 6.0f / 16.0f,
+			10.0f / 16.0f, 9.0f / 16.0f, 10.0f / 16.0f,
+			faces, LANTERN_CAP_UV, true, 0, b, alpha, faceLight);
+	}
+
+	// Keep the collision/render bounds valid for the next block (union of
+	// body + cap; matches the tile's shape bounds in Tile.cpp).
+	setShape(5.0f / 16.0f, 0.0f, 5.0f / 16.0f,
+		11.0f / 16.0f, 9.0f / 16.0f, 11.0f / 16.0f);
+
+	return true;
+}
+
+bool TileRenderer::tesselateLightningRodInWorld(CopperThinTile *tt, int x, int y, int z)
+{
+	if (tt == nullptr)
+		return false;
+
+	Tesselator *t = Tesselator::getInstance();
+
+	Icon *icon = getTexture(tt, level, x, y, z, Facing::NORTH);
+	// Block-breaking cracks (LevelRenderer re-tesselates with a fixed
+	// texture): renderNorth et al. substitute it for the face icon, so do
+	// the same here or the cracks would never show on these models.
+	if (hasFixedTexture()) icon = fixedTexture;
+	Icon *faces[6] = { icon, icon, icon, icon, icon, icon };
+
+	const float b = tt->getBrightness(level, x, y, z);
+	const float alpha = 1.0f;
+
+	int faceLight[7];
+	faceLight[GS_DOWN]  = getLightColor(tt, level, x, y - 1, z);
+	faceLight[GS_UP]    = getLightColor(tt, level, x, y + 1, z);
+	faceLight[GS_NORTH] = getLightColor(tt, level, x, y, z - 1);
+	faceLight[GS_SOUTH] = getLightColor(tt, level, x, y, z + 1);
+	faceLight[GS_WEST]  = getLightColor(tt, level, x - 1, y, z);
+	faceLight[GS_EAST]  = getLightColor(tt, level, x + 1, y, z);
+	faceLight[6]        = getLightColor(tt, level, x, y, z);
+
+	// Java model (template_lightning_rod.json): TWO boxes, not one --
+	// head [6,12,6]->[10,16,10] (4-wide square head) + shaft
+	// [7,0,7]->[9,12,9] (2-wide shaft, centred under the head). The old
+	// port rendered ONE 4-wide box (the ctor bounds), which is why the rod
+	// read as a thick column instead of a thin shaft with a head.
+
+	// Head: [6,12,6] -> [10,16,10]
+	renderCopperModelCuboid(
+		t, level, tt, x, y, z,
+		6.0f / 16.0f, 12.0f / 16.0f, 6.0f / 16.0f,
+		10.0f / 16.0f, 1.0f, 10.0f / 16.0f,
+		faces, ROD_HEAD_UV, true, 0, b, alpha, faceLight);
+
+	// Shaft: [7,0,7] -> [9,12,9]
+	renderCopperModelCuboid(
+		t, level, tt, x, y, z,
+		7.0f / 16.0f, 0.0f, 7.0f / 16.0f,
+		9.0f / 16.0f, 12.0f / 16.0f, 9.0f / 16.0f,
+		faces, ROD_SHAFT_UV, true, 0, b, alpha, faceLight);
+
+	// Keep the collision/render bounds valid for the next block (union of
+	// head + shaft; matches the tile's shape bounds in Tile.cpp).
+	setShape(6.0f / 16.0f, 0.0f, 6.0f / 16.0f,
+		10.0f / 16.0f, 1.0f, 10.0f / 16.0f);
+
+	return true;
+}
+
+bool TileRenderer::tesselateCopperChainInWorld(CopperThinTile *tt, int x, int y, int z)
+{
+	if (tt == nullptr)
+		return false;
+
+	Tesselator *t = Tesselator::getInstance();
+
+	// One icon per oxidation state (waxed reuses the unwaxed icon, as in
+	// CopperThinTile::getTexture); both planes sample it.
+	Icon *icon = getTexture(tt, level, x, y, z, Facing::NORTH);
+	// Block-breaking cracks (LevelRenderer re-tesselates with a fixed
+	// texture): renderNorth et al. substitute it for the face icon, so do
+	// the same here or the cracks would never show on these models.
+	if (hasFixedTexture()) icon = fixedTexture;
+
+	const float b = tt->getBrightness(level, x, y, z);
+	const float alpha = 1.0f;
+
+	// Packed sky/block light for the six neighbouring cells (indexed by GS_*)
+	// and, at [6], the block's own cell -- read through the chunk compiler's
+	// light cache like every other tesselator in this file.
+	int faceLight[7];
+	faceLight[GS_DOWN]  = getLightColor(tt, level, x, y - 1, z);
+	faceLight[GS_UP]    = getLightColor(tt, level, x, y + 1, z);
+	faceLight[GS_NORTH] = getLightColor(tt, level, x, y, z - 1);
+	faceLight[GS_SOUTH] = getLightColor(tt, level, x, y, z + 1);
+	faceLight[GS_WEST]  = getLightColor(tt, level, x - 1, y, z);
+	faceLight[GS_EAST]  = getLightColor(tt, level, x + 1, y, z);
+	faceLight[6]        = getLightColor(tt, level, x, y, z);
+
+	// NOTE: tesselateCopperChainInWorld runs *inside* the chunk compiler's
+	// single begin()/end() pass for the whole chunk section (see
+	// tesselateInWorld above -- none of the other SHAPE_* handlers call
+	// begin()/end() either), so do not call t->begin()/t->end() here: just
+	// append quads into the already-active batch. Vertices submitted here
+	// must be in WORLD coordinates.
+	//
+	// Java model (template_chain.json, official 1.21.9): two full-height
+	// (y 0-16), 3-wide, zero-thick flat quads, rotated 45 degrees about Y
+	// through [8,8,8], shade:false. Plane A (the N/S plane, x 6.5-9.5 at
+	// z=8) samples texture cols 0-2; plane B (the E/W plane, z 6.5-9.5 at
+	// x=8) samples cols 3-5. The square links are painted: bars at texture
+	// rows 1,3,6,9,12,14, with the two planes' side rails offset ~3 rows so
+	// the links interleave. There are NO connector-rod elements.
+	// Rotation: a 1.5 px half-width rotated 45 degrees spans
+	// 1.5 * cos(45) = 1.0607 px along each axis, so the diagonal endpoints
+	// sit at 8 +/- 1.0607 px, i.e. 0.5 +/- 0.0663 in block units -- INSIDE
+	// the tile's 6.5-9.5 shape bounds (Tile.cpp:575), which are kept as the
+	// selection/collision box.
+	//
+	// ATLAS NOTE (no new art needed): the atlas cells (row 34, cols 4-7)
+	// already hold the Java link art PIXEL-EXACT for all four oxidation
+	// states, but SHIFTED +5 px in x: Java strip A (cols 0-2) lives at atlas
+	// cols 5-7, strip B (cols 3-5) at cols 8-10, cols 0-4 and 11-15 empty
+	// (verified with PIL against the 1.21.9 PNGs -- see FIX-NOTES.md). The
+	// shift is a leftover of the old solid-column renderer, which sampled
+	// the icon's middle (U 6.5-9.5). So the planes sample icon pixels 5-8
+	// (A) and 8-11 (B), NOT Java-verbatim 0-3 / 3-6 -- sampling 0-3 would
+	// hit transparent pixels and the chain would vanish. Do NOT "fix" the
+	// UVs to 0-3/3-6 without also redrawing the atlas cells.
+	//
+	// Lighting: Java shade:false, so the chain takes ONE uniform light
+	// value (its own cell, like tesselateCrossTexture) instead of the
+	// per-face shading renderCopperModelCuboid applies to the lantern/rod.
+	if (SharedConstants::TEXTURE_LIGHTING)
+	{
+		t->tex2(faceLight[6]);
+		tessColor(t, 1.0f, 1.0f, 1.0f, alpha);
+	}
+	else
+	{
+		tessColor(t, b, b, b, alpha);
+	}
+
+	const float ox = static_cast<float>(x);
+	const float oy = static_cast<float>(y);
+	const float oz = static_cast<float>(z);
+
+	const float d = 1.5f / 16.0f * 0.70710678f; // 1.5 px half-width * cos(45)
+	const float lo = 0.5f - d; // 0.4337 (6.939 px)
+	const float hi = 0.5f + d; // 0.5663 (9.061 px)
+
+	// Plane A: Java N/S plane, diagonal lo,lo -> hi,hi; atlas strip 5-8.
+	emitCopperChainPlane(t, icon, 5.0f, 8.0f, lo, lo, hi, hi, ox, oy, oz, false);
+	// Plane B: Java E/W plane, diagonal hi,lo -> lo,hi; atlas strip 8-11.
+	emitCopperChainPlane(t, icon, 8.0f, 11.0f, hi, lo, lo, hi, ox, oy, oz, false);
+
+	// Keep the collision/render bounds valid for the next block (matches
+	// the tile's shape bounds in Tile.cpp).
+	setShape(6.5f / 16.0f, 0.0f, 6.5f / 16.0f,
+		9.5f / 16.0f, 1.0f, 9.5f / 16.0f);
+
+	return true;
+}
+
+bool TileRenderer::tesselateShelfInWorld(ShelfTile *tt, int x, int y, int z)
+{
+	if (tt == nullptr)
+		return false;
+
+	Tesselator *t = Tesselator::getInstance();
+
+	int data = level->getData(x, y, z);
+	Icon *front = getTextureOrMissing(tt->getFrontIcon(data));
+	Icon *back = getTextureOrMissing(tt->getBackIcon(data));
+	// Block-breaking cracks: see the lantern/rod functions above.
+	if (hasFixedTexture()) front = back = fixedTexture;
+
+	// The base model faces north (front plane z=11/16, back panel z=13-16);
+	// turn it to the shelf's facing, which lives in the ShelfTileEntity
+	// (Facing::NORTH=2, SOUTH=3, WEST=4, EAST=5 -- the same values
+	// ShelfTile::updateShape uses). No TE yet (freshly placed) means NORTH,
+	// the same default updateShape() uses.
+	int quarterTurns = 0;
+	std::shared_ptr<ShelfTileEntity> shelf =
+		std::dynamic_pointer_cast<ShelfTileEntity>(level->getTileEntity(x, y, z));
+	if (shelf != nullptr)
+	{
+		switch (shelf->getFacing())
+		{
+		case Facing::EAST:  quarterTurns = 1; break;
+		case Facing::SOUTH: quarterTurns = 2; break;
+		case Facing::WEST:  quarterTurns = 3; break;
+		default:            quarterTurns = 0; break; // NORTH
+		}
+	}
+
+	const float b = tt->getBrightness(level, x, y, z);
+	const float alpha = 1.0f;
+
+	int faceLight[7];
+	faceLight[GS_DOWN]  = getLightColor(tt, level, x, y - 1, z);
+	faceLight[GS_UP]    = getLightColor(tt, level, x, y + 1, z);
+	faceLight[GS_NORTH] = getLightColor(tt, level, x, y, z - 1);
+	faceLight[GS_SOUTH] = getLightColor(tt, level, x, y, z + 1);
+	faceLight[GS_WEST]  = getLightColor(tt, level, x - 1, y, z);
+	faceLight[GS_EAST]  = getLightColor(tt, level, x + 1, y, z);
+	faceLight[6]        = getLightColor(tt, level, x, y, z);
+
+	// Java model (template_shelf_body.json + template_shelf_unpowered.json):
+	// the shelf is NOT a solid slab. It is a back panel, two boards, and an
+	// overlay plane, with the middle open -- which is why the old single-slab
+	// render looked like a flat wooden block from the side and top. Per-face
+	// icons, GS order {DOWN, UP, NORTH, SOUTH, WEST, EAST}: the back panel
+	// takes the BACK icon on every modelled face; the boards take the FRONT
+	// icon on north/east/west and the BACK icon on up/down; the overlay
+	// takes the FRONT icon (only its north face is modelled).
+	Icon *bodyFaces[6] = { back, back, back, back, back, back };
+	Icon *bottomFaces[6] = { back, back, front, front, front, front };
+	Icon *topFaces[6] = { back, back, front, front, front, front };
+	Icon *overlayFaces[6] = { front, front, front, front, front, front };
+
+	// Back panel: [0,0,13] -> [16,16,16]
+	renderCopperModelCuboid(
+		t, level, tt, x, y, z,
+		0.0f, 0.0f, 13.0f / 16.0f,
+		1.0f, 1.0f, 1.0f,
+		bodyFaces, SHELF_BODY_UV, true, quarterTurns, b, alpha, faceLight);
+
+	// Bottom board: [0,0,11] -> [16,4,13]
+	renderCopperModelCuboid(
+		t, level, tt, x, y, z,
+		0.0f, 0.0f, 11.0f / 16.0f,
+		1.0f, 4.0f / 16.0f, 13.0f / 16.0f,
+		bottomFaces, SHELF_BOTTOM_UV, true, quarterTurns, b, alpha, faceLight);
+
+	// Top board: [0,12,11] -> [16,16,13]
+	renderCopperModelCuboid(
+		t, level, tt, x, y, z,
+		0.0f, 12.0f / 16.0f, 11.0f / 16.0f,
+		1.0f, 1.0f, 13.0f / 16.0f,
+		topFaces, SHELF_TOP_UV, true, quarterTurns, b, alpha, faceLight);
+
+	// Unpowered overlay plane: [0,4,13] -> [16,12,13] (zero-depth; only the
+	// north face is modelled, like the JSON -- it is the divider pattern in
+	// the open middle of the front view). The powered side_chain overlays
+	// (left/centre/right/unconnected) are NOT modelled: the port has no
+	// powered state for the shelf.
+	renderCopperModelCuboid(
+		t, level, tt, x, y, z,
+		0.0f, 4.0f / 16.0f, 13.0f / 16.0f,
+		1.0f, 12.0f / 16.0f, 13.0f / 16.0f,
+		overlayFaces, SHELF_OVERLAY_UV, true, quarterTurns, b, alpha, faceLight);
+
+	// Keep the collision/render bounds valid for the next block. The union
+	// of the four pieces is the old single slab; updateShape() already set
+	// the facing-dependent slab on the tile, so restore it here.
+	setShape(tt);
+
+	return true;
+}
+
+void TileRenderer::renderCopperLanternInventory(CopperThinTile *tt, int data, float brightness, float alpha)
+{
+	if (tt == nullptr)
+		return;
+
+	Tesselator *t = Tesselator::getInstance();
+
+	Icon *icon = getTexture(tt, Facing::NORTH, data);
+	Icon *faces[6] = { icon, icon, icon, icon, icon, icon };
+
+	// Inventory items use the base (north-facing) JSON model. The inventory
+	// caller has already applied the standard -0.5 model translation, so
+	// this method emits the model in [0,1] coordinates.
+	t->tex2(0xf000f);
+	t->begin();
+
+	renderCopperModelCuboid(
+		t, nullptr, tt, 0, 0, 0,
+		5.0f / 16.0f, 0.0f, 5.0f / 16.0f,
+		11.0f / 16.0f, 7.0f / 16.0f, 11.0f / 16.0f,
+		faces, LANTERN_BODY_UV, false, 0, brightness, alpha);
+
+	renderCopperModelCuboid(
+		t, nullptr, tt, 0, 0, 0,
+		6.0f / 16.0f, 7.0f / 16.0f, 6.0f / 16.0f,
+		10.0f / 16.0f, 9.0f / 16.0f, 10.0f / 16.0f,
+		faces, LANTERN_CAP_UV, false, 0, brightness, alpha);
+
+	t->end();
+	setShape(5.0f / 16.0f, 0.0f, 5.0f / 16.0f,
+		11.0f / 16.0f, 9.0f / 16.0f, 11.0f / 16.0f);
+}
+
+void TileRenderer::renderLightningRodInventory(CopperThinTile *tt, int data, float brightness, float alpha)
+{
+	if (tt == nullptr)
+		return;
+
+	Tesselator *t = Tesselator::getInstance();
+
+	Icon *icon = getTexture(tt, Facing::NORTH, data);
+	Icon *faces[6] = { icon, icon, icon, icon, icon, icon };
+
+	t->tex2(0xf000f);
+	t->begin();
+
+	renderCopperModelCuboid(
+		t, nullptr, tt, 0, 0, 0,
+		6.0f / 16.0f, 12.0f / 16.0f, 6.0f / 16.0f,
+		10.0f / 16.0f, 1.0f, 10.0f / 16.0f,
+		faces, ROD_HEAD_UV, false, 0, brightness, alpha);
+
+	renderCopperModelCuboid(
+		t, nullptr, tt, 0, 0, 0,
+		7.0f / 16.0f, 0.0f, 7.0f / 16.0f,
+		9.0f / 16.0f, 12.0f / 16.0f, 9.0f / 16.0f,
+		faces, ROD_SHAFT_UV, false, 0, brightness, alpha);
+
+	t->end();
+	setShape(6.0f / 16.0f, 0.0f, 6.0f / 16.0f,
+		10.0f / 16.0f, 1.0f, 10.0f / 16.0f);
+}
+
+void TileRenderer::renderCopperChainInventory(CopperThinTile *tt, int data, float brightness, float alpha)
+{
+	if (tt == nullptr)
+		return;
+
+	Tesselator *t = Tesselator::getInstance();
+
+	Icon *icon = getTexture(tt, Facing::NORTH, data);
+
+	// Inventory items use the base (north-facing) JSON model. The inventory
+	// caller has already applied the standard -0.5 model translation, so
+	// this method emits the model in [0,1] coordinates.
+	t->tex2(0xf000f);
+	t->begin();
+
+	// Java shade:false: uniform brightness, no per-face shading (unlike the
+	// lantern/rod inventory paths, which shade each cuboid face).
+	tessColor(t, brightness, brightness, brightness, alpha);
+
+	const float d = 1.5f / 16.0f * 0.70710678f; // 1.5 px half-width * cos(45)
+	const float lo = 0.5f - d;
+	const float hi = 0.5f + d;
+
+	// Same planes, strips and winding as tesselateCopperChainInWorld, with
+	// normals (the inventory/hand path lights with fixed-function normals).
+	emitCopperChainPlane(t, icon, 5.0f, 8.0f, lo, lo, hi, hi, 0.0f, 0.0f, 0.0f, true);
+	emitCopperChainPlane(t, icon, 8.0f, 11.0f, hi, lo, lo, hi, 0.0f, 0.0f, 0.0f, true);
+
+	t->end();
+	setShape(6.5f / 16.0f, 0.0f, 6.5f / 16.0f,
+		9.5f / 16.0f, 1.0f, 9.5f / 16.0f);
+}
+
+bool TileRenderer::tesselateIronLanternInWorld(CopperThinTile *tt, int x, int y, int z)
+{
+	if (tt == nullptr)
+		return false;
+
+	Tesselator *t = Tesselator::getInstance();
+
+	// One icon, no oxidation states (IronThinTile::getTexture returns the
+	// single iron icon whatever the data bits are); every face of both
+	// boxes samples it.
+	Icon *icon = getTexture(tt, level, x, y, z, Facing::NORTH);
+	// Block-breaking cracks (LevelRenderer re-tesselates with a fixed
+	// texture): renderNorth et al. substitute it for the face icon, so do
+	// the same here or the cracks would never show on these models.
+	if (hasFixedTexture()) icon = fixedTexture;
+	Icon *faces[6] = { icon, icon, icon, icon, icon, icon };
+
+	const float b = tt->getBrightness(level, x, y, z);
+	const float alpha = 1.0f;
+
+	// Packed sky/block light for the six neighbouring cells (indexed by GS_*)
+	// and, at [6], the block's own cell -- read through the chunk compiler's
+	// light cache like every other tesselator in this file.
+	int faceLight[7];
+	faceLight[GS_DOWN]  = getLightColor(tt, level, x, y - 1, z);
+	faceLight[GS_UP]    = getLightColor(tt, level, x, y + 1, z);
+	faceLight[GS_NORTH] = getLightColor(tt, level, x, y, z - 1);
+	faceLight[GS_SOUTH] = getLightColor(tt, level, x, y, z + 1);
+	faceLight[GS_WEST]  = getLightColor(tt, level, x - 1, y, z);
+	faceLight[GS_EAST]  = getLightColor(tt, level, x + 1, y, z);
+	faceLight[6]        = getLightColor(tt, level, x, y, z);
+
+	// NOTE: tesselateIronLanternInWorld runs *inside* the chunk compiler's
+	// single begin()/end() pass for the whole chunk section (see
+	// tesselateInWorld above -- none of the other SHAPE_* handlers call
+	// begin()/end() either), so do not call t->begin()/t->end() here: just
+	// append quads into the already-active batch. Vertices submitted here
+	// must be in WORLD coordinates.
+	//
+	// Java models (template_lantern.json / template_hanging_lantern.json):
+	// geometry identical to the copper lantern's; the iron lantern
+	// texture's layout was verified pixel-identical to the copper
+	// lantern's against mcasset.cloud 26.3 -- see
+	// staging-iron-additions/FIX-NOTES.md.
+	//   Standing: body [5,0,5]->[11,7,11] + cap [6,7,6]->[10,9,10] (no
+	//     cap down face) + two 45-degree rotated hanger bars y 9-11.
+	//   Hanging:  body [5,1,5]->[11,8,11] + cap [6,8,6]->[10,10,10]
+	//     (WITH a cap down face, UV [1,10,5,14]) + two UNEQUAL 45-degree
+	//     hanger bars: N/S plane y 11-15 (UV rows 1-4), E/W plane y 10-16
+	//     (UV rows 6-11, with a 2-row transparent gap mid-bar). The
+	//     hanging model contains NO chain element -- a chain above is a
+	//     separate block; the chain segment below is this port's bridge
+	//     from the cap to that block.
+	// There is no hanging state anywhere in the port (IronThinTile has
+	// no setPlacedBy / neighbour check / hanging bit; updateShape ignores
+	// the level), so hanging is read off the neighbour at render time --
+	// no tile state, no save change, and already-placed lanterns pick it
+	// up as soon as their chunk re-tesselates. Hanging = an iron chain
+	// (tile 2330) or a copper chain (tile 2314) or a solid-blocking tile
+	// directly above.
+	//   The 45-degree hanger bars cannot be expressed with axis-aligned
+	// cuboids, so they are approximated by two 1-px-thick crossed
+	// cuboids (a + from above, not Java's X): the helper CAN emit
+	// zero-thickness quads (the shelf overlay does), but a flat quad
+	// needs both its faces at the same plane, and 1 px of thickness
+	// keeps the two faces off each other so they cannot z-fight. All
+	// other faces of each bar are omitted ({0,0,0,0}), so edge-on a bar
+	// is invisible, exactly like Java's flat quad.
+	const int aboveId = level->getTile(x, y + 1, z);
+	// A lantern standing on a solid block below is standing, even with a
+	// solid block or a chain directly above it (1-high gap): rendering it
+	// hanging would mismatch its standing selection box.
+	const bool hanging = (aboveId == Tile::iron_chain_Id ||
+		aboveId == Tile::copper_chain_Id ||
+		level->isSolidBlockingTile(x, y + 1, z)) &&
+		!level->isSolidBlockingTile(x, y - 1, z);
+
+	if (hanging)
+	{
+		// Hanging body: [5,1,5] -> [11,8,11] (exactly +1 Y vs standing;
+		// same UVs as the standing body).
+		renderCopperModelCuboid(
+			t, level, tt, x, y, z,
+			5.0f / 16.0f, 1.0f / 16.0f, 5.0f / 16.0f,
+			11.0f / 16.0f, 8.0f / 16.0f, 11.0f / 16.0f,
+			faces, LANTERN_BODY_UV, true, 0, b, alpha, faceLight);
+
+		// Hanging cap: [6,8,6] -> [10,10,10], WITH the down face Java
+		// gives it (UV [1,10,5,14]). The down face is coplanar with the
+		// body top (y=8) and interior -- the body sits directly below
+		// it -- so it is invisible from every outside viewpoint; it is
+		// emitted only because Java's hanging template has it. If the
+		// cap/body seam flickers in-game, drop it (set the down entry
+		// of LANTERN_CAP_HANGING_UV to {0,0,0,0}); nothing visible
+		// changes.
+		renderCopperModelCuboid(
+			t, level, tt, x, y, z,
+			6.0f / 16.0f, 8.0f / 16.0f, 6.0f / 16.0f,
+			10.0f / 16.0f, 10.0f / 16.0f, 10.0f / 16.0f,
+			faces, LANTERN_CAP_HANGING_UV, true, 0, b, alpha, faceLight);
+
+		// Hanger bar A (N/S plane, Java [6.5,11,8]->[9.5,15,8]): 1-px-
+		// thick crossed cuboid, z 7.5-8.5, sampling the lantern icon's
+		// hanger art cols 11-13, rows 1-4 (solid ends, hollow middle).
+		renderCopperModelCuboid(
+			t, level, tt, x, y, z,
+			6.5f / 16.0f, 11.0f / 16.0f, 7.5f / 16.0f,
+			9.5f / 16.0f, 15.0f / 16.0f, 8.5f / 16.0f,
+			faces, LANTERN_HANGER_A_UV, true, 0, b, alpha, faceLight);
+
+		// Hanger bar B (E/W plane, Java [8,10,6.5]->[8,16,9.5]): 1-px-
+		// thick crossed cuboid, x 7.5-8.5, sampling rows 6-11 -- note
+		// the 2 transparent rows 8-9 mid-bar, i.e. Java's bar B has a
+		// hole in its middle third. Reaches the cell ceiling (y=16).
+		renderCopperModelCuboid(
+			t, level, tt, x, y, z,
+			7.5f / 16.0f, 10.0f / 16.0f, 6.5f / 16.0f,
+			8.5f / 16.0f, 1.0f, 9.5f / 16.0f,
+			faces, LANTERN_HANGER_B_UV, true, 0, b, alpha, faceLight);
+
+		// Chain segment, ONLY when a chain (iron or copper) is above (a
+		// solid ceiling needs none: bar B already reaches it). The hanging
+		// model has no chain element, so this bridges the cap top
+		// (y=10) to the cell top (y=16) in the chain block's own
+		// cross-section (x/z 6.5-9.5, Tile.cpp:575), so a chain placed
+		// above forms one continuous vertical line. The iron lantern has
+		// no oxidation state, so the segment samples the CHAIN above:
+		// the single iron icon for an iron chain, the copper chain's own
+		// oxidation state (its data & 3) for a copper chain. LANTERN_CHAIN_UV
+		// is reused as-is: the iron chain atlas cell carries the same +5 px
+		// shift as the copper one. NOTE: the segment cuboid surrounds the hanger
+		// bars (y 10-16) -- where the chain texture's texels are
+		// transparent the bars show through the segment's faces; judge
+		// in-game whether that reads as chain or clutter.
+		if (aboveId == Tile::iron_chain_Id || aboveId == Tile::copper_chain_Id)
+		{
+			Icon *chainIcon = nullptr;
+			if (aboveId == Tile::iron_chain_Id)
+			{
+				if (Tile::ironChain != nullptr)
+					chainIcon = getTexture(Tile::ironChain, 0, 0);
+			}
+			else if (Tile::copperChain != nullptr)
+				chainIcon = getTexture(Tile::copperChain, 0, level->getData(x, y + 1, z) & 3);
+			// Block-breaking cracks: same substitution as the lantern
+			// icon above, or the cracks would never show on the segment.
+			if (hasFixedTexture()) chainIcon = fixedTexture;
+			Icon *chainFaces[6] = { chainIcon, chainIcon, chainIcon, chainIcon, chainIcon, chainIcon };
+
+			// Chain segment: [6.5,10,6.5] -> [9.5,16,9.5]
+			renderCopperModelCuboid(
+				t, level, tt, x, y, z,
+				6.5f / 16.0f, 10.0f / 16.0f, 6.5f / 16.0f,
+				9.5f / 16.0f, 1.0f, 9.5f / 16.0f,
+				chainFaces, LANTERN_CHAIN_UV, true, 0, b, alpha, faceLight);
+		}
+	}
+	else
+	{
+		// Standing body: [5,0,5] -> [11,7,11]
+		renderCopperModelCuboid(
+			t, level, tt, x, y, z,
+			5.0f / 16.0f, 0.0f, 5.0f / 16.0f,
+			11.0f / 16.0f, 7.0f / 16.0f, 11.0f / 16.0f,
+			faces, LANTERN_BODY_UV, true, 0, b, alpha, faceLight);
+
+		// Standing cap: [6,7,6] -> [10,9,10]
+		renderCopperModelCuboid(
+			t, level, tt, x, y, z,
+			6.0f / 16.0f, 7.0f / 16.0f, 6.0f / 16.0f,
+			10.0f / 16.0f, 9.0f / 16.0f, 10.0f / 16.0f,
+			faces, LANTERN_CAP_UV, true, 0, b, alpha, faceLight);
+	}
+
+	// Keep the collision/render bounds valid for the next block (union of
+	// body + cap; matches the tile's shape bounds in Tile.cpp).
+	setShape(5.0f / 16.0f, 0.0f, 5.0f / 16.0f,
+		11.0f / 16.0f, 9.0f / 16.0f, 11.0f / 16.0f);
+
+	return true;
+}
+
+
+bool TileRenderer::tesselateIronChainInWorld(CopperThinTile *tt, int x, int y, int z)
+{
+	if (tt == nullptr)
+		return false;
+
+	Tesselator *t = Tesselator::getInstance();
+
+	// One icon, no oxidation states (IronThinTile::getTexture returns the
+	// single iron icon); both planes sample it.
+	Icon *icon = getTexture(tt, level, x, y, z, Facing::NORTH);
+	// Block-breaking cracks (LevelRenderer re-tesselates with a fixed
+	// texture): renderNorth et al. substitute it for the face icon, so do
+	// the same here or the cracks would never show on these models.
+	if (hasFixedTexture()) icon = fixedTexture;
+
+	const float b = tt->getBrightness(level, x, y, z);
+	const float alpha = 1.0f;
+
+	// Packed sky/block light for the six neighbouring cells (indexed by GS_*)
+	// and, at [6], the block's own cell -- read through the chunk compiler's
+	// light cache like every other tesselator in this file.
+	int faceLight[7];
+	faceLight[GS_DOWN]  = getLightColor(tt, level, x, y - 1, z);
+	faceLight[GS_UP]    = getLightColor(tt, level, x, y + 1, z);
+	faceLight[GS_NORTH] = getLightColor(tt, level, x, y, z - 1);
+	faceLight[GS_SOUTH] = getLightColor(tt, level, x, y, z + 1);
+	faceLight[GS_WEST]  = getLightColor(tt, level, x - 1, y, z);
+	faceLight[GS_EAST]  = getLightColor(tt, level, x + 1, y, z);
+	faceLight[6]        = getLightColor(tt, level, x, y, z);
+
+	// NOTE: tesselateIronChainInWorld runs *inside* the chunk compiler's
+	// single begin()/end() pass for the whole chunk section (see
+	// tesselateInWorld above -- none of the other SHAPE_* handlers call
+	// begin()/end() either), so do not call t->begin()/t->end() here: just
+	// append quads into the already-active batch. Vertices submitted here
+	// must be in WORLD coordinates.
+	//
+	// Java model (template_iron_chain.json, official 26.3 -- same geometry
+	// as the copper chain's template_chain.json): two full-height
+	// (y 0-16), 3-wide, zero-thick flat quads, rotated 45 degrees about Y
+	// through [8,8,8], shade:false. Plane A (the N/S plane, x 6.5-9.5 at
+	// z=8) samples texture cols 0-2; plane B (the E/W plane, z 6.5-9.5 at
+	// x=8) samples cols 3-5. The square links are painted: bars at texture
+	// rows 1,3,6,9,12,14, with the two planes' side rails offset ~3 rows so
+	// the links interleave. There are NO connector-rod elements.
+	// Rotation: a 1.5 px half-width rotated 45 degrees spans
+	// 1.5 * cos(45) = 1.0607 px along each axis, so the diagonal endpoints
+	// sit at 8 +/- 1.0607 px, i.e. 0.5 +/- 0.0663 in block units -- INSIDE
+	// the tile's 6.5-9.5 shape bounds (Tile.cpp:575), which are kept as the
+	// selection/collision box.
+	//
+	// ATLAS NOTE: the atlas cell (row 38, col 0) holds the Java link art
+	// PIXEL-EXACT, SHIFTED +5 px in x exactly like the copper cells (row
+	// 34, cols 4-7): Java strip A (cols 0-2) lives at atlas cols 5-7,
+	// strip B (cols 3-5) at cols 8-10, cols 0-4 and 11-15 empty (verified
+	// with PIL against the 26.3 PNGs -- see FIX-NOTES.md). The shift is
+	// copied from the copper cells so this tesselator reuses the copper
+	// UVs verbatim. So the planes sample icon pixels 5-8
+	// (A) and 8-11 (B), NOT Java-verbatim 0-3 / 3-6 -- sampling 0-3 would
+	// hit transparent pixels and the chain would vanish. Do NOT "fix" the
+	// UVs to 0-3/3-6 without also redrawing the atlas cells.
+	//
+	// Lighting: Java shade:false, so the chain takes ONE uniform light
+	// value (its own cell, like tesselateCrossTexture) instead of the
+	// per-face shading renderCopperModelCuboid applies to the lantern/rod.
+	if (SharedConstants::TEXTURE_LIGHTING)
+	{
+		t->tex2(faceLight[6]);
+		tessColor(t, 1.0f, 1.0f, 1.0f, alpha);
+	}
+	else
+	{
+		tessColor(t, b, b, b, alpha);
+	}
+
+	const float ox = static_cast<float>(x);
+	const float oy = static_cast<float>(y);
+	const float oz = static_cast<float>(z);
+
+	const float d = 1.5f / 16.0f * 0.70710678f; // 1.5 px half-width * cos(45)
+	const float lo = 0.5f - d; // 0.4337 (6.939 px)
+	const float hi = 0.5f + d; // 0.5663 (9.061 px)
+
+	// Plane A: Java N/S plane, diagonal lo,lo -> hi,hi; atlas strip 5-8.
+	emitCopperChainPlane(t, icon, 5.0f, 8.0f, lo, lo, hi, hi, ox, oy, oz, false);
+	// Plane B: Java E/W plane, diagonal hi,lo -> lo,hi; atlas strip 8-11.
+	emitCopperChainPlane(t, icon, 8.0f, 11.0f, hi, lo, lo, hi, ox, oy, oz, false);
+
+	// Keep the collision/render bounds valid for the next block (matches
+	// the tile's shape bounds in Tile.cpp).
+	setShape(6.5f / 16.0f, 0.0f, 6.5f / 16.0f,
+		9.5f / 16.0f, 1.0f, 9.5f / 16.0f);
+
+	return true;
+}
+
+
+void TileRenderer::renderIronLanternInventory(CopperThinTile *tt, int data, float brightness, float alpha)
+{
+	if (tt == nullptr)
+		return;
+
+	Tesselator *t = Tesselator::getInstance();
+
+	Icon *icon = getTexture(tt, Facing::NORTH, data);
+	Icon *faces[6] = { icon, icon, icon, icon, icon, icon };
+
+	// Inventory items use the base (north-facing) JSON model. The inventory
+	// caller has already applied the standard -0.5 model translation, so
+	// this method emits the model in [0,1] coordinates.
+	t->tex2(0xf000f);
+	t->begin();
+
+	renderCopperModelCuboid(
+		t, nullptr, tt, 0, 0, 0,
+		5.0f / 16.0f, 0.0f, 5.0f / 16.0f,
+		11.0f / 16.0f, 7.0f / 16.0f, 11.0f / 16.0f,
+		faces, LANTERN_BODY_UV, false, 0, brightness, alpha);
+
+	renderCopperModelCuboid(
+		t, nullptr, tt, 0, 0, 0,
+		6.0f / 16.0f, 7.0f / 16.0f, 6.0f / 16.0f,
+		10.0f / 16.0f, 9.0f / 16.0f, 10.0f / 16.0f,
+		faces, LANTERN_CAP_UV, false, 0, brightness, alpha);
+
+	t->end();
+	setShape(5.0f / 16.0f, 0.0f, 5.0f / 16.0f,
+		11.0f / 16.0f, 9.0f / 16.0f, 11.0f / 16.0f);
+}
+
+
+void TileRenderer::renderIronChainInventory(CopperThinTile *tt, int data, float brightness, float alpha)
+{
+	if (tt == nullptr)
+		return;
+
+	Tesselator *t = Tesselator::getInstance();
+
+	Icon *icon = getTexture(tt, Facing::NORTH, data);
+
+	// Inventory items use the base (north-facing) JSON model. The inventory
+	// caller has already applied the standard -0.5 model translation, so
+	// this method emits the model in [0,1] coordinates.
+	t->tex2(0xf000f);
+	t->begin();
+
+	// Java shade:false: uniform brightness, no per-face shading (unlike the
+	// lantern/rod inventory paths, which shade each cuboid face).
+	tessColor(t, brightness, brightness, brightness, alpha);
+
+	const float d = 1.5f / 16.0f * 0.70710678f; // 1.5 px half-width * cos(45)
+	const float lo = 0.5f - d;
+	const float hi = 0.5f + d;
+
+	// Same planes, strips and winding as tesselateIronChainInWorld, with
+	// normals (the inventory/hand path lights with fixed-function normals).
+	emitCopperChainPlane(t, icon, 5.0f, 8.0f, lo, lo, hi, hi, 0.0f, 0.0f, 0.0f, true);
+	emitCopperChainPlane(t, icon, 8.0f, 11.0f, hi, lo, lo, hi, 0.0f, 0.0f, 0.0f, true);
+
+	t->end();
+	setShape(6.5f / 16.0f, 0.0f, 6.5f / 16.0f,
+		9.5f / 16.0f, 1.0f, 9.5f / 16.0f);
+}
+void TileRenderer::renderShelfInventory(ShelfTile *tt, int data, float brightness, float alpha)
+{
+	if (tt == nullptr)
+		return;
+
+	Tesselator *t = Tesselator::getInstance();
+
+	Icon *front = getTextureOrMissing(tt->getFrontIcon(data));
+	Icon *back = getTextureOrMissing(tt->getBackIcon(data));
+
+	Icon *bodyFaces[6] = { back, back, back, back, back, back };
+	Icon *bottomFaces[6] = { back, back, front, front, front, front };
+	Icon *topFaces[6] = { back, back, front, front, front, front };
+	Icon *overlayFaces[6] = { front, front, front, front, front, front };
+
+	// Inventory items use the base (north-facing) JSON model. Block entities
+	// in the world apply the horizontal facing rotation; the inventory does
+	// not. The inventory caller has already applied the standard -0.5 model
+	// translation, so this method emits the model in [0,1] coordinates.
+	t->tex2(0xf000f);
+	t->begin();
+
+	renderCopperModelCuboid(
+		t, nullptr, tt, 0, 0, 0,
+		0.0f, 0.0f, 13.0f / 16.0f,
+		1.0f, 1.0f, 1.0f,
+		bodyFaces, SHELF_BODY_UV, false, 0, brightness, alpha);
+
+	renderCopperModelCuboid(
+		t, nullptr, tt, 0, 0, 0,
+		0.0f, 0.0f, 11.0f / 16.0f,
+		1.0f, 4.0f / 16.0f, 13.0f / 16.0f,
+		bottomFaces, SHELF_BOTTOM_UV, false, 0, brightness, alpha);
+
+	renderCopperModelCuboid(
+		t, nullptr, tt, 0, 0, 0,
+		0.0f, 12.0f / 16.0f, 11.0f / 16.0f,
+		1.0f, 1.0f, 13.0f / 16.0f,
+		topFaces, SHELF_TOP_UV, false, 0, brightness, alpha);
+
+	renderCopperModelCuboid(
+		t, nullptr, tt, 0, 0, 0,
+		0.0f, 4.0f / 16.0f, 13.0f / 16.0f,
+		1.0f, 12.0f / 16.0f, 13.0f / 16.0f,
+		overlayFaces, SHELF_OVERLAY_UV, false, 0, brightness, alpha);
+
+	t->end();
+	setShape(0.0f, 0.0f, 11.0f / 16.0f,
+		1.0f, 1.0f, 1.0f);
+}
+
 bool TileRenderer::tesselateTreeInWorld(Tile *tt, int x, int y, int z)
 {
 	int data = level->getData(x, y, z);
@@ -9254,6 +10548,25 @@ void TileRenderer::renderTile( Tile* tile, int data, float brightness, float fAl
 		}
 		setShape( 0, 0, 0, 1, 1, 1 );
 	}
+	else if (shape == Tile::SHAPE_END_ROD)
+	{
+		glTranslatef(-0.5f, -0.5f, -0.5f);
+		tesselateEndRod(tile, Facing::UP, 0, 0, 0, true);
+		glTranslatef(0.5f, 0.5f, 0.5f);
+		setShape(0, 0, 0, 1, 1, 1);
+	}
+	else if (shape == Tile::SHAPE_CHORUS_PLANT || shape == Tile::SHAPE_CHORUS_FLOWER)
+	{
+		const float a = 2 / 16.0f;
+		const float b = 14 / 16.0f;
+		renderInventoryBox(tile, data, a, 0, a, b, b, b);
+		renderInventoryBox(tile, data, a, b, a, b, 1, b);
+		renderInventoryBox(tile, data, a, a, 0, b, b, a);
+		renderInventoryBox(tile, data, a, a, b, b, b, 1);
+		renderInventoryBox(tile, data, b, a, a, 1, b, b);
+		renderInventoryBox(tile, data, 0, a, a, a, b, b);
+		setShape(0, 0, 0, 1, 1, 1);
+	}
 	else if (shape == Tile::SHAPE_FENCE_GATE)
 	{
 		for (int i = 0; i < 3; i++)
@@ -9366,6 +10679,128 @@ void TileRenderer::renderTile( Tile* tile, int data, float brightness, float fAl
 
 		setShape(2.0f / 16.0f, 0.0f, 2.0f / 16.0f,
 			14.0f / 16.0f, 1.0f, 14.0f / 16.0f);
+	}
+	else if (shape == Tile::SHAPE_COPPER_LANTERN)
+	{
+		tile->updateDefaultShape();
+
+		// Match the orientation transform used by the normal block inventory
+		// renderer, then draw the JSON cuboids around the block center.
+		glRotatef(90, 0, 1, 0);
+		glTranslatef(-0.5f, -0.5f, -0.5f);
+
+		renderCopperLanternInventory(
+			static_cast<CopperThinTile *>(tile),
+			data,
+			brightness,
+			fAlpha);
+
+		glTranslatef(0.5f, 0.5f, 0.5f);
+		glRotatef(-90, 0, 1, 0);
+
+		setShape(5.0f / 16.0f, 0.0f, 5.0f / 16.0f,
+			11.0f / 16.0f, 9.0f / 16.0f, 11.0f / 16.0f);
+	}
+	else if (shape == Tile::SHAPE_IRON_LANTERN)
+	{
+		tile->updateDefaultShape();
+
+		// Match the orientation transform used by the normal block inventory
+		// renderer, then draw the JSON cuboids around the block center.
+		glRotatef(90, 0, 1, 0);
+		glTranslatef(-0.5f, -0.5f, -0.5f);
+
+		renderIronLanternInventory(
+			static_cast<CopperThinTile *>(tile),
+			data,
+			brightness,
+			fAlpha);
+
+		glTranslatef(0.5f, 0.5f, 0.5f);
+		glRotatef(-90, 0, 1, 0);
+
+		setShape(5.0f / 16.0f, 0.0f, 5.0f / 16.0f,
+			11.0f / 16.0f, 9.0f / 16.0f, 11.0f / 16.0f);
+	}
+	else if (shape == Tile::SHAPE_LIGHTNING_ROD)
+	{
+		tile->updateDefaultShape();
+
+		glRotatef(90, 0, 1, 0);
+		glTranslatef(-0.5f, -0.5f, -0.5f);
+
+		renderLightningRodInventory(
+			static_cast<CopperThinTile *>(tile),
+			data,
+			brightness,
+			fAlpha);
+
+		glTranslatef(0.5f, 0.5f, 0.5f);
+		glRotatef(-90, 0, 1, 0);
+
+		setShape(6.0f / 16.0f, 0.0f, 6.0f / 16.0f,
+			10.0f / 16.0f, 1.0f, 10.0f / 16.0f);
+	}
+	else if (shape == Tile::SHAPE_COPPER_CHAIN)
+	{
+		tile->updateDefaultShape();
+
+		// Match the orientation transform used by the normal block inventory
+		// renderer, then draw the JSON quads around the block center.
+		glRotatef(90, 0, 1, 0);
+		glTranslatef(-0.5f, -0.5f, -0.5f);
+
+		renderCopperChainInventory(
+			static_cast<CopperThinTile *>(tile),
+			data,
+			brightness,
+			fAlpha);
+
+		glTranslatef(0.5f, 0.5f, 0.5f);
+		glRotatef(-90, 0, 1, 0);
+
+		setShape(6.5f / 16.0f, 0.0f, 6.5f / 16.0f,
+			9.5f / 16.0f, 1.0f, 9.5f / 16.0f);
+	}
+	else if (shape == Tile::SHAPE_IRON_CHAIN)
+	{
+		tile->updateDefaultShape();
+
+		// Match the orientation transform used by the normal block inventory
+		// renderer, then draw the JSON quads around the block center.
+		glRotatef(90, 0, 1, 0);
+		glTranslatef(-0.5f, -0.5f, -0.5f);
+
+		renderIronChainInventory(
+			static_cast<CopperThinTile *>(tile),
+			data,
+			brightness,
+			fAlpha);
+
+		glTranslatef(0.5f, 0.5f, 0.5f);
+		glRotatef(-90, 0, 1, 0);
+
+		setShape(6.5f / 16.0f, 0.0f, 6.5f / 16.0f,
+			9.5f / 16.0f, 1.0f, 9.5f / 16.0f);
+	}
+	else if (shape == Tile::SHAPE_SHELF)
+	{
+		tile->updateDefaultShape();
+
+		glRotatef(90, 0, 1, 0);
+		glTranslatef(-0.5f, -0.5f, -0.5f);
+
+		renderShelfInventory(
+			static_cast<ShelfTile *>(tile),
+			data,
+			brightness,
+			fAlpha);
+
+		glTranslatef(0.5f, 0.5f, 0.5f);
+		glRotatef(-90, 0, 1, 0);
+
+		setShape(0.0f, 0.0f, 11.0f / 16.0f,
+			1.0f, 1.0f, 1.0f);
 	}
 	else if ( shape == Tile::SHAPE_PORTAL_FRAME )
 	{
@@ -9532,7 +10967,16 @@ bool TileRenderer::canRender( int renderShape )
 	if (renderShape == Tile::SHAPE_THIN_PANE) return true;
 	if (renderShape == Tile::SHAPE_WATER) return true;
 	if (renderShape == Tile::SHAPE_GRINDSTONE) return true;
+	if (renderShape == Tile::SHAPE_COPPER_LANTERN) return true;
+	if (renderShape == Tile::SHAPE_IRON_LANTERN) return true;
+	if (renderShape == Tile::SHAPE_LIGHTNING_ROD) return true;
+	if (renderShape == Tile::SHAPE_COPPER_CHAIN) return true;
+	if (renderShape == Tile::SHAPE_IRON_CHAIN) return true;
+	if (renderShape == Tile::SHAPE_SHELF) return true;
 	if (renderShape == Tile::SHAPE_BAMBOO) return true;
+	if (renderShape == Tile::SHAPE_END_ROD) return true;
+	if (renderShape == Tile::SHAPE_CHORUS_PLANT) return true;
+	if (renderShape == Tile::SHAPE_CHORUS_FLOWER) return true;
 	return false;
 }
 
@@ -9567,4 +11011,240 @@ Icon *TileRenderer::getTextureOrMissing(Icon *icon)
 #endif
 
 	return icon;
+}
+
+
+namespace
+{
+	void rotateForFacing(int facing, float &x, float &y, float &z)
+	{
+		float ox = x, oy = y, oz = z;
+		switch (facing)
+		{
+		case Facing::DOWN:	x = ox;  y = -oy; z = -oz; break;
+		case Facing::NORTH:	x = ox;  y = oz;  z = -oy; break;
+		case Facing::SOUTH:	x = ox;  y = -oz; z = oy;  break;
+		case Facing::WEST:	x = -oy; y = ox;  z = oz;  break;
+		case Facing::EAST:	x = oy;  y = -ox; z = oz;  break;
+		default: break;
+		}
+	}
+
+	struct EndRodQuadVertex
+	{
+		float x, y, z, u, v;
+	};
+
+	void emitEndRodFace(Tesselator *t, int facing, float ox, float oy, float oz, const EndRodQuadVertex *verts,
+		float nx, float ny, float nz, bool inventory)
+	{
+		rotateForFacing(facing, nx, ny, nz);
+		if (inventory)
+		{
+			t->begin();
+			t->normal(nx, ny, nz);
+		}
+		else
+		{
+			float br = 1.0f;
+			if (ny < -0.5f) br = 0.5f;
+			else if (nz > 0.5f || nz < -0.5f) br = 0.8f;
+			else if (nx > 0.5f || nx < -0.5f) br = 0.6f;
+			t->color(br, br, br);
+		}
+		for (int i = 0; i < 4; i++)
+		{
+			float x = verts[i].x - 0.5f;
+			float y = verts[i].y - 0.5f;
+			float z = verts[i].z - 0.5f;
+			rotateForFacing(facing, x, y, z);
+			t->vertexUV(ox + x + 0.5f, oy + y + 0.5f, oz + z + 0.5f, verts[i].u, verts[i].v);
+		}
+		if (inventory)
+		{
+			t->end();
+		}
+	}
+
+	void emitEndRodBox(Tesselator *t, Icon *tex, int facing, float ox, float oy, float oz,
+		float px0, float py0, float pz0, float px1, float py1, float pz1,
+		float su0, float sv0, float su1, float sv1, float cu0, float cv0, float cu1, float cv1, bool inventory)
+	{
+		float x0 = px0 / 16.0f, y0 = py0 / 16.0f, z0 = pz0 / 16.0f;
+		float x1 = px1 / 16.0f, y1 = py1 / 16.0f, z1 = pz1 / 16.0f;
+
+		const float inset = 0.05f;
+		float u0 = tex->getU(su0 + inset, true), u1 = tex->getU(su1 - inset, true);
+		float vt = tex->getV(sv0 + inset, true), vb = tex->getV(sv1 - inset, true);
+		float cU0 = tex->getU(cu0 + inset, true), cU1 = tex->getU(cu1 - inset, true);
+		float cV0 = tex->getV(cv0 + inset, true), cV1 = tex->getV(cv1 - inset, true);
+
+		const EndRodQuadVertex up[4] = { {x1, y1, z1, cU1, cV1}, {x1, y1, z0, cU1, cV0}, {x0, y1, z0, cU0, cV0}, {x0, y1, z1, cU0, cV1} };
+		const EndRodQuadVertex down[4] = { {x0, y0, z1, cU0, cV1}, {x0, y0, z0, cU0, cV0}, {x1, y0, z0, cU1, cV0}, {x1, y0, z1, cU1, cV1} };
+		const EndRodQuadVertex north[4] = { {x0, y1, z0, u1, vt}, {x1, y1, z0, u0, vt}, {x1, y0, z0, u0, vb}, {x0, y0, z0, u1, vb} };
+		const EndRodQuadVertex south[4] = { {x0, y1, z1, u0, vt}, {x0, y0, z1, u0, vb}, {x1, y0, z1, u1, vb}, {x1, y1, z1, u1, vt} };
+		const EndRodQuadVertex west[4] = { {x0, y1, z1, u1, vt}, {x0, y1, z0, u0, vt}, {x0, y0, z0, u0, vb}, {x0, y0, z1, u1, vb} };
+		const EndRodQuadVertex east[4] = { {x1, y0, z1, u0, vb}, {x1, y0, z0, u1, vb}, {x1, y1, z0, u1, vt}, {x1, y1, z1, u0, vt} };
+
+		emitEndRodFace(t, facing, ox, oy, oz, up, 0, 1, 0, inventory);
+		emitEndRodFace(t, facing, ox, oy, oz, down, 0, -1, 0, inventory);
+		emitEndRodFace(t, facing, ox, oy, oz, north, 0, 0, -1, inventory);
+		emitEndRodFace(t, facing, ox, oy, oz, south, 0, 0, 1, inventory);
+		emitEndRodFace(t, facing, ox, oy, oz, west, -1, 0, 0, inventory);
+		emitEndRodFace(t, facing, ox, oy, oz, east, 1, 0, 0, inventory);
+	}
+}
+
+void TileRenderer::tesselateEndRod(Tile *tt, int data, float x, float y, float z, bool inventory)
+{
+	Tesselator *t = Tesselator::getInstance();
+	Icon *tex = getTexture(tt, Facing::DOWN, data);
+	if (hasFixedTexture()) tex = fixedTexture;
+
+	int facing = EndRodTile::getFacing(data);
+
+	emitEndRodBox(t, tex, facing, x, y, z, 7, 1, 7, 9, 16, 9, 0, 0, 2, 15, 2, 0, 4, 2, inventory);
+	emitEndRodBox(t, tex, facing, x, y, z, 6, 0, 6, 10, 1, 10, 2, 6, 6, 7, 2, 2, 6, 6, inventory);
+}
+
+bool TileRenderer::tesselateEndRodInWorld(Tile *tt, int x, int y, int z)
+{
+	Tesselator *t = Tesselator::getInstance();
+	t->tex2(getLightColor(tt, level, x, y, z));
+	t->color(1.0f, 1.0f, 1.0f);
+	tesselateEndRod(tt, level->getData(x, y, z), static_cast<float>(x), static_cast<float>(y), static_cast<float>(z), false);
+	return true;
+}
+
+bool TileRenderer::tesselateSubBoxInWorld(Tile *tt, int x, int y, int z, float x0, float y0, float z0, float x1, float y1, float z1, int excludeFaces)
+{
+	tt->setShape(x0, y0, z0, x1, y1, z1);
+	setShape(x0, y0, z0, x1, y1, z1);
+
+	int faceFlags = 0x3f;
+	if (!noCulling)
+	{
+		faceFlags = 0;
+		faceFlags |= tt->shouldRenderFace(level, x, y - 1, z, 0) ? 0x01 : 0;
+		faceFlags |= tt->shouldRenderFace(level, x, y + 1, z, 1) ? 0x02 : 0;
+		faceFlags |= tt->shouldRenderFace(level, x, y, z - 1, 2) ? 0x04 : 0;
+		faceFlags |= tt->shouldRenderFace(level, x, y, z + 1, 3) ? 0x08 : 0;
+		faceFlags |= tt->shouldRenderFace(level, x - 1, y, z, 4) ? 0x10 : 0;
+		faceFlags |= tt->shouldRenderFace(level, x + 1, y, z, 5) ? 0x20 : 0;
+	}
+	faceFlags &= ~excludeFaces;
+	if (faceFlags == 0) return false;
+
+	return tesselateBlockInWorld(tt, x, y, z, faceFlags);
+}
+
+bool TileRenderer::tesselateChorusPlantInWorld(Tile *tt, int x, int y, int z)
+{
+	ChorusPlantTile *plant = static_cast<ChorusPlantTile *>(tt);
+	const float a = 4 / 16.0f;
+	const float b = 12 / 16.0f;
+
+	bool down = plant->connectsTo(level, x, y, z, Facing::DOWN);
+	bool up = plant->connectsTo(level, x, y, z, Facing::UP);
+	bool north = plant->connectsTo(level, x, y, z, Facing::NORTH);
+	bool south = plant->connectsTo(level, x, y, z, Facing::SOUTH);
+	bool west = plant->connectsTo(level, x, y, z, Facing::WEST);
+	bool east = plant->connectsTo(level, x, y, z, Facing::EAST);
+
+	bool changed = tesselateSubBoxInWorld(tt, x, y, z, a, down ? 0 : a, a, b, up ? 1 : b, b, 0);
+	if (north) changed |= tesselateSubBoxInWorld(tt, x, y, z, a, a, 0, b, b, a, 0);
+	if (south) changed |= tesselateSubBoxInWorld(tt, x, y, z, a, a, b, b, b, 1, 0);
+	if (east) changed |= tesselateSubBoxInWorld(tt, x, y, z, b, a, a, 1, b, b, 0);
+	if (west) changed |= tesselateSubBoxInWorld(tt, x, y, z, 0, a, a, a, b, b, 0);
+
+	int64_t seed = static_cast<int64_t>(x * y + y) * z + z;
+	Random random(seed);
+	int variantGate = random.nextInt(5);
+	int northNodule = random.nextInt(3);
+	int southNodule = random.nextInt(3);
+	int eastNodule = random.nextInt(3);
+	int westNodule = random.nextInt(3);
+	if (variantGate > 1)
+	{
+		const float p = 1 / 16.0f;
+		if (!north)
+		{
+			if (northNodule == 1) changed |= tesselateSubBoxInWorld(tt, x, y, z, 5 * p, 5 * p, 2 * p, 11 * p, 11 * p, 4 * p, 0);
+			else changed |= tesselateSubBoxInWorld(tt, x, y, z, 4 * p, 4 * p, 3 * p, 12 * p, 12 * p, 4 * p, 0);
+		}
+		if (!south)
+		{
+			if (southNodule == 1) changed |= tesselateSubBoxInWorld(tt, x, y, z, 5 * p, 5 * p, 12 * p, 11 * p, 11 * p, 14 * p, 0);
+			else changed |= tesselateSubBoxInWorld(tt, x, y, z, 4 * p, 4 * p, 12 * p, 12 * p, 12 * p, 13 * p, 0);
+		}
+		if (!east)
+		{
+			if (eastNodule == 1) changed |= tesselateSubBoxInWorld(tt, x, y, z, 12 * p, 5 * p, 5 * p, 14 * p, 11 * p, 11 * p, 0);
+			else changed |= tesselateSubBoxInWorld(tt, x, y, z, 12 * p, 4 * p, 4 * p, 13 * p, 12 * p, 12 * p, 0);
+		}
+		if (!west)
+		{
+			if (westNodule == 1) changed |= tesselateSubBoxInWorld(tt, x, y, z, 2 * p, 5 * p, 5 * p, 4 * p, 11 * p, 11 * p, 0);
+			else changed |= tesselateSubBoxInWorld(tt, x, y, z, 3 * p, 4 * p, 4 * p, 4 * p, 12 * p, 12 * p, 0);
+		}
+	}
+
+	tt->updateShape(level, x, y, z);
+	setShape(0, 0, 0, 1, 1, 1);
+	return changed;
+}
+
+bool TileRenderer::tesselateChorusFlowerInWorld(Tile *tt, int x, int y, int z)
+{
+	const float a = 2 / 16.0f;
+	const float b = 14 / 16.0f;
+
+	bool changed = tesselateSubBoxInWorld(tt, x, y, z, a, 0, a, b, b, b, 0);
+	changed |= tesselateSubBoxInWorld(tt, x, y, z, a, b, a, b, 1, b, 0x01);
+	changed |= tesselateSubBoxInWorld(tt, x, y, z, a, a, 0, b, b, a, 0x08);
+	changed |= tesselateSubBoxInWorld(tt, x, y, z, a, a, b, b, b, 1, 0x04);
+	changed |= tesselateSubBoxInWorld(tt, x, y, z, b, a, a, 1, b, b, 0x10);
+	changed |= tesselateSubBoxInWorld(tt, x, y, z, 0, a, a, a, b, b, 0x20);
+
+	tt->updateShape(level, x, y, z);
+	setShape(0, 0, 0, 1, 1, 1);
+	return changed;
+}
+
+void TileRenderer::renderInventoryBox(Tile *tile, int data, float x0, float y0, float z0, float x1, float y1, float z1)
+{
+	Tesselator *t = Tesselator::getInstance();
+	setShape(x0, y0, z0, x1, y1, z1);
+
+	glTranslatef(-0.5f, -0.5f, -0.5f);
+	t->begin();
+	t->normal(0, -1, 0);
+	renderFaceDown(tile, 0, 0, 0, getTexture(tile, 0, data));
+	t->end();
+
+	t->begin();
+	t->normal(0, 1, 0);
+	renderFaceUp(tile, 0, 0, 0, getTexture(tile, 1, data));
+	t->end();
+
+	t->begin();
+	t->normal(0, 0, -1);
+	renderNorth(tile, 0, 0, 0, getTexture(tile, 2, data));
+	t->end();
+
+	t->begin();
+	t->normal(0, 0, 1);
+	renderSouth(tile, 0, 0, 0, getTexture(tile, 3, data));
+	t->end();
+
+	t->begin();
+	t->normal(-1, 0, 0);
+	renderWest(tile, 0, 0, 0, getTexture(tile, 4, data));
+	t->end();
+
+	t->begin();
+	t->normal(1, 0, 0);
+	renderEast(tile, 0, 0, 0, getTexture(tile, 5, data));
+	t->end();
+	glTranslatef(0.5f, 0.5f, 0.5f);
 }

@@ -27,6 +27,7 @@ int Textures::preLoadedIdx[TN_COUNT];
 const wchar_t *Textures::preLoaded[TN_COUNT] =
 {
 	L"%blur%misc/pumpkinblur",
+	L"%blur%misc/spyscope",
 //	L"%blur%/misc/vignette",		// Not currently used
 	L"%clamp%misc/shadow",
 //	L"/achievement/bg",				// Not currently used
@@ -216,6 +217,26 @@ const wchar_t *Textures::preLoaded[TN_COUNT] =
 	L"mob/illusioner",
 	L"mob/pillager",
 	L"mob/ravager",
+	L"mob/provoker",
+	L"mob/sorcerer",
+	L"mob/alchemist",
+	L"mob/archivist",
+	L"mob/necromancer",
+	L"mob/basher",
+	L"mob/marauder",
+	L"mob/inquisitor",
+	L"mob/firecaller",
+	L"mob/surrendered",
+	L"mob/surrendered_charge",
+	L"mob/invoker",
+	L"mob/copper_golem",
+	L"mob/exposed_copper_golem",
+	L"mob/weathered_copper_golem",
+	L"mob/oxidized_copper_golem",
+	L"mob/copper_golem_eyes",
+	L"mob/exposed_copper_golem_eyes",
+	L"mob/weathered_copper_golem_eyes",
+	L"mob/oxidized_copper_golem_eyes",
 	L"mob/wandering_trader",
 	L"item/cart_diamond",
 	L"item/boat_spruce",
@@ -256,6 +277,17 @@ const wchar_t *Textures::preLoaded[TN_COUNT] =
 	L"item/bed_black",
 	L"item/bed_straw",
 	L"mob/banner/banner_base",
+	L"item/spectral_arrow",
+	L"item/tipped_arrow",
+	L"mob/skeleton/stray",
+	L"mob/skeleton/stray_overlay",
+	L"mob/shulker/endergolem",
+	L"mob/shulker/spark",
+	L"mob/zombie_villager/zombie_farmer",
+	L"mob/zombie_villager/zombie_librarian",
+	L"mob/zombie_villager/zombie_priest",
+	L"mob/zombie_villager/zombie_smith",
+	L"mob/zombie_villager/zombie_butcher",
 	L"mob/banner_layers/square_bottom_left",
 	L"mob/banner_layers/square_bottom_right",
 	L"mob/banner_layers/square_top_left",
@@ -382,6 +414,24 @@ const wchar_t *Textures::preLoaded[TN_COUNT] =
 
 	L"gui/items",
 	L"terrain",
+
+	// neoLegacy - Copper Age (Phase 3). Copper chest entity textures.
+	// Must stay in the same order as the TN_TILE_COPPER_CHEST_* enum.
+	L"item/copper_chest",
+	L"item/copper_chest_exposed",
+	L"item/copper_chest_weathered",
+	L"item/copper_chest_oxidized",
+	L"item/copper_chest_large",
+	L"item/copper_chest_large_exposed",
+	L"item/copper_chest_large_weathered",
+	L"item/copper_chest_large_oxidized",
+
+	// neoLegacy - Copper Age (Round 5): copper horse armor texture (item 484).
+	// Must stay in the same order as the TN_MOB_HORSE_ARMOR_COPPER enum;
+	// preLoaded[] must have exactly TN_COUNT entries.
+	L"mob/horse/armor/horse_armor_copper",
+	L"mob/hellfire/wildfire",
+	L"mob/hellfire/soulfire",
 };
 
 Textures::Textures(TexturePackRepository *skins, Options *options)
@@ -420,8 +470,23 @@ Textures::Textures(TexturePackRepository *skins, Options *options)
 void Textures::loadIndexedTextures()
 {
 	// 4J - added - preload a set of commonly used textures that can then be referenced directly be an enumerated type rather by string
-	for( int i = 0; i < TN_COUNT - 2; i++ )
+	// NOTE (Nov 20 crash fix): the atlas textures (gui/items, terrain) are
+	// loaded separately via stitch(); they must NOT be preloaded here, and
+	// every other entry — including the copper chest textures appended by
+	// Phase 3 — MUST be preloaded. The old "TN_COUNT - 2" loop only worked
+	// while the atlases were the last two enum entries; Phase 3 appended
+	// the copper chest entries after them, so it silently skipped the last
+	// two copper chest textures and instead preloaded the atlases.
+	// NOTE (Nov 20 crash fix 2): the preLoaded[] initializer MUST have
+	// exactly TN_COUNT entries. It was short by 16 (12 mob + 4 large-chest
+	// entries added by Phases 4/5 + mobs), so preLoaded[244..259] were
+	// nullptr and wstring(nullptr) crashed startup in the Textures ctor.
+	// The 16 entries are now present; this guard keeps any future drift
+	// from crashing startup again.
+	for( int i = 0; i < TN_COUNT; i++ )
 	{
+		if (i == TN_GUI_ITEMS || i == TN_TERRAIN) continue;
+		if (preLoaded[i] == nullptr) continue;
 		preLoadedIdx[i] = loadTexture(static_cast<TEXTURE_NAME>(i), wstring(preLoaded[i]) + L".png");
 	}
 }
@@ -760,8 +825,18 @@ int Textures::loadTexture(TEXTURE_NAME texId, const wstring& resourceName)
 	{
 		// 4J Stu - Get resource above just returns the name for texture packs
 		BufferedImage *bufImage = readImage(texId, pathName); //in);
-		loadTexture(bufImage, id, blur, clamp);
-		delete bufImage;
+		// Defensive (Nov 19 startup-crash fix): readImage can return null
+		// when a texture file is missing; fall back to the missing-texture
+		// image instead of crashing in loadTexture.
+		if (bufImage == nullptr)
+		{
+			loadTexture(missingNo, id, blur, clamp);
+		}
+		else
+		{
+			loadTexture(bufImage, id, blur, clamp);
+			delete bufImage;
+		}
 	}
 
 	idMap[resourceName] = id;
@@ -802,6 +877,20 @@ void Textures::loadTexture(BufferedImage *img, int id)
 void Textures::loadTexture(BufferedImage *img, int id, bool blur, bool clamp)
 {
 //	printf("Textures::loadTexture BufferedImage with blur and clamp %d\n",id);
+	// Defensive (Nov 19 startup-crash fix): never crash on a missing or
+	// zero-size texture image. Skip the load (leaving a blank texture)
+	// instead of dereferencing a null image or allocating a zero-size
+	// pixel buffer and writing through it.
+	if (img == nullptr)
+	{
+		return;
+	}
+	int w0 = img->getWidth();
+	int h0 = img->getHeight();
+	if (w0 <= 0 || h0 <= 0)
+	{
+		return;
+	}
 	int iMipLevels=1;
 	MemSect(33);
     glBindTexture(GL_TEXTURE_2D, id);
@@ -1541,8 +1630,13 @@ void Textures::reloadAll()
 {
     TexturePack *skin = skins->getSelected();
 
-	for( int i = 0; i < TN_COUNT - 2; i++ )
+	// NOTE (Nov 20 crash fix): release every preloaded texture except the
+	// two stitched atlases (gui/items, terrain), which are not preloaded.
+	// See loadIndexedTextures for why this is not "TN_COUNT - 2".
+	for( int i = 0; i < TN_COUNT; i++ )
 	{
+		if (i == TN_GUI_ITEMS || i == TN_TERRAIN) continue;
+		if (preLoaded[i] == nullptr) continue;
 		releaseTexture(preLoadedIdx[i]);
 	}
 
@@ -1750,6 +1844,7 @@ TEXTURE_NAME TUImages[] =
 	TN_MOB_HORSE_ARMOR_DIAMOND,
 	TN_MOB_HORSE_ARMOR_GOLD,
 	TN_MOB_HORSE_ARMOR_IRON,
+	TN_MOB_HORSE_ARMOR_COPPER,
 
 	TN_MOB_WITCH,
 
@@ -1761,6 +1856,12 @@ TEXTURE_NAME TUImages[] =
 	TN_TILE_LARGE_TRAP_CHEST,
 	//TN_TILE_XMAS_CHEST,
 	//TN_TILE_LARGE_XMAS_CHEST,
+
+	// neoLegacy - Copper Age (Phase 3). Copper chest entity textures.
+	TN_TILE_COPPER_CHEST,
+	TN_TILE_COPPER_CHEST_EXPOSED,
+	TN_TILE_COPPER_CHEST_WEATHERED,
+	TN_TILE_COPPER_CHEST_OXIDIZED,
 
 #ifdef _LARGE_WORLDS
 	TN_MISC_ADDITIONALMAPICONS,

@@ -13,6 +13,7 @@
 #include "../Minecraft.World/SoundTypes.h"
 
 #include "../Minecraft.World/net.minecraft.network.packet.h"
+#include "../Minecraft.World/LevelEvent.h"
 #include "../Minecraft.World/net.minecraft.world.damagesource.h"
 #include "../Minecraft.World/net.minecraft.world.inventory.h"
 #include "../Minecraft.World/GrindstoneMenu.h"
@@ -833,7 +834,7 @@ void ServerPlayer::die(DamageSource *source)
 		server->getPlayers()->banPlayerForHardcoreDeath(this);
 	}
 
-	if (keepInventory == 0 && !level->getGameRules()->getBoolean(GameRules::RULE_KEEPINVENTORY))
+	if (keepInventory == 0 && !level->getGameRules()->getBoolean(GameRules::RULE_KEEPINVENTORY) && !abilities.instabuild)
 	{
 		inventory->dropAll();
 	}
@@ -851,7 +852,7 @@ void ServerPlayer::die(DamageSource *source)
 		server->getPlayers()->banPlayerForHardcoreDeath(this);
 	}
 
-	if (!level->getGameRules()->getBoolean(GameRules::RULE_KEEPINVENTORY))
+	if (!level->getGameRules()->getBoolean(GameRules::RULE_KEEPINVENTORY) && !abilities.instabuild)
 	{
 		inventory->dropAll();
 	}
@@ -1122,14 +1123,8 @@ void ServerPlayer::changeDimension(int i)
 			// 4J: Removed on the advice of the mighty King of Achievments (JV)
 			// awardStat(GenericStats::portal(), GenericStats::param_portal());
 		}
-		// play the travel whoosh right before the actual dimension swap
-		Minecraft *mc = Minecraft::GetInstance();
-		if (mc != nullptr && mc->soundEngine != nullptr)
-		{
-			mc->soundEngine->playUI(eSoundType_PORTAL_TRAVEL, 1, 1.0f);
-		}
-
 		server->getPlayers()->toggleDimension( dynamic_pointer_cast<ServerPlayer>(shared_from_this()), i);
+		connection->send(std::make_shared<LevelEventPacket>(LevelEvent::SOUND_PORTAL_TRAVEL, 0, 0, 0, 0, false));
 #if defined(_WINDOWS64) && defined(MINECRAFT_SERVER_BUILD)
 		if (portalDestModified)
 		{
@@ -2061,6 +2056,11 @@ void ServerPlayer::restoreFrom(shared_ptr<Player> oldPlayer, bool restoreAll)
 void ServerPlayer::onEffectAdded(MobEffectInstance *effect)
 {
 	Player::onEffectAdded(effect);
+	// Crash 3/4 (Nov 24): effects can be added/removed during login (placeNewPlayer ->
+	// updatePlayerGameMode -> updatePlayerAbilities removes night vision) before the
+	// connection is attached (PlayerList.cpp:274 runs before :285). Skip the packet
+	// when there is no connection yet; the client gets the full effect list on login.
+	if (connection == nullptr) return;
 	connection->send(std::make_shared<UpdateMobEffectPacket>(entityId, effect));
 }
 
@@ -2068,6 +2068,7 @@ void ServerPlayer::onEffectAdded(MobEffectInstance *effect)
 void ServerPlayer::onEffectUpdated(MobEffectInstance *effect, bool doRefreshAttributes)
 {
 	Player::onEffectUpdated(effect, doRefreshAttributes);
+	if (connection == nullptr) return; // No connection yet during login; see onEffectAdded.
 	connection->send(std::make_shared<UpdateMobEffectPacket>(entityId, effect));
 }
 
@@ -2075,6 +2076,7 @@ void ServerPlayer::onEffectUpdated(MobEffectInstance *effect, bool doRefreshAttr
 void ServerPlayer::onEffectRemoved(MobEffectInstance *effect)
 {
 	Player::onEffectRemoved(effect);
+	if (connection == nullptr) return; // No connection yet during login; see onEffectAdded.
 	connection->send(std::make_shared<RemoveMobEffectPacket>(entityId, effect));
 }
 

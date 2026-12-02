@@ -628,38 +628,78 @@
 	<data name="IDS_HOW_TO_PLAY_WHATSNEW">
 		<value>
 			{*T3*}Changes and Additions{*ETW*}{*B*}
-			{*T3*}neoLegacy v1.0.9b{*ETW*}{*B*}{*B*}
+			{*T3*}neoLegacy v1.2.0b{*ETW*}{*B*}{*B*}
+
 			Additions{*B*}
-			- You can now copy and save various worlds on the LoadCreateJoin menu.{*B*}{*B*}
-			- Controller icons and in-game logos are now modifiable via a slider in 'User Interface' menu Changes{*B*}{*B*}
-			- Skin Select menu has been updated in order to achieve parity with TU36+{*B*}{*B*}
-			- Controls menu has been updated.{*B*}{*B*}
-			- Tutorial world has been updated to version TU31.{*B*}{*B*}
-			- Settings menus are now wider to match the ones from TU31{*B*}{*B*}
-			- In-game music now fades when leaving / joining a world.{*B*}{*B*}
-			- World size is now displayed correctly on the worlds-list menu.{*B*}{*B*}
-			- The LoadCreateJoin menu no longer features an infinite spinner object.{*B*}{*B*}
+			- Added new blocks: Chorus Flower, Chorus Plant, Dragon Head, End Stone Bricks, Purpur Block, Purpur Pillar, Purpur Stairs, Purpur Slab and End Rod.{*B*}{*B*}
+			- Added new items: Chorus Fruit, Dragon Breath, End Crystal, Lingering Potion, Water Splash Potion, Potion of Luck, Tipped Arrow, Boats made from Spruce, Birch, Jungle, Acacia and Dark Oak.{*B*}{*B*}
+			- Added new mobs: Shulker, Stray, Husk and Skeleton Trap Horses.{*B*}{*B*}
+			- Added new structures: End Gateway, Chorus Tree.{*B*}{*B*}
+			- New Post Processing QoL option for Dynamic lighting, FXAA, Mipmap and Bloom which can be found in settings under "Post Processing".{*B*}{*B*}
+			- Implemented QoL improvements, such as /op and /deop commands, as well as various Java Edition commands.{*B*}{*B*}
+
+			Changes{*B*}
+			- Brewing now requires blaze powder as fuel for the brewing stand.{*B*}{*B*}
+			- The End has changed when regenerating a new world, and can be updated for old worlds. To get the new End in an old world, select "Reset End" in the "More Options" menu when loading the world.{*B*}{*B*}
+			- After killing the Ender Dragon in the new End, an End Gateway will spawn nearby. Throwing an Ender Pearl into this will teleport you to a new area in The End with an End City and an End Ship. Within the End City you can find Shulkers, Elytra and a Dragon Head.{*B*}{*B*}
+			- Villages now generate naturally in the Taiga biome.{*B*}{*B*}
+			- Updated crafting interface to allow crafting banners.{*B*}{*B*}
+			- Reordered potion effects in the Brewing tab in the Creative inventory to be more like Java Edition.{*B*}{*B*}
+			- Removed all five types of extended-enhanced potion variants for five potion effects from the Creative inventory.{*B*}{*B*}
+			- Removed the strength indicator from the Brewing tab in the Creative inventory.{*B*}{*B*}
+			- Build number is now displayed in the main menu.{*B*}{*B*}
+			- Improved performance and stability on lower-end devices.{*B*}{*B*}
+			- New crash handler based on Java Edition.{*B*}{*B*}
 		</value>
-	</data>
+	</data>	
 
 	<data name="IDS_TITLEUPDATE">
 		<value>
 			Welcome back! You may not have noticed, but your Minecraft has just been updated.
-			{*T3*}neoLegacy v1.0.9b{*ETW*}
+			{*T3*}neoLegacy v1.2.0b{*ETW*}
+
 			Additions
-			- You can now copy and save various worlds on the LoadCreateJoin menu.
-			- Controller icons and in-game logos are now modifiable via a slider in 'User Interface' menu.
+			- Added new blocks: Chorus Flower, Chorus Plant, Dragon Head, End Stone Bricks, Purpur Block, Purpur Pillar, Purpur Stairs, Purpur Slab and End Rod.
+			- Added new items: Chorus Fruit, Dragon Breath, End Crystal, Lingering Potion, Water Splash Potion, Potion of Luck, Tipped Arrow, Boats made from Spruce, Birch, Jungle, Acacia and Dark Oak.
+			- Added new mobs: Shulker, Stray, Husk and Skeleton Trap Horses.
+			- Added new structures: End Gateway, Chorus Tree.
+			- New Post Processing QoL option for Dynamic lighting, FXAA, Mipmap and Bloom which can be found in settings under "Post Processing".
+			- Implemented QoL improvements, such as /op and /deop commands, as well as various Java Edition commands.
+
 			Changes
-			- Skin Select menu has been updated in order to achieve parity with TU36+
-			- Controls menu has been updated.
-			- Tutorial world has been updated to version TU31.
-			- Settings menus are now wider to match the ones from TU31+
+			- Brewing now requires blaze powder as fuel for the brewing stand.
+			- The End has changed when regenerating a new world, and can be updated for old worlds. To get the new End in an old world, select "Reset End" in the "More Options" menu when loading the world.
+			- After killing the Ender Dragon in the new End, an End Gateway will spawn nearby. Throwing an Ender Pearl into this will teleport you to a new area in The End with an End City and an End Ship. Within the End City you can find Shulkers, Elytra and a Dragon Head.
+			- Villages now generate naturally in the Taiga biome.
+			- Updated crafting interface to allow crafting banners.
+			- Reordered potion effects in the Brewing tab in the Creative inventory to be more like Java Edition.
+			- Removed all five types of extended-enhanced potion variants for five potion effects from the Creative inventory.
+			- Removed the strength indicator from the Brewing tab in the Creative inventory.
+			- Build number is now displayed in the main menu.
+			- Improved performance and stability on lower-end devices.
+			- New crash handler based on Java Edition.
+
 			Bug Fixes
-			- In-game music now fades when leaving / joining a world.
-			- World size is now displayed correctly on the worlds-list menu.
-			- The LoadCreateJoin menu no longer features an infinite spinner object.
+			Thanks to our QA testers, this is a QA certified
+			- Autosaving now works as intended.
+			- Fixed item shadow caused by undefined behaviour.
+			- Fix fire immune players and mobs taking magma damage.
+			- PGO error fix.
+			- Fixed horse spawn eggs spawning donkeys in small chances.
+			- Fixed husk spawn egg spawning Zombie Villagers in small chances.
+			- Fixed Luck Potion icon being incorrect.
+			- Fixed Stronghold blocking off pathways with walls.
+			- Fixed Ender Pearl not teleporting you into gateway.
+			- Fixed Sign UI for 720p.
+			- Fixed Elytra displaying wrong death message.
+			- Fixed stuttering &amp; missing fps in F3 menu.
+			- Fixed Zombie villagers displaying incorrect textures.
+			- Fixed Mesa biome generation.
+			- You are now able to equip the End Dragon head.
+			- Fixed lingering particles displaying as black.
+			- Fixed Notch Apples displaying ID in place of effect name.
 		</value>
-	</data>
+	</data>	
 
 	<data name="IDS_HOW_TO_PLAY_MENU_HORSES">
 		<value>Horses</value>
@@ -686,11 +726,11 @@
 		<value>{*T3*}HOW TO PLAY : BEACONS{*ETW*}{*B*}{*B*}
 			Active Beacons project a bright beam of light into the sky and grant powers to nearby players.{*B*}
 			They are crafted with Glass, Obsidian and Nether Stars, which can be obtained by defeating the Wither.{*B*}{*B*}
-			Beacons must be placed so that they are in sunlight during the day. Beacons must be placed on Pyramids of Iron, Gold, Emerald or Diamond.{*B*}
+			Beacons must be placed so that they are in sunlight during the day. Beacons must be placed on Pyramids of Iron, Gold, Emerald, Diamond or Rose Gold.{*B*}
 			The material the Beacon is placed on has no effect on the power of the Beacon.{*B*}{*B*}
 			In the Beacon menu you can select one primary power for your Beacon. The more tiers your pyramid has the more powers you will have to choose from.{*B*}
 			A Beacon on a pyramid with at least four tiers also gives the option of either the Regeneration secondary power or a stronger primary power.{*B*}{*B*}
-			To set the powers of your Beacon you must sacrifice an Emerald, Diamond, Gold or Iron Ingot in the payment slot.{*B*}
+			To set the powers of your Beacon you must sacrifice an Emerald, Diamond, Gold, Iron or Rose Gold Ingot in the payment slot.{*B*}
 			Once set, the powers will emanate from the Beacon indefinitely.{*B*}
 		</value>
 	</data>
@@ -2925,6 +2965,10 @@
 
 	<data name="IDS_ITEM_SKULL_CREEPER">
 		<value>Creeper Head</value>
+	</data>
+
+	<data name="IDS_ITEM_SKULL_DRAGON">
+		<value>Dragon Head</value>
 	</data>
 
 	<data name="IDS_NETHER_STAR">
@@ -7928,7 +7972,7 @@
 	</data>
 
 	<data name="IDS_POTION_POTENCY_0">
-		<value/>
+		<value>V</value>
 
 	</data>
 
@@ -9651,6 +9695,47 @@
 		<value>Elytra</value>
 	</data>
 
+	<data name="IDS_TILE_END_ROD"><value>End Rod</value></data>
+	<data name="IDS_DESC_END_ROD"><value>A light source that can be placed facing in any direction.</value></data>
+	<data name="IDS_TILE_END_GATEWAY"><value>End Gateway</value></data>
+	<data name="IDS_DESC_END_GATEWAY"><value>Appears on the main island of The End after the Ender Dragon is defeated. Leads to the outer islands.</value></data>
+	<data name="IDS_TILE_CHORUS_PLANT"><value>Chorus Plant</value></data>
+	<data name="IDS_DESC_CHORUS_PLANT"><value>Grows on End Stone in the outer islands of The End. Drops Chorus Fruit when broken.</value></data>
+	<data name="IDS_TILE_CHORUS_FLOWER"><value>Chorus Flower</value></data>
+	<data name="IDS_DESC_CHORUS_FLOWER"><value>Plant on End Stone to grow a Chorus Plant.</value></data>
+	<data name="IDS_TILE_PURPUR_BLOCK"><value>Purpur Block</value></data>
+	<data name="IDS_DESC_PURPUR_BLOCK"><value>A decorative block found in End Cities. Crafted from Popped Chorus Fruit.</value></data>
+	<data name="IDS_TILE_PURPUR_PILLAR"><value>Purpur Pillar</value></data>
+	<data name="IDS_DESC_PURPUR_PILLAR"><value>A decorative pillar crafted from Purpur Slabs.</value></data>
+	<data name="IDS_TILE_PURPUR_STAIRS"><value>Purpur Stairs</value></data>
+	<data name="IDS_TILE_PURPUR_SLAB"><value>Purpur Slab</value></data>
+	<data name="IDS_ITEM_CHORUS_FRUIT"><value>Chorus Fruit</value></data>
+	<data name="IDS_DESC_ITEM_CHORUS_FRUIT"><value>Restores 2{*ICON_SHANK_01*}. Eating it teleports you to a random nearby location. Can be smelted into Popped Chorus Fruit.</value></data>
+	<data name="IDS_ITEM_CHORUS_FRUIT_POPPED"><value>Popped Chorus Fruit</value></data>
+	<data name="IDS_DESC_ITEM_CHORUS_FRUIT_POPPED"><value>Used to craft Purpur Blocks and End Rods.</value></data>
+	<data name="IDS_POTION_GLOWING"><value>Glowing</value></data>
+	<data name="IDS_POTION_GLOWING_POSTFIX"><value>of Glowing</value></data>
+	<data name="IDS_POTION_LEVITATION"><value>Levitation</value></data>
+	<data name="IDS_POTION_LEVITATION_POSTFIX"><value>of Levitation</value></data>
+	<data name="IDS_POTION_LUCK"><value>Luck</value></data>
+	<data name="IDS_POTION_LUCK_POSTFIX"><value>of Luck</value></data>
+	<data name="IDS_POTION_UNLUCK"><value>Bad Luck</value></data>
+	<data name="IDS_POTION_UNLUCK_POSTFIX"><value>of Bad Luck</value></data>
+	<data name="IDS_POTION_DESC_LUCK"><value>Makes the affected player luckier when fishing.</value></data>
+	<data name="IDS_ITEM_END_CRYSTAL"><value>End Crystal</value></data>
+	<data name="IDS_DESC_ITEM_END_CRYSTAL"><value>Can be placed on Obsidian or Bedrock. Placing four around the exit portal in The End summons the Ender Dragon again.</value></data>
+	<data name="IDS_ITEM_DRAGON_BREATH"><value>Dragon's Breath</value></data>
+	<data name="IDS_DESC_ITEM_DRAGON_BREATH"><value>Collected in a Glass Bottle from the Ender Dragon's breath attack. Brew into Splash Potions to make Lingering Potions.</value></data>
+	<data name="IDS_ITEM_SPECTRAL_ARROW"><value>Spectral Arrow</value></data>
+	<data name="IDS_DESC_SPECTRAL_ARROW"><value>Makes whatever it hits glow, so it can be seen through walls.</value></data>
+	<data name="IDS_ITEM_TIPPED_ARROW"><value>Tipped Arrow</value></data>
+	<data name="IDS_ITEM_TIPPED_ARROW_EFFECT"><value>Arrow {*postfix*}</value></data>
+	<data name="IDS_DESC_TIPPED_ARROW"><value>Gives whatever it hits the effect of the potion it was tipped in.</value></data>
+	<data name="IDS_ITEM_LINGERING_POTION"><value>{*splash*}Lingering {*prefix*}Potion {*postfix*}</value></data>
+	<data name="IDS_ITEM_LINGERING_WATER_BOTTLE"><value>Lingering Water Bottle</value></data>
+	<data name="IDS_SHULKER"><value>Shulker</value></data>
+	<data name="IDS_STRAY"><value>Stray</value></data>
+
 	<data name="IDS_TILE_GRASS_PATH"><value>Dirt Path</value></data>
 	<data name="IDS_TILE_BEETROOTS"><value>Beetroot</value></data>
 	<data name="IDS_TILE_END_BRICKS"><value>End Stone Bricks</value></data>
@@ -9814,6 +9899,48 @@
 
 	<data name="IDS_ACHIEVE_NAME_LION_TAMER"><value>Lion Tamer</value></data>
 	<data name="IDS_ACHIEVE_DESC_LION_TAMER"><value>Tame an ocelot.</value></data>
+	<!-- neoLegacy - Achievements Batch 1 (IDs 50-63, 2026-11-26) -->
+	<data name="IDS_ACHIEVE_NAME_WE_NEED_TO_GO_DEEPER"><value>We Need to Go Deeper</value></data>
+	<data name="IDS_ACHIEVE_DESC_WE_NEED_TO_GO_DEEPER"><value>Build a portal to the Nether.</value></data>
+
+	<data name="IDS_ACHIEVE_NAME_SPAWN_THE_WITHER"><value>Spawn the Wither</value></data>
+	<data name="IDS_ACHIEVE_DESC_SPAWN_THE_WITHER"><value>Summon the Wither.</value></data>
+
+	<data name="IDS_ACHIEVE_NAME_WITHER"><value>Wither</value></data>
+	<data name="IDS_ACHIEVE_DESC_WITHER"><value>Kill the Wither.</value></data>
+
+	<data name="IDS_ACHIEVE_NAME_BEACONATOR"><value>Beaconator</value></data>
+	<data name="IDS_ACHIEVE_DESC_BEACONATOR"><value>Create a full beacon.</value></data>
+
+	<data name="IDS_ACHIEVE_NAME_OVERPOWERED"><value>Overpowered</value></data>
+	<data name="IDS_ACHIEVE_DESC_OVERPOWERED"><value>Eat an Enchanted Golden Apple.</value></data>
+
+	<data name="IDS_ACHIEVE_NAME_COPPER_AGE"><value>Copper Age</value></data>
+	<data name="IDS_ACHIEVE_DESC_COPPER_AGE"><value>Smelt your first Copper Ingot.</value></data>
+
+	<data name="IDS_ACHIEVE_NAME_COPPERCLAD"><value>Copperclad</value></data>
+	<data name="IDS_ACHIEVE_DESC_COPPERCLAD"><value>Wear a full suit of Copper Armor.</value></data>
+
+	<data name="IDS_ACHIEVE_NAME_ROSE_GOLD"><value>Rose Gold</value></data>
+	<data name="IDS_ACHIEVE_DESC_ROSE_GOLD"><value>Craft your first Rose Gold Ingot.</value></data>
+
+	<data name="IDS_ACHIEVE_NAME_NETHERITE_SCRAP"><value>Netherite Scrap</value></data>
+	<data name="IDS_ACHIEVE_DESC_NETHERITE_SCRAP"><value>Smelt Ancient Debris into Netherite Scrap.</value></data>
+
+	<data name="IDS_ACHIEVE_NAME_NETHERITE"><value>Netherite</value></data>
+	<data name="IDS_ACHIEVE_DESC_NETHERITE"><value>Upgrade Diamond gear at the Grindstone.</value></data>
+
+	<data name="IDS_ACHIEVE_NAME_CRYSTAL_CLEAR"><value>Crystal Clear</value></data>
+	<data name="IDS_ACHIEVE_DESC_CRYSTAL_CLEAR"><value>Find an Amethyst Geode.</value></data>
+
+	<data name="IDS_ACHIEVE_NAME_HORN_BLOWER"><value>Horn Blower</value></data>
+	<data name="IDS_ACHIEVE_DESC_HORN_BLOWER"><value>Blow a Goat Horn.</value></data>
+
+	<data name="IDS_ACHIEVE_NAME_END_CITY"><value>The City at the End of the Game</value></data>
+	<data name="IDS_ACHIEVE_DESC_END_CITY"><value>Reach an End City.</value></data>
+
+	<data name="IDS_ACHIEVE_NAME_WAX_ON"><value>Wax On</value></data>
+	<data name="IDS_ACHIEVE_DESC_WAX_ON"><value>Wax a Copper Block with Honeycomb.</value></data>
 
 	<data name="IDS_ACHIEVEMENT_VIEW"><value>Hold {*CONTROLLER_VK_Y*} to view</value></data>
 
@@ -9972,6 +10099,10 @@
 		<value>Cracked Polished BlackStone Bricks</value>
 	</data>
 
+	<data name="IDS_TILE_SMOOTH_BASALT">
+		<value>Smooth Basalt</value>
+	</data>
+
 	<!-- Separate blocks -->
 	<data name="IDS_TILE_BLACKSTONE_STAIRS">
 		<value>BlackStone Stairs</value>
@@ -9983,6 +10114,43 @@
 
 	<data name="IDS_TILE_BLACKSTONE_SLAB">
 		<value>BlackStone Slab</value>
+	</data>
+
+	<!-- Amethyst geodes -->
+	<data name="IDS_TILE_AMETHYST_BLOCK">
+		<value>Block of Amethyst</value>
+	</data>
+
+	<data name="IDS_TILE_BUDDING_AMETHYST">
+		<value>Budding Amethyst</value>
+	</data>
+
+	<data name="IDS_TILE_AMETHYST_CLUSTER">
+		<value>Amethyst Cluster</value>
+	</data>
+
+	<data name="IDS_TILE_AMETHYST_BRICKS">
+		<value>Amethyst Bricks</value>
+	</data>
+
+	<data name="IDS_TILE_AMETHYST_BRICK_STAIRS">
+		<value>Amethyst Brick Stairs</value>
+	</data>
+
+	<data name="IDS_TILE_AMETHYST_BRICK_SLAB">
+		<value>Amethyst Brick Slab</value>
+	</data>
+
+	<data name="IDS_TILE_AMETHYST_BRICK_WALL">
+		<value>Amethyst Brick Wall</value>
+	</data>
+
+	<data name="IDS_TILE_AMETHYST_CRYSTAL_BLOCK">
+		<value>Amethyst Crystal Block</value>
+	</data>
+
+	<data name="IDS_TILE_AMETHYST_CRYSTAL_LAMP">
+		<value>Amethyst Crystal Lamp</value>
 	</data>
 
 	<data name="IDS_TILE_LUCKY_BLOCK">
@@ -10688,7 +10856,863 @@
 	<data name="IDS_DESC_OMINOUS_BOTTLE">
 		<value>Drink it to get Bad Omen. Take Bad Omen into a village to start a raid.</value>
 	</data>
+	<data name="IDS_POTION_HEROOFTHEVILLAGE">
+		<value>Hero of the Village</value>
+	</data>
+	<data name="IDS_POTION_HEROOFTHEVILLAGE_POSTFIX">
+		<value>Hero of the Village</value>
+	</data>
+	<data name="IDS_PROVOKER">
+		<value>Provoker</value>
+	</data>
+	<data name="IDS_TILE_COPPER_ORE">
+		<value>Copper Ore</value>
+	</data>
+	<data name="IDS_TILE_RAW_COPPER_BLOCK">
+		<value>Block of Raw Copper</value>
+	</data>
+	<data name="IDS_ITEM_COPPER_INGOT">
+		<value>Copper Ingot</value>
+	</data>
+	<data name="IDS_ITEM_COPPER_NUGGET">
+		<value>Copper Nugget</value>
+	</data>
+	<data name="IDS_ITEM_IRON_NUGGET">
+		<value>Iron Nugget</value>
+	</data>
+	<data name="IDS_ITEM_RAW_COPPER">
+		<value>Raw Copper</value>
+	</data>
+	<data name="IDS_DESC_ORE_COPPER">
+		<value>Can be mined with a stone pickaxe or better, then smelted in a furnace to produce copper ingots.</value>
+	</data>
+	<data name="IDS_DESC_BLOCK_RAW_COPPER">
+		<value>A compact way of storing Raw Copper.</value>
+	</data>
+	<data name="IDS_DESC_COPPER_NUGGET">
+		<value>Nine copper nuggets can be crafted into a copper ingot.</value>
+	</data>
+	<data name="IDS_DESC_IRON_NUGGET">
+		<value>Nine iron nuggets can be crafted into an iron ingot.</value>
+	</data>
+	<data name="IDS_DESC_RAW_COPPER">
+		<value>Mined from copper ore, it can be smelted in a furnace to produce copper ingots.</value>
+	</data>
+	<data name="IDS_ITEM_SWORD_COPPER">
+		<value>Copper Sword</value>
+	</data>
+	<data name="IDS_ITEM_PICKAXE_COPPER">
+		<value>Copper Pickaxe</value>
+	</data>
+	<data name="IDS_ITEM_HATCHET_COPPER">
+		<value>Copper Axe</value>
+	</data>
+	<data name="IDS_ITEM_SHOVEL_COPPER">
+		<value>Copper Shovel</value>
+	</data>
+	<data name="IDS_ITEM_HOE_COPPER">
+		<value>Copper Hoe</value>
+	</data>
+	<data name="IDS_ITEM_HELMET_COPPER">
+		<value>Copper Helmet</value>
+	</data>
+	<data name="IDS_DESC_HELMET_COPPER">
+		<value>Gives the user 2 Armor when worn.</value>
+	</data>
+	<data name="IDS_ITEM_CHESTPLATE_COPPER">
+		<value>Copper Chestplate</value>
+	</data>
+	<data name="IDS_DESC_CHESTPLATE_COPPER">
+		<value>Gives the user 4 Armor when worn.</value>
+	</data>
+	<data name="IDS_ITEM_LEGGINGS_COPPER">
+		<value>Copper Leggings</value>
+	</data>
+	<data name="IDS_DESC_LEGGINGS_COPPER">
+		<value>Gives the user 3 Armor when worn.</value>
+	</data>
+	<data name="IDS_ITEM_BOOTS_COPPER">
+		<value>Copper Boots</value>
+	</data>
+	<data name="IDS_DESC_BOOTS_COPPER">
+		<value>Gives the user 1 Armor when worn.</value>
+	</data>
+	<data name="IDS_ITEM_COPPER_HORSE_ARMOR">
+		<value>Copper Horse Armor</value>
+	</data>
+	<data name="IDS_DESC_COPPER_HORSE_ARMOR">
+		<value>A special type of Armor that can be equipped to a horse. Provides 4 Armor.</value>
+	</data>
+	<data name="IDS_ITEM_RAW_ROSE_GOLD">
+		<value>Raw Rose Gold</value>
+	</data>
+	<data name="IDS_DESC_RAW_ROSE_GOLD">
+		<value>Crafted from copper and gold ingots, it can be smelted in a furnace to produce rose gold ingots.</value>
+	</data>
+	<data name="IDS_ITEM_ROSE_GOLD_INGOT">
+		<value>Rose Gold Ingot</value>
+	</data>
+	<data name="IDS_ITEM_ROSE_GOLD_NUGGET">
+		<value>Rose Gold Nugget</value>
+	</data>
+	<data name="IDS_DESC_ROSE_GOLD_NUGGET">
+		<value>Nine rose gold nuggets can be crafted into a rose gold ingot.</value>
+	</data>
+	<data name="IDS_ITEM_SWORD_ROSE_GOLD">
+		<value>Rose Gold Sword</value>
+	</data>
+	<data name="IDS_ITEM_PICKAXE_ROSE_GOLD">
+		<value>Rose Gold Pickaxe</value>
+	</data>
+	<data name="IDS_ITEM_HATCHET_ROSE_GOLD">
+		<value>Rose Gold Axe</value>
+	</data>
+	<data name="IDS_ITEM_SHOVEL_ROSE_GOLD">
+		<value>Rose Gold Shovel</value>
+	</data>
+	<data name="IDS_ITEM_HOE_ROSE_GOLD">
+		<value>Rose Gold Hoe</value>
+	</data>
+	<data name="IDS_ITEM_HELMET_ROSE_GOLD">
+		<value>Rose Gold Helmet</value>
+	</data>
+	<data name="IDS_DESC_HELMET_ROSE_GOLD">
+		<value>Gives the user 3 Armor when worn.</value>
+	</data>
+	<data name="IDS_ITEM_CHESTPLATE_ROSE_GOLD">
+		<value>Rose Gold Chestplate</value>
+	</data>
+	<data name="IDS_DESC_CHESTPLATE_ROSE_GOLD">
+		<value>Gives the user 7 Armor when worn.</value>
+	</data>
+	<data name="IDS_ITEM_LEGGINGS_ROSE_GOLD">
+		<value>Rose Gold Leggings</value>
+	</data>
+	<data name="IDS_DESC_LEGGINGS_ROSE_GOLD">
+		<value>Gives the user 5 Armor when worn.</value>
+	</data>
+	<data name="IDS_ITEM_BOOTS_ROSE_GOLD">
+		<value>Rose Gold Boots</value>
+	</data>
+	<data name="IDS_DESC_BOOTS_ROSE_GOLD">
+		<value>Gives the user 2 Armor when worn.</value>
+	</data>
+	<!-- neoLegacy - Copper Age (Phase 3) -->
+	<data name="IDS_TILE_COPPER_BLOCK">
+		<value>Block of Copper</value>
+	</data>
+	<data name="IDS_TILE_CUT_COPPER">
+		<value>Cut Copper</value>
+	</data>
+	<data name="IDS_TILE_CHISELED_COPPER">
+		<value>Chiseled Copper</value>
+	</data>
+	<data name="IDS_TILE_COPPER_GRATE">
+		<value>Copper Grate</value>
+	</data>
+	<data name="IDS_TILE_COPPER_BULB">
+		<value>Copper Bulb</value>
+	</data>
+	<data name="IDS_TILE_COPPER_CHEST">
+		<value>Copper Chest</value>
+	</data>
+	<data name="IDS_TILE_DOOR_COPPER">
+		<value>Copper Door</value>
+	</data>
+	<data name="IDS_TILE_COPPER_TRAPDOOR">
+		<value>Copper Trapdoor</value>
+	</data>
+	<data name="IDS_TILE_COPPER_CHAIN">
+		<value>Copper Chain</value>
+	</data>
+	<data name="IDS_TILE_COPPER_BARS">
+		<value>Copper Bars</value>
+	</data>
+	<data name="IDS_TILE_COPPER_LANTERN">
+		<value>Copper Lantern</value>
+	</data>
+	<data name="IDS_TILE_IRON_CHAIN">
+		<value>Iron Chain</value>
+	</data>
+	<data name="IDS_TILE_IRON_LANTERN">
+		<value>Iron Lantern</value>
+	</data>
+	<data name="IDS_TILE_COPPER_TORCH">
+		<value>Copper Torch</value>
+	</data>
+	<data name="IDS_TILE_COPPER_BUTTON">
+		<value>Copper Button</value>
+	</data>
+	<data name="IDS_TILE_LIGHTNING_ROD">
+		<value>Lightning Rod</value>
+	</data>
+	<data name="IDS_TILE_COPPER_GOLEM_STATUE">
+		<value>Copper Golem Statue</value>
+	</data>
+	<data name="IDS_TILE_SHELF">
+		<value>Shelf</value>
+	</data>
+	<data name="IDS_TILE_OAK_SHELF">
+		<value>Oak Shelf</value>
+	</data>
+	<data name="IDS_TILE_SPRUCE_SHELF">
+		<value>Spruce Shelf</value>
+	</data>
+	<data name="IDS_TILE_BIRCH_SHELF">
+		<value>Birch Shelf</value>
+	</data>
+	<data name="IDS_TILE_JUNGLE_SHELF">
+		<value>Jungle Shelf</value>
+	</data>
+	<data name="IDS_TILE_ACACIA_SHELF">
+		<value>Acacia Shelf</value>
+	</data>
+	<data name="IDS_TILE_DARK_OAK_SHELF">
+		<value>Dark Oak Shelf</value>
+	</data>
+	<data name="IDS_TILE_BAMBOO_SHELF">
+		<value>Bamboo Shelf</value>
+	</data>
+	<data name="IDS_TILE_CUT_COPPER_SLAB">
+		<value>Cut Copper Slab</value>
+	</data>
+	<data name="IDS_TILE_CUT_COPPER_STAIRS">
+		<value>Cut Copper Stairs</value>
+	</data>
+	<!-- neoLegacy - Copper Age variants (2026-11-23): oxidation/waxed names, Java 26.3 -->
+	<data name="IDS_TILE_EXPOSED_COPPER">
+		<value>Exposed Copper</value>
+	</data>
+	<data name="IDS_TILE_WEATHERED_COPPER">
+		<value>Weathered Copper</value>
+	</data>
+	<data name="IDS_TILE_OXIDIZED_COPPER">
+		<value>Oxidized Copper</value>
+	</data>
+	<data name="IDS_TILE_WAXED_COPPER_BLOCK">
+		<value>Waxed Block of Copper</value>
+	</data>
+	<data name="IDS_TILE_WAXED_EXPOSED_COPPER">
+		<value>Waxed Exposed Copper</value>
+	</data>
+	<data name="IDS_TILE_WAXED_WEATHERED_COPPER">
+		<value>Waxed Weathered Copper</value>
+	</data>
+	<data name="IDS_TILE_WAXED_OXIDIZED_COPPER">
+		<value>Waxed Oxidized Copper</value>
+	</data>
+	<data name="IDS_TILE_EXPOSED_CUT_COPPER">
+		<value>Exposed Cut Copper</value>
+	</data>
+	<data name="IDS_TILE_WEATHERED_CUT_COPPER">
+		<value>Weathered Cut Copper</value>
+	</data>
+	<data name="IDS_TILE_OXIDIZED_CUT_COPPER">
+		<value>Oxidized Cut Copper</value>
+	</data>
+	<data name="IDS_TILE_WAXED_CUT_COPPER">
+		<value>Waxed Cut Copper</value>
+	</data>
+	<data name="IDS_TILE_WAXED_EXPOSED_CUT_COPPER">
+		<value>Waxed Exposed Cut Copper</value>
+	</data>
+	<data name="IDS_TILE_WAXED_WEATHERED_CUT_COPPER">
+		<value>Waxed Weathered Cut Copper</value>
+	</data>
+	<data name="IDS_TILE_WAXED_OXIDIZED_CUT_COPPER">
+		<value>Waxed Oxidized Cut Copper</value>
+	</data>
+	<data name="IDS_TILE_EXPOSED_CHISELED_COPPER">
+		<value>Exposed Chiseled Copper</value>
+	</data>
+	<data name="IDS_TILE_WEATHERED_CHISELED_COPPER">
+		<value>Weathered Chiseled Copper</value>
+	</data>
+	<data name="IDS_TILE_OXIDIZED_CHISELED_COPPER">
+		<value>Oxidized Chiseled Copper</value>
+	</data>
+	<data name="IDS_TILE_WAXED_CHISELED_COPPER">
+		<value>Waxed Chiseled Copper</value>
+	</data>
+	<data name="IDS_TILE_WAXED_EXPOSED_CHISELED_COPPER">
+		<value>Waxed Exposed Chiseled Copper</value>
+	</data>
+	<data name="IDS_TILE_WAXED_WEATHERED_CHISELED_COPPER">
+		<value>Waxed Weathered Chiseled Copper</value>
+	</data>
+	<data name="IDS_TILE_WAXED_OXIDIZED_CHISELED_COPPER">
+		<value>Waxed Oxidized Chiseled Copper</value>
+	</data>
+	<data name="IDS_TILE_EXPOSED_COPPER_GRATE">
+		<value>Exposed Copper Grate</value>
+	</data>
+	<data name="IDS_TILE_WEATHERED_COPPER_GRATE">
+		<value>Weathered Copper Grate</value>
+	</data>
+	<data name="IDS_TILE_OXIDIZED_COPPER_GRATE">
+		<value>Oxidized Copper Grate</value>
+	</data>
+	<data name="IDS_TILE_WAXED_COPPER_GRATE">
+		<value>Waxed Copper Grate</value>
+	</data>
+	<data name="IDS_TILE_WAXED_EXPOSED_COPPER_GRATE">
+		<value>Waxed Exposed Copper Grate</value>
+	</data>
+	<data name="IDS_TILE_WAXED_WEATHERED_COPPER_GRATE">
+		<value>Waxed Weathered Copper Grate</value>
+	</data>
+	<data name="IDS_TILE_WAXED_OXIDIZED_COPPER_GRATE">
+		<value>Waxed Oxidized Copper Grate</value>
+	</data>
+	<data name="IDS_TILE_EXPOSED_COPPER_BULB">
+		<value>Exposed Copper Bulb</value>
+	</data>
+	<data name="IDS_TILE_WEATHERED_COPPER_BULB">
+		<value>Weathered Copper Bulb</value>
+	</data>
+	<data name="IDS_TILE_OXIDIZED_COPPER_BULB">
+		<value>Oxidized Copper Bulb</value>
+	</data>
+	<data name="IDS_TILE_WAXED_COPPER_BULB">
+		<value>Waxed Copper Bulb</value>
+	</data>
+	<data name="IDS_TILE_WAXED_EXPOSED_COPPER_BULB">
+		<value>Waxed Exposed Copper Bulb</value>
+	</data>
+	<data name="IDS_TILE_WAXED_WEATHERED_COPPER_BULB">
+		<value>Waxed Weathered Copper Bulb</value>
+	</data>
+	<data name="IDS_TILE_WAXED_OXIDIZED_COPPER_BULB">
+		<value>Waxed Oxidized Copper Bulb</value>
+	</data>
+	<data name="IDS_TILE_EXPOSED_COPPER_CHEST">
+		<value>Exposed Copper Chest</value>
+	</data>
+	<data name="IDS_TILE_WEATHERED_COPPER_CHEST">
+		<value>Weathered Copper Chest</value>
+	</data>
+	<data name="IDS_TILE_OXIDIZED_COPPER_CHEST">
+		<value>Oxidized Copper Chest</value>
+	</data>
+	<data name="IDS_TILE_WAXED_COPPER_CHEST">
+		<value>Waxed Copper Chest</value>
+	</data>
+	<data name="IDS_TILE_WAXED_EXPOSED_COPPER_CHEST">
+		<value>Waxed Exposed Copper Chest</value>
+	</data>
+	<data name="IDS_TILE_WAXED_WEATHERED_COPPER_CHEST">
+		<value>Waxed Weathered Copper Chest</value>
+	</data>
+	<data name="IDS_TILE_WAXED_OXIDIZED_COPPER_CHEST">
+		<value>Waxed Oxidized Copper Chest</value>
+	</data>
+	<data name="IDS_TILE_EXPOSED_COPPER_DOOR">
+		<value>Exposed Copper Door</value>
+	</data>
+	<data name="IDS_TILE_WEATHERED_COPPER_DOOR">
+		<value>Weathered Copper Door</value>
+	</data>
+	<data name="IDS_TILE_OXIDIZED_COPPER_DOOR">
+		<value>Oxidized Copper Door</value>
+	</data>
+	<data name="IDS_TILE_WAXED_COPPER_DOOR">
+		<value>Waxed Copper Door</value>
+	</data>
+	<data name="IDS_TILE_WAXED_EXPOSED_COPPER_DOOR">
+		<value>Waxed Exposed Copper Door</value>
+	</data>
+	<data name="IDS_TILE_WAXED_WEATHERED_COPPER_DOOR">
+		<value>Waxed Weathered Copper Door</value>
+	</data>
+	<data name="IDS_TILE_WAXED_OXIDIZED_COPPER_DOOR">
+		<value>Waxed Oxidized Copper Door</value>
+	</data>
+	<data name="IDS_TILE_EXPOSED_COPPER_TRAPDOOR">
+		<value>Exposed Copper Trapdoor</value>
+	</data>
+	<data name="IDS_TILE_WEATHERED_COPPER_TRAPDOOR">
+		<value>Weathered Copper Trapdoor</value>
+	</data>
+	<data name="IDS_TILE_OXIDIZED_COPPER_TRAPDOOR">
+		<value>Oxidized Copper Trapdoor</value>
+	</data>
+	<data name="IDS_TILE_WAXED_COPPER_TRAPDOOR">
+		<value>Waxed Copper Trapdoor</value>
+	</data>
+	<data name="IDS_TILE_WAXED_EXPOSED_COPPER_TRAPDOOR">
+		<value>Waxed Exposed Copper Trapdoor</value>
+	</data>
+	<data name="IDS_TILE_WAXED_WEATHERED_COPPER_TRAPDOOR">
+		<value>Waxed Weathered Copper Trapdoor</value>
+	</data>
+	<data name="IDS_TILE_WAXED_OXIDIZED_COPPER_TRAPDOOR">
+		<value>Waxed Oxidized Copper Trapdoor</value>
+	</data>
+	<data name="IDS_TILE_EXPOSED_COPPER_CHAIN">
+		<value>Exposed Copper Chain</value>
+	</data>
+	<data name="IDS_TILE_WEATHERED_COPPER_CHAIN">
+		<value>Weathered Copper Chain</value>
+	</data>
+	<data name="IDS_TILE_OXIDIZED_COPPER_CHAIN">
+		<value>Oxidized Copper Chain</value>
+	</data>
+	<data name="IDS_TILE_WAXED_COPPER_CHAIN">
+		<value>Waxed Copper Chain</value>
+	</data>
+	<data name="IDS_TILE_WAXED_EXPOSED_COPPER_CHAIN">
+		<value>Waxed Exposed Copper Chain</value>
+	</data>
+	<data name="IDS_TILE_WAXED_WEATHERED_COPPER_CHAIN">
+		<value>Waxed Weathered Copper Chain</value>
+	</data>
+	<data name="IDS_TILE_WAXED_OXIDIZED_COPPER_CHAIN">
+		<value>Waxed Oxidized Copper Chain</value>
+	</data>
+	<data name="IDS_TILE_EXPOSED_COPPER_BARS">
+		<value>Exposed Copper Bars</value>
+	</data>
+	<data name="IDS_TILE_WEATHERED_COPPER_BARS">
+		<value>Weathered Copper Bars</value>
+	</data>
+	<data name="IDS_TILE_OXIDIZED_COPPER_BARS">
+		<value>Oxidized Copper Bars</value>
+	</data>
+	<data name="IDS_TILE_WAXED_COPPER_BARS">
+		<value>Waxed Copper Bars</value>
+	</data>
+	<data name="IDS_TILE_WAXED_EXPOSED_COPPER_BARS">
+		<value>Waxed Exposed Copper Bars</value>
+	</data>
+	<data name="IDS_TILE_WAXED_WEATHERED_COPPER_BARS">
+		<value>Waxed Weathered Copper Bars</value>
+	</data>
+	<data name="IDS_TILE_WAXED_OXIDIZED_COPPER_BARS">
+		<value>Waxed Oxidized Copper Bars</value>
+	</data>
+	<data name="IDS_TILE_EXPOSED_COPPER_LANTERN">
+		<value>Exposed Copper Lantern</value>
+	</data>
+	<data name="IDS_TILE_WEATHERED_COPPER_LANTERN">
+		<value>Weathered Copper Lantern</value>
+	</data>
+	<data name="IDS_TILE_OXIDIZED_COPPER_LANTERN">
+		<value>Oxidized Copper Lantern</value>
+	</data>
+	<data name="IDS_TILE_WAXED_COPPER_LANTERN">
+		<value>Waxed Copper Lantern</value>
+	</data>
+	<data name="IDS_TILE_WAXED_EXPOSED_COPPER_LANTERN">
+		<value>Waxed Exposed Copper Lantern</value>
+	</data>
+	<data name="IDS_TILE_WAXED_WEATHERED_COPPER_LANTERN">
+		<value>Waxed Weathered Copper Lantern</value>
+	</data>
+	<data name="IDS_TILE_WAXED_OXIDIZED_COPPER_LANTERN">
+		<value>Waxed Oxidized Copper Lantern</value>
+	</data>
+	<data name="IDS_TILE_EXPOSED_LIGHTNING_ROD">
+		<value>Exposed Lightning Rod</value>
+	</data>
+	<data name="IDS_TILE_WEATHERED_LIGHTNING_ROD">
+		<value>Weathered Lightning Rod</value>
+	</data>
+	<data name="IDS_TILE_OXIDIZED_LIGHTNING_ROD">
+		<value>Oxidized Lightning Rod</value>
+	</data>
+	<data name="IDS_TILE_WAXED_LIGHTNING_ROD">
+		<value>Waxed Lightning Rod</value>
+	</data>
+	<data name="IDS_TILE_WAXED_EXPOSED_LIGHTNING_ROD">
+		<value>Waxed Exposed Lightning Rod</value>
+	</data>
+	<data name="IDS_TILE_WAXED_WEATHERED_LIGHTNING_ROD">
+		<value>Waxed Weathered Lightning Rod</value>
+	</data>
+	<data name="IDS_TILE_WAXED_OXIDIZED_LIGHTNING_ROD">
+		<value>Waxed Oxidized Lightning Rod</value>
+	</data>
+	<data name="IDS_TILE_EXPOSED_COPPER_GOLEM_STATUE">
+		<value>Exposed Copper Golem Statue</value>
+	</data>
+	<data name="IDS_TILE_WEATHERED_COPPER_GOLEM_STATUE">
+		<value>Weathered Copper Golem Statue</value>
+	</data>
+	<data name="IDS_TILE_OXIDIZED_COPPER_GOLEM_STATUE">
+		<value>Oxidized Copper Golem Statue</value>
+	</data>
+	<data name="IDS_TILE_WAXED_COPPER_GOLEM_STATUE">
+		<value>Waxed Copper Golem Statue</value>
+	</data>
+	<data name="IDS_TILE_WAXED_EXPOSED_COPPER_GOLEM_STATUE">
+		<value>Waxed Exposed Copper Golem Statue</value>
+	</data>
+	<data name="IDS_TILE_WAXED_WEATHERED_COPPER_GOLEM_STATUE">
+		<value>Waxed Weathered Copper Golem Statue</value>
+	</data>
+	<data name="IDS_TILE_WAXED_OXIDIZED_COPPER_GOLEM_STATUE">
+		<value>Waxed Oxidized Copper Golem Statue</value>
+	</data>
+	<data name="IDS_TILE_EXPOSED_CUT_COPPER_SLAB">
+		<value>Exposed Cut Copper Slab</value>
+	</data>
+	<data name="IDS_TILE_WEATHERED_CUT_COPPER_SLAB">
+		<value>Weathered Cut Copper Slab</value>
+	</data>
+	<data name="IDS_TILE_OXIDIZED_CUT_COPPER_SLAB">
+		<value>Oxidized Cut Copper Slab</value>
+	</data>
+	<data name="IDS_TILE_WAXED_CUT_COPPER_SLAB">
+		<value>Waxed Cut Copper Slab</value>
+	</data>
+	<data name="IDS_TILE_WAXED_EXPOSED_CUT_COPPER_SLAB">
+		<value>Waxed Exposed Cut Copper Slab</value>
+	</data>
+	<data name="IDS_TILE_WAXED_WEATHERED_CUT_COPPER_SLAB">
+		<value>Waxed Weathered Cut Copper Slab</value>
+	</data>
+	<data name="IDS_TILE_WAXED_OXIDIZED_CUT_COPPER_SLAB">
+		<value>Waxed Oxidized Cut Copper Slab</value>
+	</data>
+	<data name="IDS_TILE_EXPOSED_CUT_COPPER_STAIRS">
+		<value>Exposed Cut Copper Stairs</value>
+	</data>
+	<data name="IDS_TILE_WEATHERED_CUT_COPPER_STAIRS">
+		<value>Weathered Cut Copper Stairs</value>
+	</data>
+	<data name="IDS_TILE_OXIDIZED_CUT_COPPER_STAIRS">
+		<value>Oxidized Cut Copper Stairs</value>
+	</data>
+	<data name="IDS_TILE_WAXED_CUT_COPPER_STAIRS">
+		<value>Waxed Cut Copper Stairs</value>
+	</data>
+	<data name="IDS_TILE_WAXED_EXPOSED_CUT_COPPER_STAIRS">
+		<value>Waxed Exposed Cut Copper Stairs</value>
+	</data>
+	<data name="IDS_TILE_WAXED_WEATHERED_CUT_COPPER_STAIRS">
+		<value>Waxed Weathered Cut Copper Stairs</value>
+	</data>
+	<data name="IDS_TILE_WAXED_OXIDIZED_CUT_COPPER_STAIRS">
+		<value>Waxed Oxidized Cut Copper Stairs</value>
+	</data>
+	<data name="IDS_TILE_ROSE_GOLD_BLOCK">
+		<value>Block of Rose Gold</value>
+	</data>
+	<data name="IDS_TILE_RAW_ROSE_GOLD_BLOCK">
+		<value>Block of Raw Rose Gold</value>
+	</data>
+	<data name="IDS_TILE_DOOR_ROSE_GOLD">
+		<value>Rose Gold Door</value>
+	</data>
+	<data name="IDS_TILE_ROSE_GOLD_TRAPDOOR">
+		<value>Rose Gold Trapdoor</value>
+	</data>
+	<data name="IDS_ITEM_DOOR_COPPER">
+		<value>Copper Door</value>
+	</data>
+	<data name="IDS_ITEM_DOOR_ROSE_GOLD">
+		<value>Rose Gold Door</value>
+	</data>
+	<data name="IDS_ITEM_HONEYCOMB">
+		<value>Honeycomb</value>
+	</data>
+	<!-- neoLegacy - Copper Age (Phase 6): rose-gold food names. -->
+	<data name="IDS_ITEM_ROSE_GILDED_BEETROOT">
+		<value>Rose Gilded Beetroot</value>
+	</data>
+	<data name="IDS_ITEM_ROSE_GILDED_MUSHROOM">
+		<value>Rose Gilded Mushroom</value>
+	</data>
+	<data name="IDS_ITEM_ROSE_GILDED_COOKIE">
+		<value>Rose Gilded Cookie</value>
+	</data>
+	<data name="IDS_ITEM_ROSE_FULL_JELLY">
+		<value>Rose Gold Jelly</value>
+	</data>
+	<data name="IDS_ITEM_ROSE_HALF_JELLY">
+		<value>Half Eaten Jelly</value>
+	</data>
+	<data name="IDS_ITEM_ROSE_MUSHROOM_OMELETTE">
+		<value>Mushroom Fried Eggs</value>
+	</data>
+	<data name="IDS_ITEM_ROSE_MUSHROOM_PARTIAL">
+		<value>Partially Eaten Eggs</value>
+	</data>
+	<data name="IDS_ITEM_ROSE_MUSHROOM_CRUMBS">
+		<value>Leftover Mushroom Eggs</value>
+	</data>
+	<data name="IDS_ITEM_ROSEY_BEETROOT_STEW">
+		<value>Rosey Veggie Stew</value>
+	</data>
+	<data name="IDS_DESC_ROSE_GILDED_BEETROOT">
+		<value>Gilded beetroot. Grants Strength.</value>
+	</data>
+	<data name="IDS_DESC_ROSE_GILDED_MUSHROOM">
+		<value>A gilded mushroom. Eaten quickly.</value>
+	</data>
+	<data name="IDS_DESC_ROSE_GILDED_COOKIE">
+		<value>A gilded cookie. Grants Speed.</value>
+	</data>
+	<data name="IDS_DESC_ROSE_FULL_JELLY">
+		<value>Rose gold jelly. Grants Speed.</value>
+	</data>
+	<data name="IDS_DESC_ROSE_HALF_JELLY">
+		<value>Half-eaten rose gold jelly.</value>
+	</data>
+	<data name="IDS_DESC_ROSE_MUSHROOM_OMELETTE">
+		<value>Mushroom fried eggs. Grants Haste.</value>
+	</data>
+	<data name="IDS_DESC_ROSE_MUSHROOM_PARTIAL">
+		<value>Partially eaten eggs.</value>
+	</data>
+	<data name="IDS_DESC_ROSE_MUSHROOM_CRUMBS">
+		<value>Leftover mushroom eggs.</value>
+	</data>
+	<data name="IDS_DESC_ROSEY_BEETROOT_STEW">
+		<value>Rosey veggie stew. Grants Strength, Haste and Regeneration.</value>
+	</data>
+	<data name="IDS_DESC_BLOCK_COPPER">
+		<value>A decorative block made from copper. It oxidizes over time, changing color.</value>
+	</data>
+	<data name="IDS_DESC_BLOCK_ROSE_GOLD">
+		<value>A decorative block made from rose gold ingots.</value>
+	</data>
+	<data name="IDS_DESC_BLOCK_RAW_ROSE_GOLD">
+		<value>A block made from raw rose gold.</value>
+	</data>
+	<data name="IDS_DESC_COPPER_BULB">
+		<value>A light source that can be toggled on and off with a redstone signal. The light it gives off dims as it oxidizes.</value>
+	</data>
+	<data name="IDS_DESC_DOOR_COPPER">
+		<value>A door made from copper. It can be opened by hand, unlike an iron door.</value>
+	</data>
+	<data name="IDS_DESC_DOOR_ROSE_GOLD">
+		<value>A door made from rose gold. It can be opened by hand, unlike an iron door.</value>
+	</data>
+	<data name="IDS_DESC_HONEYCOMB">
+		<value>Obtained from a Wandering Trader. Use it with a copper block to wax it and stop it from oxidizing further.</value>
+	</data>
+	<data name="IDS_DESC_COPPER_CHAIN">
+		<value>A decorative chain made from copper nuggets and ingots.</value>
+	</data>
+	<data name="IDS_DESC_COPPER_BARS">
+		<value>Decorative bars made from copper ingots. They can be used as a fence or a window.</value>
+	</data>
+	<data name="IDS_DESC_COPPER_LANTERN">
+		<value>A lantern made from copper. It gives off light.</value>
+	</data>
+	<data name="IDS_DESC_IRON_CHAIN">
+		<value>A decorative chain made from iron nuggets and ingots.</value>
+	</data>
+	<data name="IDS_DESC_IRON_LANTERN">
+		<value>A lantern made from iron. It gives off light.</value>
+	</data>
+	<data name="IDS_DESC_COPPER_TORCH">
+		<value>A torch made from copper. It gives off light.</value>
+	</data>
+	<data name="IDS_DESC_COPPER_BUTTON">
+		<value>Used to send an electrical charge by being pressed. Stays activated for approximately a second before shutting off again.</value>
+	</data>
+	<data name="IDS_DESC_LIGHTNING_ROD">
+		<value>A decorative rod made from copper. It is said to attract lightning, but in this world lightning never strikes.</value>
+	</data>
+	<data name="IDS_DESC_COPPER_GOLEM_STATUE">
+		<value>A statue of a copper golem. It is the final, oxidized form of a copper golem.</value>
+	</data>
+	<data name="IDS_DESC_SHELF">
+		<value>A shelf for displaying and storing items. It is made from stripped logs.</value>
+	</data>
+	<data name="IDS_SORCERER">
+		<value>Sorcerer</value>
+	</data>
+	<data name="IDS_ALCHEMIST">
+		<value>Alchemist</value>
+	</data>
+	<data name="IDS_COPPER_GOLEM">
+		<value>Copper Golem</value>
+	</data>
+	<data name="IDS_COPPER_GOLEM_STATUE">
+		<value>Copper Golem Statue</value>	</data>
+	<data name="IDS_ARCHIVIST">
+		<value>Archivist</value>
+	</data>
+	<data name="IDS_NECROMANCER">
+		<value>Necromancer</value>
+	</data>
+	<data name="IDS_BASHER">
+		<value>Basher</value>
+	</data>
+	<data name="IDS_MARAUDER">
+		<value>Marauder</value>
+	</data>
+	<data name="IDS_ITEM_PLATINUM_CHUNK">
+		<value>Platinum Chunk</value>
+	</data>
+	<data name="IDS_DESC_PLATINUM_CHUNK">
+		<value>A lump of platinum, dropped by Pillagers and Ravagers. Four of them make a Platinum Sheet.</value>
+	</data>
+	<data name="IDS_ITEM_PLATINUM_SHEET">
+		<value>Platinum Sheet</value>
+	</data>
+	<data name="IDS_DESC_PLATINUM_SHEET">
+		<value>Used to repair the Platinum Infused Hatchet.</value>
+	</data>
+	<data name="IDS_ITEM_PLATINUM_HATCHET">
+		<value>Platinum Infused Hatchet</value>
+	</data>
+	<data name="IDS_DESC_PLATINUM_HATCHET">
+		<value>A throwing axe. Hold to draw, release to throw: it bounces off what it hits and can be picked up again.</value>
+	</data>
+	<data name="IDS_ITEM_UNUSUAL_DUST">
+		<value>Unusual Dust</value>
+	</data>
+	<data name="IDS_DESC_UNUSUAL_DUST">
+		<value>A strange dust left behind by Sorcerers.</value>
+	</data>
+	<data name="IDS_ITEM_ILLUSIONARY_DUST">
+		<value>Illusionary Dust</value>
+	</data>
+	<data name="IDS_DESC_ILLUSIONARY_DUST">
+		<value>Use it to turn invisible for a minute and move faster for ten seconds.</value>
+	</data>
+	<data name="IDS_ITEM_LOST_CANDLE">
+		<value>Lost Candle</value>
+	</data>
+	<data name="IDS_DESC_LOST_CANDLE">
+		<value>Use it to sense ore nearby: it chimes and names the ore if there is some within 8 blocks.</value>
+	</data>
+	<data name="IDS_INQUISITOR">
+		<value>Inquisitor</value>
+	</data>
+	<data name="IDS_FIRECALLER">
+		<value>Firecaller</value>
+	</data>
+	<data name="IDS_SURRENDERED">
+		<value>Surrendered</value>
+	</data>
+	<data name="IDS_INVOKER">
+		<value>Invoker</value>
+	</data>
+	<data name="IDS_ITEM_PRIMAL_ESSENCE">
+		<value>Primal Essence</value>
+	</data>
+	<data name="IDS_DESC_PRIMAL_ESSENCE">
+		<value>A swirling essence left behind by an Invoker.</value>
+	</data>
+	<data name="IDS_ITEM_HALLOWED_GEM">
+		<value>Hallowed Gem</value>
+	</data>
+	<data name="IDS_DESC_HALLOWED_GEM">
+		<value>A rare gem. Used to craft the Horn of Sight.</value>
+	</data>
+	<data name="IDS_ITEM_HORN_OF_SIGHT">
+		<value>Horn of Sight</value>
+	</data>
+	<data name="IDS_DESC_HORN_OF_SIGHT">
+		<value>Blow it to make nearby monsters glow.</value>
+	</data>
+	<data name="IDS_ITEM_AMETHYST_SHARD">
+		<value>Amethyst Shard</value>
+	</data>
+	<data name="IDS_DESC_AMETHYST_SHARD">
+		<value>A shard of amethyst crystal.</value>
+	</data>
+	<data name="IDS_ITEM_GOAT_HORN">
+		<value>Goat Horn</value>
+	</data>
+	<data name="IDS_DESC_GOAT_HORN">
+		<value>A goat horn.</value>
+	</data>
+	<data name="IDS_ITEM_SPYGLASS">
+		<value>Spyglass</value>
+	</data>
+	<data name="IDS_DESC_SPYGLASS">
+		<value>A spyglass.</value>
+	</data>
 
+	<!-- neoLegacy - Netherite tier (2026-11-26) -->
+	<data name="IDS_TILE_ANCIENT_DEBRIS">
+		<value>Ancient Debris</value>
+	</data>
+	<data name="IDS_DESC_ORE_ANCIENT_DEBRIS">
+		<value>Can be mined with a diamond pickaxe or better, then smelted in a furnace to produce netherite scrap.</value>
+	</data>
+	<data name="IDS_ITEM_NETHERITE_SCRAP">
+		<value>Netherite Scrap</value>
+	</data>
+	<data name="IDS_DESC_NETHERITE_SCRAP">
+		<value>Smelted from ancient debris. Four scraps and four gold ingots can be crafted into a netherite ingot.</value>
+	</data>
+	<data name="IDS_ITEM_NETHERITE_INGOT">
+		<value>Netherite Ingot</value>
+	</data>
+	<data name="IDS_ITEM_SWORD_NETHERITE">
+		<value>Netherite Sword</value>
+	</data>
+	<data name="IDS_ITEM_PICKAXE_NETHERITE">
+		<value>Netherite Pickaxe</value>
+	</data>
+	<data name="IDS_ITEM_HATCHET_NETHERITE">
+		<value>Netherite Axe</value>
+	</data>
+	<data name="IDS_ITEM_SHOVEL_NETHERITE">
+		<value>Netherite Shovel</value>
+	</data>
+	<data name="IDS_ITEM_HOE_NETHERITE">
+		<value>Netherite Hoe</value>
+	</data>
+	<data name="IDS_ITEM_HELMET_NETHERITE">
+		<value>Netherite Helmet</value>
+	</data>
+	<data name="IDS_DESC_HELMET_NETHERITE">
+		<value>Gives the user 3 Armor when worn.</value>
+	</data>
+	<data name="IDS_ITEM_CHESTPLATE_NETHERITE">
+		<value>Netherite Chestplate</value>
+	</data>
+	<data name="IDS_DESC_CHESTPLATE_NETHERITE">
+		<value>Gives the user 8 Armor when worn.</value>
+	</data>
+	<data name="IDS_ITEM_LEGGINGS_NETHERITE">
+		<value>Netherite Leggings</value>
+	</data>
+	<data name="IDS_DESC_LEGGINGS_NETHERITE">
+		<value>Gives the user 6 Armor when worn.</value>
+	</data>
+	<data name="IDS_ITEM_BOOTS_NETHERITE">
+		<value>Netherite Boots</value>
+	</data>
+	<data name="IDS_DESC_BOOTS_NETHERITE">
+		<value>Gives the user 3 Armor when worn.</value>
+	</data>
+	<data name="IDS_ITEM_NETHERITE_NUGGET">
+		<value>Netherite Nugget</value>
+	</data>
+	<data name="IDS_DESC_NETHERITE_NUGGET">
+		<value>Nine netherite nuggets can be crafted into a netherite ingot.</value>
+	</data>
+	<data name="IDS_ITEM_NETHERITE_STICK">
+		<value>Netherite Stick</value>
+	</data>
+	<data name="IDS_DESC_NETHERITE_STICK">
+		<value>A stick made of netherite.</value>
+	</data>
 
-
+	<data name="IDS_ITEM_JDEMON_FRAGMENT"><value>JDemon Fragment</value></data>
+	<data name="IDS_DESC_JDEMON_FRAGMENT"><value>A shard of blue Soul Fire left behind by HellFire. Used to craft JDemon's Edge.</value></data>
+	<data name="IDS_ITEM_CINDER_SIGIL"><value>Cinder Sigil</value></data>
+	<data name="IDS_ITEM_HELLFIRE_TROPHY"><value>HellFire Trophy</value></data>
+	<data name="IDS_DESC_HELLFIRE_TROPHY"><value>A display trophy awarded for defeating HellFire in the Pyreheart Sanctum.</value></data>
+	<data name="IDS_DESC_CINDER_SIGIL"><value>An ember seal recovered from the guardians of the Pyreheart Sanctum. Place it in a Hellfire Anchor to unlock the altar.</value></data>
+	<data name="IDS_HELLFIRE_BOSS"><value>HellFire</value></data>
+	<data name="IDS_TILE_CRIMSON_NETHER_BRICKS"><value>Crimson Nether Bricks</value></data>
+	<data name="IDS_TILE_CRACKED_CRIMSON_NETHER_BRICKS"><value>Cracked Crimson Nether Bricks</value></data>
+	<data name="IDS_TILE_CHISELED_CRIMSON_NETHER_BRICKS"><value>Chiseled Crimson Nether Bricks</value></data>
+	<data name="IDS_TILE_WARPED_NETHER_BRICKS"><value>Warped Nether Bricks</value></data>
+	<data name="IDS_TILE_CRACKED_WARPED_NETHER_BRICKS"><value>Cracked Warped Nether Bricks</value></data>
+	<data name="IDS_TILE_CHISELED_WARPED_NETHER_BRICKS"><value>Chiseled Warped Nether Bricks</value></data>
+	<data name="IDS_TILE_SOUL_LANTERN"><value>Soul Lantern</value></data>
+	<data name="IDS_TILE_HELLFIRE_ANCHOR"><value>Hellfire Anchor</value></data>
+	<data name="IDS_TILE_PYREHEART_ALTAR"><value>Pyreheart Altar</value></data>
+	<data name="IDS_TILE_SOUL_ANCHOR"><value>Soul Anchor</value></data>
 </root>

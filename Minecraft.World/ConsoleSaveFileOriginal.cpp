@@ -12,7 +12,7 @@
 #include "../Minecraft.Client/Common/GameRules/LevelGenerationOptions.h"
 #include "../Minecraft.World/net.minecraft.world.level.chunk.storage.h"
 
-#ifdef MINECRAFT_SERVER_BUILD
+#if defined(MINECRAFT_SERVER_BUILD) || defined(_WINDOWS64) || defined(_DURANGO) || defined(__ORBIS__)
 #include <thread>
 #include <atomic>
 #include <mutex>
@@ -677,6 +677,41 @@ bool ConsoleSaveFileOriginal::doesFileExist(ConsoleSavePath file)
 
 void ConsoleSaveFileOriginal::Flush(bool autosave, bool updateThumbnail )
 {
+#if defined(MINECRAFT_SERVER_BUILD) || defined(_WINDOWS64) || defined(_DURANGO) || defined(__ORBIS__)
+#if defined(MINECRAFT_SERVER_BUILD)
+	bool useBackgroundSave = true;
+#else
+	bool useBackgroundSave = autosave;
+#endif
+	// Claim the background-save slot under s_bgSaveMutex: wait for any
+	// in-flight background save, then hold the mutex through the snapshot
+	// and s_bgSaveActive.store(true) below, so two concurrent Flush()
+	// calls cannot both snapshot and both publish into the single
+	// s_bgResult (the second would overwrite the first and lose a save).
+	// The mutex is released while sleeping: flushPendingBackgroundSave()
+	// needs it to hand the finished save to storage, which is what clears
+	// s_bgSaveActive via SaveSaveDataCallback.
+	// If the wait times out (the completion callback never fires, e.g. a
+	// storage error), fall back to a synchronous save instead of spinning
+	// forever — but do NOT start a second background save while one is
+	// still (apparently) in flight.
+	std::unique_lock<std::mutex> bgClaimLock(s_bgSaveMutex);
+	int bgWaitIterations = 0;
+	while (s_bgSaveActive.load(std::memory_order_acquire))
+	{
+		if (++bgWaitIterations > 3000) // ~30 s at 10 ms per iteration
+		{
+			app.DebugPrintf("Flush: timed out waiting for background save; using synchronous save\n");
+			useBackgroundSave = false;
+			bgClaimLock.unlock();
+			break;
+		}
+		bgClaimLock.unlock();
+		Sleep(10);
+		bgClaimLock.lock();
+	}
+#endif
+
 	LockSaveAccess();
 
 #ifdef __PSVITA__
@@ -698,83 +733,95 @@ void ConsoleSaveFileOriginal::Flush(bool autosave, bool updateThumbnail )
 
 	unsigned int fileSize = header.GetFileSize();
 
-#ifdef MINECRAFT_SERVER_BUILD
-	// on the server we dont want to block the tick thread doing compression!!!
-	// sna[pshot pvSaveMem while we still hold the lock then hand it off to a background thread
-	byte *snap = new (std::nothrow) byte[fileSize];
-	if (snap)
+#if defined(MINECRAFT_SERVER_BUILD) || defined(_WINDOWS64) || defined(_DURANGO) || defined(__ORBIS__)
+	if (useBackgroundSave)
 	{
-		// copy the save buffer while we still own the lock so nothing can write to it mid-copy
-		QueryPerformanceCounter(&qwTime);
-		memcpy(snap, pvSaveMem, fileSize);
-		QueryPerformanceCounter(&qwNewTime);
-		app.DebugPrintf("snapshot %u bytes in %.3f sec\n", fileSize,
-						(qwNewTime.QuadPart - qwTime.QuadPart) * fSecsPerTick);
-
-		PBYTE thumb = nullptr;
-		DWORD thumbSz = 0;
-		app.GetSaveThumbnail(&thumb, &thumbSz);
-
-		BYTE meta[88];
-		ZeroMemory(meta, 88);
-		int64_t seed = 0;
-		bool hasSeed = false;
-		if (MinecraftServer *sv = MinecraftServer::getInstance(); sv && sv->levels[0])
+		byte *snap = new (std::nothrow) byte[fileSize];
+		if (snap)
 		{
-			seed = sv->levels[0]->getLevelData()->getSeed();
-			hasSeed = true;
-		}
-		int metaLen = app.CreateImageTextData(meta, seed, hasSeed,
-											  app.GetGameHostOption(eGameHostOption_All), Minecraft::GetInstance()->getCurrentTexturePackId());
+			QueryPerformanceCounter(&qwTime);
+			memcpy(snap, pvSaveMem, fileSize);
+			QueryPerformanceCounter(&qwNewTime);
+			app.DebugPrintf("snapshot %u bytes in %.3f sec\n", fileSize,
+							(qwNewTime.QuadPart - qwTime.QuadPart) * fSecsPerTick);
 
-		// telemetry
-		INT uid = 0;
-		StorageManager.GetSaveUniqueNumber(&uid);
-		TelemetryManager->RecordLevelSaveOrCheckpoint(ProfileManager.GetPrimaryPad(), uid, fileSize);
-
-		ReleaseSaveAccess();
-		s_bgSaveActive.store(true, std::memory_order_release);
-
-		std::thread([snap, fileSize, thumb, thumbSz, meta, metaLen, this]() {
-			Compression::UseDefaultThreadStorage();
-			unsigned int compLen = fileSize + 8;
-			byte *buf = static_cast<byte *>(StorageManager.AllocateSaveData(compLen));
-			if (!buf)
+			byte *compData = static_cast<byte *>(StorageManager.AllocateSaveData(fileSize + 8));
+			if (compData != nullptr)
 			{
-				// FAIL!! attempt precalc
-				compLen = 0;
-				Compression::getCompression()->Compress(nullptr, &compLen, snap, fileSize);
-				compLen += 8;
-				buf = static_cast<byte *>(StorageManager.AllocateSaveData(compLen));
-			}
-			if (buf)
-			{
-				// COM,PRESS
-				Compression::getCompression()->Compress(buf + 8, &compLen, snap, fileSize);
-				ZeroMemory(buf, 8);
-				memcpy(buf + 4, &fileSize, sizeof(fileSize));
+				PBYTE thumb = nullptr;
+				DWORD thumbSz = 0;
+				app.GetSaveThumbnail(&thumb, &thumbSz);
 
-				// store the result so flushPendingBackgroundSave() can pick it up on the main thread next tick
-				// StorageManager isnt thread safe so we cant call SetSaveImages or SaveSaveData from here. Bwoomp
-				std::lock_guard<std::mutex> lk(s_bgSaveMutex);
-				s_bgResult.owner = this;
-				s_bgResult.thumbData = thumb;
-				s_bgResult.thumbSize = thumbSz;
-				memcpy(s_bgResult.textMeta, meta, sizeof(meta));
-				s_bgResult.textMetaBytes = metaLen;
-				s_bgResult.pending = true;
+				BYTE meta[88];
+				ZeroMemory(meta, 88);
+				int64_t seed = 0;
+				bool hasSeed = false;
+				if (MinecraftServer *sv = MinecraftServer::getInstance(); sv && sv->levels[0])
+				{
+					seed = sv->levels[0]->getLevelData()->getSeed();
+					hasSeed = true;
+				}
+				int metaLen = app.CreateImageTextData(meta, seed, hasSeed,
+													  app.GetGameHostOption(eGameHostOption_All), Minecraft::GetInstance()->getCurrentTexturePackId());
+
+				INT uid = 0;
+				StorageManager.GetSaveUniqueNumber(&uid);
+				TelemetryManager->RecordLevelSaveOrCheckpoint(ProfileManager.GetPrimaryPad(), uid, fileSize);
+
+				s_bgSaveActive.store(true, std::memory_order_release);
+				// Claim established (the flag now serialises other
+				// Flush() calls); release the mutex before spawning the
+				// thread, which re-takes it to publish the result.
+				bgClaimLock.unlock();
+				ReleaseSaveAccess();
+
+				std::thread([snap, compData, fileSize, thumb, thumbSz, meta, metaLen, this]() {
+					Compression::UseDefaultThreadStorage();
+					unsigned int compLen = fileSize + 8;
+					// compData is only fileSize + 8 bytes, smaller than the
+					// worst-case bound for incompressible data, so Compress
+					// can fail. Never publish a failed compress: the header
+					// below would describe garbage and the save written
+					// from it would fail to decompress on load. Drop this
+					// autosave (logged) and clear the flag so the game does
+					// not wait forever for a save that will never arrive.
+					if (Compression::getCompression()->Compress(compData + 8, &compLen, snap, fileSize) != S_OK)
+					{
+						app.DebugPrintf("Background autosave compression failed; dropping save\n");
+						delete[] snap;
+						s_bgSaveActive.store(false, std::memory_order_release);
+						return;
+					}
+					ZeroMemory(compData, 8);
+					memcpy(compData + 4, &fileSize, sizeof(fileSize));
+
+					app.DebugPrintf("Background autosave compressed %u -> %u bytes\n", fileSize, compLen);
+					std::lock_guard<std::mutex> lk(s_bgSaveMutex);
+					s_bgResult.owner = this;
+					s_bgResult.thumbData = thumb;
+					s_bgResult.thumbSize = thumbSz;
+					memcpy(s_bgResult.textMeta, meta, sizeof(meta));
+					s_bgResult.textMetaBytes = metaLen;
+					s_bgResult.pending = true;
+					delete[] snap;
+				}).detach();
+				return;
 			}
-			else
-			{
-				app.DebugPrintf("save buf alloc failed\n");
-				s_bgSaveActive.store(false, std::memory_order_release);
-			}
+
 			delete[] snap;
-		}).detach();
-		return;
+			app.DebugPrintf("Background autosave buffer allocation failed; using synchronous save\n");
+		}
+		else
+		{
+			app.DebugPrintf("Background autosave snapshot allocation failed; using synchronous save\n");
+		}
 	}
-	app.DebugPrintf("snapshot alloc failed (%u bytes)\n", fileSize);
-#endif
+		// Not taking the background path (disabled, timed out waiting, or
+		// an allocation failed): release the claim so a concurrent Flush()
+		// is not blocked for the whole synchronous save.
+		if (bgClaimLock.owns_lock())
+			bgClaimLock.unlock();
+	#endif
 
 	// Assume that the compression will make it smaller so initially attempt to allocate the current file size
 	// We add 4 bytes to the start so that we can signal compressed data
@@ -835,6 +882,10 @@ void ConsoleSaveFileOriginal::Flush(bool autosave, bool updateThumbnail )
 
 	if(compData != nullptr)
 	{
+		// If compression fails the buffer holds garbage; never publish it —
+		// drop this save (the previous on-disk save stays intact) and let
+		// the next Flush() retry. Same policy as the background-save path.
+		HRESULT compressResult = S_OK;
 		// No compression on PS3 - see comment above
 #ifndef __PS3__
 		// Re-compress all save data before we save it to disk
@@ -845,7 +896,7 @@ void ConsoleSaveFileOriginal::Flush(bool autosave, bool updateThumbnail )
 		// AP - compress via the access function. This uses a special RLE format
 		VirtualCompress(compData+8,&compLength,pvSaveMem,fileSize);
 #else
-		Compression::getCompression()->Compress(compData+8,&compLength,pvSaveMem,fileSize);
+		compressResult = Compression::getCompression()->Compress(compData+8,&compLength,pvSaveMem,fileSize);
 #endif
 		QueryPerformanceCounter( &qwNewTime );
 
@@ -916,8 +967,15 @@ void ConsoleSaveFileOriginal::Flush(bool autosave, bool updateThumbnail )
 		StorageManager.SetSaveImages(pbThumbnailData,dwThumbnailDataSize,pbDataSaveImage,dwDataSizeSaveImage,bTextMetadata,iTextMetadataBytes);
 		app.DebugPrintf("Save thumbnail size %d\n",dwThumbnailDataSize);
 
-		// save the data
-		StorageManager.SaveSaveData( &ConsoleSaveFileOriginal::SaveSaveDataCallback, this );
+		// save the data (only if compression succeeded — see above)
+		if (compressResult == S_OK)
+		{
+			StorageManager.SaveSaveData( &ConsoleSaveFileOriginal::SaveSaveDataCallback, this );
+		}
+		else
+		{
+			app.DebugPrintf("Flush: synchronous save compression failed; dropping save\n");
+		}
 #ifndef _CONTENT_PACKAGE
 		if( app.DebugSettingsOn())
 		{
@@ -940,6 +998,11 @@ void ConsoleSaveFileOriginal::Flush(bool autosave, bool updateThumbnail )
 int ConsoleSaveFileOriginal::SaveSaveDataCallback(LPVOID lpParam,bool bRes)
 {
 	ConsoleSaveFile *pClass=static_cast<ConsoleSaveFile *>(lpParam);
+
+	if (!bRes)
+	{
+		app.DebugPrintf("SaveSaveDataCallback: save write failed\n");
+	}
 
 #ifdef _WINDOWS64
 	// 4J Added: After save completes, capture the save folder name for hardcore world deletion
@@ -986,7 +1049,7 @@ int ConsoleSaveFileOriginal::SaveSaveDataCallback(LPVOID lpParam,bool bRes)
 	}
 #endif
 
-#ifdef MINECRAFT_SERVER_BUILD
+#if defined(MINECRAFT_SERVER_BUILD) || defined(_WINDOWS64) || defined(_DURANGO) || defined(__ORBIS__)
 	s_bgSaveActive.store(false, std::memory_order_release);
 #endif
 
@@ -1238,20 +1301,35 @@ void *ConsoleSaveFileOriginal::getWritePointer(FileEntry *file)
 	return static_cast<char *>(pvSaveMem) + file->currentFilePointer;;
 }
 
-#ifdef MINECRAFT_SERVER_BUILD
-void ConsoleSaveFileOriginal::flushPendingBackgroundSave()
+#if defined(MINECRAFT_SERVER_BUILD) || defined(_WINDOWS64) || defined(_DURANGO) || defined(__ORBIS__)
+// Returns false when there is no pending result, or when SaveSaveData
+// refuses to start the write (in which case the pending result is dropped
+// and the background-save flag cleared, so callers do not wait forever
+// for a callback that will never fire). Returns true when the write was
+// started; the actual write is not done until SaveSaveDataCallback fires.
+bool ConsoleSaveFileOriginal::flushPendingBackgroundSave()
 {
 	std::lock_guard<std::mutex> lk(s_bgSaveMutex);
 	if (!s_bgResult.pending)
-		return;
+		return false;
 
 	StorageManager.SetSaveImages(
 		s_bgResult.thumbData, s_bgResult.thumbSize,
 		nullptr, 0, s_bgResult.textMeta, s_bgResult.textMetaBytes);
-	StorageManager.SaveSaveData(&ConsoleSaveFileOriginal::SaveSaveDataCallback, s_bgResult.owner);
+	C4JStorage::ESaveGameState saveState = StorageManager.SaveSaveData(&ConsoleSaveFileOriginal::SaveSaveDataCallback, s_bgResult.owner);
 
 	s_bgResult.pending = false;
+	if (saveState != C4JStorage::ESaveGame_Save)
+	{
+		// The write never started, so the callback will never fire and
+		// s_bgSaveActive would stay set forever. Drop the result and
+		// clear the flag so the next Flush() can proceed.
+		app.DebugPrintf("flushPendingBackgroundSave: SaveSaveData failed to start; dropping background save\n");
+		s_bgSaveActive.store(false, std::memory_order_release);
+		return false;
+	}
 	// the actual write isnt done until SaveSaveDataCallback fires
+	return true;
 }
 
 bool ConsoleSaveFileOriginal::hasPendingBackgroundSave()

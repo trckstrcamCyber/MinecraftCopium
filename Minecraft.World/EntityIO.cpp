@@ -4,6 +4,7 @@
 #include "System.h"
 #include "Entity.h"
 #include "WitherBoss.h"
+#include "HellFireBoss.h"
 #include "net.minecraft.world.entity.ambient.h"
 #include "net.minecraft.world.entity.animal.h"
 #include "net.minecraft.world.entity.item.h"
@@ -94,7 +95,7 @@ void EntityIO::staticCtor()
 	setId(Blaze::create, eTYPE_BLAZE, L"Blaze", 61, eMinecraftColour_Mob_Blaze_Colour1, eMinecraftColour_Mob_Blaze_Colour2, IDS_BLAZE);
 	setId(LavaSlime::create, eTYPE_LAVASLIME, L"LavaSlime", 62, eMinecraftColour_Mob_LavaSlime_Colour1, eMinecraftColour_Mob_LavaSlime_Colour2, IDS_LAVA_SLIME);
 	setId(EnderDragon::create, eTYPE_ENDERDRAGON, L"EnderDragon", 63, eMinecraftColour_Mob_Enderman_Colour1, eMinecraftColour_Mob_Enderman_Colour1, IDS_ENDERDRAGON);
-	setId(WitherBoss::create, eTYPE_WITHERBOSS, L"WitherBoss", 64);
+	setId(WitherBoss::create, eTYPE_WITHERBOSS, L"WitherBoss", 64, eMinecraftColour_Mob_WitherSkeleton_Colour1, eMinecraftColour_Mob_WitherSkeleton_Colour2, IDS_WITHER);
 	setId(Bat::create, eTYPE_BAT, L"Bat", 65, eMinecraftColour_Mob_Bat_Colour1, eMinecraftColour_Mob_Bat_Colour2, IDS_BAT);
 	setId(Witch::create, eTYPE_WITCH, L"Witch", 66, eMinecraftColour_Mob_Witch_Colour1, eMinecraftColour_Mob_Witch_Colour2, IDS_WITCH);
 
@@ -103,6 +104,7 @@ void EntityIO::staticCtor()
       eMinecraftColour_Mob_Endermite_Colour2, IDS_ENDERMITE);
 
 	setId(Guardian::create, eTYPE_GUARDIAN, L"Guardian", 68, eMinecraftColour_Mob_Guardian_Colour1, eMinecraftColour_Mob_Guardian_Colour2, IDS_GUARDIAN);
+	setId(Shulker::create, eTYPE_SHULKER, L"Shulker", 69, eMinecraftColour_Mob_Shulker_Colour1, eMinecraftColour_Mob_Shulker_Colour2, IDS_SHULKER);
 	
 
 	setId(Pig::create, eTYPE_PIG, L"Pig", 90, eMinecraftColour_Mob_Pig_Colour1, eMinecraftColour_Mob_Pig_Colour2, IDS_PIG);
@@ -112,9 +114,9 @@ void EntityIO::staticCtor()
 	setId(Squid::create, eTYPE_SQUID, L"Squid", 94, eMinecraftColour_Mob_Squid_Colour1, eMinecraftColour_Mob_Squid_Colour2, IDS_SQUID);
 	setId(Wolf::create, eTYPE_WOLF, L"Wolf", 95, eMinecraftColour_Mob_Wolf_Colour1, eMinecraftColour_Mob_Wolf_Colour2, IDS_WOLF);
 	setId(MushroomCow::create, eTYPE_MUSHROOMCOW, L"MushroomCow", 96, eMinecraftColour_Mob_MushroomCow_Colour1, eMinecraftColour_Mob_MushroomCow_Colour2, IDS_MUSHROOM_COW);
-	setId(SnowMan::create, eTYPE_SNOWMAN, L"SnowMan", 97);
+	setId(SnowMan::create, eTYPE_SNOWMAN, L"SnowMan", 97, eMinecraftColour_Mob_PolarBear_Colour1, eMinecraftColour_Mob_PolarBear_Colour2, IDS_SNOWMAN);
 	setId(Ocelot::create, eTYPE_OCELOT, L"Ozelot", 98, eMinecraftColour_Mob_Ocelot_Colour1, eMinecraftColour_Mob_Ocelot_Colour2, IDS_OZELOT);
-	setId(VillagerGolem::create, eTYPE_VILLAGERGOLEM, L"VillagerGolem", 99);
+	setId(VillagerGolem::create, eTYPE_VILLAGERGOLEM, L"VillagerGolem", 99, eMinecraftColour_Mob_Skeleton_Colour1, eMinecraftColour_Mob_Skeleton_Colour2, IDS_IRONGOLEM);
 	setId(EntityHorse::create, eTYPE_HORSE, L"EntityHorse", 100, eMinecraftColour_Mob_Horse_Colour1, eMinecraftColour_Mob_Horse_Colour2, IDS_HORSE);
 	setId(Rabbit::create, eTYPE_RABBIT, L"Rabbit", 101,
       eMinecraftColour_Mob_Rabbit_Colour1,
@@ -149,7 +151,19 @@ void EntityIO::staticCtor()
 	setId(Illusioner::create, eTYPE_ILLUSIONER, L"Illusioner", 123, eMinecraftColour_Mob_Illusioner_Colour1, eMinecraftColour_Mob_Illusioner_Colour2, IDS_ILLUSIONER);	// neoLegacy
 	setId(Pillager::create, eTYPE_PILLAGER, L"Pillager", 124, eMinecraftColour_Mob_Pillager_Colour1, eMinecraftColour_Mob_Pillager_Colour2, IDS_PILLAGER);	// neoLegacy
 	setId(Ravager::create, eTYPE_RAVAGER, L"Ravager", 125, eMinecraftColour_Mob_Ravager_Colour1, eMinecraftColour_Mob_Ravager_Colour2, IDS_RAVAGER);	// neoLegacy
-	setId(EvokerFangs::create, eTYPE_EVOKER_FANGS, L"EvokerFangs", 121);
+	setId(Provoker::create, eTYPE_PROVOKER, L"Provoker", 126, eMinecraftColour_Mob_Provoker_Colour1, eMinecraftColour_Mob_Provoker_Colour2, IDS_PROVOKER);	// neoLegacy
+	setId(Sorcerer::create, eTYPE_SORCERER, L"Sorcerer", 127, eMinecraftColour_Mob_Sorcerer_Colour1, eMinecraftColour_Mob_Sorcerer_Colour2, IDS_SORCERER);	// neoLegacy
+	setId(Alchemist::create, eTYPE_ALCHEMIST, L"Alchemist", 128, eMinecraftColour_Mob_Alchemist_Colour1, eMinecraftColour_Mob_Alchemist_Colour2, IDS_ALCHEMIST);	// neoLegacy
+	setId(Archivist::create, eTYPE_ARCHIVIST, L"Archivist", 129, eMinecraftColour_Mob_Archivist_Colour1, eMinecraftColour_Mob_Archivist_Colour2, IDS_ARCHIVIST);	// neoLegacy
+	setId(Necromancer::create, eTYPE_NECROMANCER, L"Necromancer", 130, eMinecraftColour_Mob_Necromancer_Colour1, eMinecraftColour_Mob_Necromancer_Colour2, IDS_NECROMANCER);	// neoLegacy
+	setId(Basher::create, eTYPE_BASHER, L"Basher", 132, eMinecraftColour_Mob_Basher_Colour1, eMinecraftColour_Mob_Basher_Colour2, IDS_BASHER);	// neoLegacy
+	setId(Marauder::create, eTYPE_MARAUDER, L"Marauder", 133, eMinecraftColour_Mob_Marauder_Colour1, eMinecraftColour_Mob_Marauder_Colour2, IDS_MARAUDER);	// neoLegacy
+	setId(Inquisitor::create, eTYPE_INQUISITOR, L"Inquisitor", 134, eMinecraftColour_Mob_Inquisitor_Colour1, eMinecraftColour_Mob_Inquisitor_Colour2, IDS_INQUISITOR);	// neoLegacy
+	setId(Firecaller::create, eTYPE_FIRECALLER, L"Firecaller", 135, eMinecraftColour_Mob_Firecaller_Colour1, eMinecraftColour_Mob_Firecaller_Colour2, IDS_FIRECALLER);	// neoLegacy
+	setId(Surrendered::create, eTYPE_SURRENDERED, L"Surrendered", 136, eMinecraftColour_Mob_Surrendered_Colour1, eMinecraftColour_Mob_Surrendered_Colour2, IDS_SURRENDERED);	// neoLegacy
+	setId(Invoker::create, eTYPE_INVOKER, L"Invoker", 137, eMinecraftColour_Mob_Invoker_Colour1, eMinecraftColour_Mob_Invoker_Colour2, IDS_INVOKER);	// neoLegacy
+	setId(HellFireBoss::create, eTYPE_HELLFIRE, L"HellFire", 138, eMinecraftColour_Mob_Blaze_Colour1, eMinecraftColour_Mob_Blaze_Colour2, IDS_HELLFIRE_BOSS);
+	setId(CopperGolem::create, eTYPE_COPPER_GOLEM, L"CopperGolem", 131, eMinecraftColour_Mob_CopperGolem_Colour1, eMinecraftColour_Mob_CopperGolem_Colour2, IDS_COPPER_GOLEM);	// neoLegacy - Copper Age (Phase 5)	setId(EvokerFangs::create, eTYPE_EVOKER_FANGS, L"EvokerFangs", 121);
 	setId(IceCube::create, eTYPE_ICE_CUBE, L"IceCube", 122);
 	setId(WanderingTrader::create, eTYPE_WANDERING_TRADER, L"WanderingTrader", 113,
       eMinecraftColour_Mob_WanderingTrader_Colour1,
@@ -171,6 +185,9 @@ void EntityIO::staticCtor()
 	// 4J Added
 	setId(DragonFireball::create, eTYPE_DRAGON_FIREBALL, L"DragonFireball", 1000);
 
+	setId(AreaEffectCloud::create, eTYPE_AREA_EFFECT_CLOUD, L"AreaEffectCloud", 3);
+	setId(ShulkerBullet::create, eTYPE_SHULKER_BULLET, L"ShulkerBullet", 25);
+
 
 	// 4J-PB - moved to allow the eggs to be named and coloured in the Creative Mode menu
 	// 4J Added for custom spawn eggs
@@ -183,6 +200,7 @@ void EntityIO::staticCtor()
 	setId(EntityHorse::create,	eTYPE_HORSE,	L"EntityHorse", 100 | ((EntityHorse::TYPE_SKELETON + 1) << 12),	eMinecraftColour_Mob_Horse_Colour1,		eMinecraftColour_Mob_Horse_Colour2,		IDS_SKELETON_HORSE);
 	setId(EntityHorse::create,	eTYPE_HORSE,	L"EntityHorse", 100 | ((EntityHorse::TYPE_UNDEAD + 1) << 12),	eMinecraftColour_Mob_Horse_Colour1,		eMinecraftColour_Mob_Horse_Colour2,		IDS_ZOMBIE_HORSE);
 	setId(Skeleton::create,		eTYPE_SKELETON,	L"Skeleton",	51 | ((Skeleton::TYPE_WITHER + 1) << 12),		eMinecraftColour_Mob_WitherSkeleton_Colour1,	eMinecraftColour_Mob_WitherSkeleton_Colour2,	IDS_WITHER_SKELETON);
+	setId(Skeleton::create,		eTYPE_SKELETON,	L"Skeleton",	51 | ((Skeleton::TYPE_STRAY + 1) << 12),		eMinecraftColour_Mob_Stray_Colour1,		eMinecraftColour_Mob_Stray_Colour2,		IDS_STRAY);
 	setId(Zombie::create,		eTYPE_ZOMBIE,	L"Zombie",		54 | (2 << 12),									eMinecraftColour_Mob_ZombieVillager_Colour1,	eMinecraftColour_Mob_ZombieVillager_Colour2,	IDS_ZOMBIE_VILLAGER);
 
 #ifndef _CONTENT_PACKAGE

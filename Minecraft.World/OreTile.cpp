@@ -14,6 +14,7 @@ int OreTile::getResource(int data, Random *random, int playerBonusLevel)
     if (id == Tile::lapis_ore_Id) return Item::dye_Id;
 	if (id == Tile::emerald_ore_Id) return Item::emerald_Id;
 	if (id == Tile::quartz_ore_Id) return Item::quartz_Id;
+	if (id == Tile::copper_ore_Id) return Item::raw_copper_Id;	// neoLegacy - Copper Age (Phase 1)
     return id;
 }
 
@@ -30,6 +31,7 @@ int OreTile::getSmeltedResource(int data)
 int OreTile::getResourceCount(Random *random)
 {
     if (id == Tile::lapis_ore_Id) return 4 + random->nextInt(5);
+	if (id == Tile::copper_ore_Id) return 2 + random->nextInt(4);	// neoLegacy - Copper Age (audit fix): Java drops 2-5 raw copper
     return 1;
 }
 

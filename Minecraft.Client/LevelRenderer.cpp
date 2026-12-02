@@ -41,6 +41,8 @@
 #include "DripParticle.h"
 #include "EchantmentTableParticle.h"
 #include "DragonBreathParticle.h"
+#include "EndRodParticle.h"
+#include "FallingDustParticle.h"
 #include "FireworksParticles.h"
 #include "Lighting.h"
 #include "Options.h"
@@ -107,9 +109,9 @@ const int LevelRenderer::DIMENSION_OFFSETS[3] = { 0, (overworldSize * overworldS
 // so that we can render the "infinite" sea at the edges. Currently defined as:
 // Dimension idx 0 (overworld) : 80 ( = 54 + 13 + 13 )
 // Dimension idx 1 (nether)    : 44 ( = 18 + 13 + 13 )
-// Dimension idx 2 (the end)   : 44 ( = 18 + 13 + 13 )
+// Dimension idx 2 (the end)   : 64 ( = END_LEVEL_MAX_WIDTH )
 
-const int LevelRenderer::MAX_LEVEL_RENDER_SIZE[3] = { 80, 44, 44 };
+const int LevelRenderer::MAX_LEVEL_RENDER_SIZE[3] = { 80, 44, 64 };
 
 // Linked directly to the sizes in the previous array, these next values dictate the start offset for each dimension index into the global array for these things.
 // Each dimension uses MAX_LEVEL_RENDER_SIZE[i]^2 * 8 indices, as a MAX_LEVEL_RENDER_SIZE * MAX_LEVEL_RENDER_SIZE * 8 sized cube of references.
@@ -177,9 +179,24 @@ LevelRenderer::LevelRenderer(Minecraft *mc, Textures *textures)
 	this->mc = mc;
 	this->textures = textures;
 #ifndef MINECRAFT_SERVER_BUILD
+#ifdef __PS3__
 	chunkLists = MemoryTracker::genLists(getGlobalChunkCount() * CHUNK_RENDER_LAYERS);		// One render list per chunk render layer.
+#else
+	// End Cities fix (Nov 27): lazy per-chunk render-list allocation replaced the
+	// upfront reservation. The old 397,824-list block pushed End list ids past the
+	// 8,388,608-entry CBuff table, so End City chunks were dropped as invisible.
+	// Each global chunk now allocates its own CHUNK_RENDER_LAYERS lists on demand
+	// via getOrAllocChunkLists(); chunkLists stays 0 on Win64. (PS3 still needs
+	// the contiguous block for its SPU cull task, so the reservation is kept there.)
+	// The crash2h diagnostic is gone too: it was marked TEMPORARY ("Remove this
+	// line once the value is known") and the value is now known (~8.1M, proven by
+	// the crash2m disassembly); on Win64 it would now print a misleading 0.
+	chunkLists = 0;
+#endif
 	globalChunkFlags = new unsigned char[getGlobalChunkCount()];
 	memset(globalChunkFlags, 0, getGlobalChunkCount());
+	globalChunkLists = new int[getGlobalChunkCount()];
+	for (int i = 0; i < getGlobalChunkCount(); i++) globalChunkLists[i] = -1;
 
 	starList = MemoryTracker::genLists(4);
 
@@ -584,6 +601,7 @@ void LevelRenderer::renderEntities(Vec3 *cam, Culler *culler, float a)
 	mc->gameRenderer->turnOnLightLayer(a);		// 4J - brought forward from 1.8.2
 
 	vector<shared_ptr<Entity> > entities = level[playerIndex]->getAllEntities();
+	vector<shared_ptr<Entity> > glowingEntities;
 	totalEntities = static_cast<int>(entities.size());
 
 	for (auto& entity : level[playerIndex]->globalEntities)
@@ -622,7 +640,43 @@ void LevelRenderer::renderEntities(Vec3 *cam, Culler *culler, float a)
 			}
 			renderedEntities++;
 			EntityRenderDispatcher::instance->render(entity, a);
+			if (entity->isGlowing()) glowingEntities.push_back(entity);
 		}
+	}
+
+	if (!glowingEntities.empty())
+	{
+		const float rimScale = 1.08f;
+
+		EntityRenderer::solidColourPass = true;
+		glDisable(GL_DEPTH_TEST);
+		glDepthMask(false);
+		glDisable(GL_LIGHTING);
+		for (auto& entity : glowingEntities)
+		{
+			float cx = static_cast<float>(entity->xOld + (entity->x - entity->xOld) * a - EntityRenderDispatcher::xOff);
+			float cy = static_cast<float>(entity->yOld + (entity->y - entity->yOld) * a - EntityRenderDispatcher::yOff) + entity->bbHeight * 0.5f;
+			float cz = static_cast<float>(entity->zOld + (entity->z - entity->zOld) * a - EntityRenderDispatcher::zOff);
+			glPushMatrix();
+			glTranslatef(cx, cy, cz);
+			glScalef(rimScale, rimScale, rimScale);
+			glTranslatef(-cx, -cy, -cz);
+			glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+			EntityRenderDispatcher::instance->render(entity, a);
+			glPopMatrix();
+		}
+		EntityRenderer::solidColourPass = false;
+		glEnable(GL_DEPTH_TEST);
+		glDepthMask(true);
+		glDepthFunc(GL_LEQUAL);
+		glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+
+		EntityRenderer::skipPostRender = true;
+		for (auto& entity : glowingEntities)
+		{
+			EntityRenderDispatcher::instance->render(entity, a);
+		}
+		EntityRenderer::skipPostRender = false;
 	}
 
 	Lighting::turnOn();
@@ -828,7 +882,9 @@ void LevelRenderer::renderChunksDirect(int layer, double alpha)
 	{
 		for (int i = 0; i < numVisible; i++)
 		{
-			if (RenderManager.CBuffCall(lists[i], first))
+			// Crash 2l: never play back a list id the CBuff table cannot hold (8388608 entries).
+			// The End-trip id 0x808081 faulted in CBuffCall; skip it and keep rendering the rest.
+			if (lists[i] >= 0 && lists[i] < 8388608 && RenderManager.CBuffCall(lists[i], first))
 				first = false;
 		}
 	}
@@ -931,7 +987,8 @@ int LevelRenderer::renderChunks(int from, int to, int layer, double alpha)
 	{
 		for (int i = 0; i < numVisible; i++)
 		{
-			if (RenderManager.CBuffCall(lists[i], first))
+			// Crash 2l: never play back a list id the CBuff table cannot hold (8388608 entries).
+			if (lists[i] >= 0 && lists[i] < 8388608 && RenderManager.CBuffCall(lists[i], first))
 				first = false;
 			count++;
 		}
@@ -946,8 +1003,11 @@ int LevelRenderer::renderChunks(int from, int to, int layer, double alpha)
 			if( !pClipChunk->visible ) continue;
 			if( pClipChunk->globalIdx == -1 ) continue;
 			if (layer < 2 && ( globalChunkFlags[pClipChunk->globalIdx] & emptyFlag ) == emptyFlag) continue;
-			int list = pClipChunk->globalIdx * CHUNK_RENDER_LAYERS + layer;
-			list += chunkLists;
+			int base = getChunkLists(pClipChunk->globalIdx);
+			if (base < 0) continue;
+			int list = base + layer;
+			// Crash 2l: never play back a list id the CBuff table cannot hold (8388608 entries).
+			if (list < 0 || list >= 8388608) continue;
 			if(RenderManager.CBuffCall(list, first))
 				first = false;
 			count++;
@@ -968,9 +1028,12 @@ int LevelRenderer::renderChunks(int from, int to, int layer, double alpha)
 		if (layer < 2 && ( globalChunkFlags[pClipChunk->globalIdx] & emptyFlag ) == emptyFlag) continue;	// Check that this particular layer isn't empty
 		if( !(globalChunkFlags[pClipChunk->globalIdx] & LevelRenderer::CHUNK_FLAG_CUT_OUT) ) continue;	// Does this chunk contain any cut out geometry
 
-		// List can be calculated directly from the chunk's global idex
-		int list = pClipChunk->globalIdx * CHUNK_RENDER_LAYERS + layer;
-		list += chunkLists;
+		// List comes from the chunk's lazily allocated per-chunk render lists
+		int base = getChunkLists(pClipChunk->globalIdx);
+		if (base < 0) continue;
+		int list = base + layer;
+		// Crash 2l: never play back a list id the CBuff table cannot hold (8388608 entries).
+		if (list < 0 || list >= 8388608) continue;
 
 		if(RenderManager.CBuffCallCutOut(list, first))
 		{
@@ -2093,6 +2156,11 @@ bool LevelRenderer::updateDirtyChunks()
 					for( int y = 0; y < CHUNK_Y_COUNT; y++ )
 					{
 						ClipChunk *pClipChunk = &chunks[p][(z * yChunks + y) * xChunks + x];
+						// Crash 2d/2f (Nov 25): a fresh chunk in a narrower dimension grid
+						// (e.g. the End's 44-wide grid) has globalIdx == -1, and indexing
+						// globalChunkFlags[-1] corrupts one heap-header byte. Skip it here,
+						// like cull() and renderChunks() already do.
+						if( pClipChunk->globalIdx == -1 ) continue;
 						// Early-out for non-dirty chunks - avoids distance calculation for the vast majority at steady state
 						if( !(globalChunkFlags[ pClipChunk->globalIdx ] & CHUNK_FLAG_DIRTY) )
 							continue;
@@ -2756,13 +2824,18 @@ void LevelRenderer::cull(Culler *culler, float a)
 				// Build compact visible chunk lists for renderChunks()
 				if (pClipChunk->visible && pClipChunk->globalIdx != -1 && visibleLists_layer0 != nullptr)
 				{
-					int list = pClipChunk->globalIdx * CHUNK_RENDER_LAYERS + chunkLists;
-					if (!((flags & CHUNK_FLAG_EMPTY0) == CHUNK_FLAG_EMPTY0))
-						visibleLists_layer0[visibleCount_layer0++] = list;
-					if (!((flags & CHUNK_FLAG_EMPTY1) == CHUNK_FLAG_EMPTY1))
-						visibleLists_layer1[visibleCount_layer1++] = list + 1;
-					visibleLists_layer2[visibleCount_layer2++] = list + 2;
-					visibleLists_layer3[visibleCount_layer3++] = list + 3;
+					int list = getChunkLists(pClipChunk->globalIdx);
+					// Crash 2l: never queue a list id the CBuff table cannot hold (8388608 entries).
+					// The End-trip ids (~8.42M) faulted one frame later in CBuffCall; skip them here.
+					if (list >= 0 && list + CHUNK_RENDER_LAYERS <= 8388608)
+					{
+						if (!((flags & CHUNK_FLAG_EMPTY0) == CHUNK_FLAG_EMPTY0))
+							visibleLists_layer0[visibleCount_layer0++] = list;
+						if (!((flags & CHUNK_FLAG_EMPTY1) == CHUNK_FLAG_EMPTY1))
+							visibleLists_layer1[visibleCount_layer1++] = list + 1;
+						visibleLists_layer2[visibleCount_layer2++] = list + 2;
+						visibleLists_layer3[visibleCount_layer3++] = list + 3;
+					}
 				}
 			}
 		}
@@ -3167,6 +3240,12 @@ shared_ptr<Particle> LevelRenderer::addParticleInternal(ePARTICLE_TYPE eParticle
 	case eParticleType_dragonbreath:
 		particle = std::make_shared<DragonBreathParticle>(lev, x, y, z, xa, ya, za);
 		break;
+	case eParticleType_endRod:
+		particle = std::make_shared<EndRodParticle>(lev, x, y, z, xa, ya, za);
+		break;
+	case eParticleType_fallingDust:
+		particle = std::make_shared<FallingDustParticle>(lev, x, y, z, static_cast<float>(xa), static_cast<float>(ya), static_cast<float>(za));
+		break;
 	case eParticleType_barrier:
 		particle = std::make_shared<BarrierParticle>(lev, x, y, z, xa, ya, za);
 		break;
@@ -3326,7 +3405,17 @@ void LevelRenderer::skyColorChanged()
 
 void LevelRenderer::clear()
 {
+	for (int i = 0; i < getGlobalChunkCount(); i++)
+	{
+		if (globalChunkLists[i] >= 0)
+		{
+			MemoryTracker::releaseLists(globalChunkLists[i]);
+			globalChunkLists[i] = -1;
+		}
+	}
+#ifdef __PS3__
 	MemoryTracker::releaseLists(chunkLists);
+#endif
 }
 
 void LevelRenderer::globalLevelEvent(int type, int sourceX, int sourceY, int sourceZ, int data)
@@ -3494,6 +3583,37 @@ void LevelRenderer::levelEvent(shared_ptr<Player> source, int type, int x, int y
 			}
 			level[playerIndex]->playLocalSound(x + 0.5, y + 0.5, z + 0.5, eSoundType_RANDOM_GLASS, 1, level[playerIndex]->random->nextFloat() * 0.1f + 0.9f, false);
 		}
+		break;
+	case LevelEvent::SOUND_PORTAL_TRAVEL:
+		mc->soundEngine->playUI(eSoundType_PORTAL_TRAVEL, 1.0f, random->nextFloat() * 0.4f + 0.8f);
+		break;
+	case LevelEvent::SOUND_OPEN_WOODEN_DOOR:
+	case LevelEvent::SOUND_CLOSE_WOODEN_DOOR:
+	case LevelEvent::SOUND_OPEN_IRON_DOOR:
+	case LevelEvent::SOUND_CLOSE_IRON_DOOR:
+	case LevelEvent::SOUND_OPEN_WOODEN_TRAP_DOOR:
+	case LevelEvent::SOUND_CLOSE_WOODEN_TRAP_DOOR:
+	case LevelEvent::SOUND_OPEN_IRON_TRAP_DOOR:
+	case LevelEvent::SOUND_CLOSE_IRON_TRAP_DOOR:
+	case LevelEvent::SOUND_OPEN_FENCE_GATE:
+	case LevelEvent::SOUND_CLOSE_FENCE_GATE:
+		{
+			int sound = eSoundType_BLOCK_WOODEN_DOOR_OPEN + (type - LevelEvent::SOUND_OPEN_WOODEN_DOOR);
+			level[playerIndex]->playLocalSound(x + 0.5, y + 0.5, z + 0.5, sound, 1.0f, random->nextFloat() * 0.1f + 0.9f, false);
+		}
+		break;
+	case LevelEvent::SOUND_CHORUS_GROW:
+		level[playerIndex]->playLocalSound(x, y, z, eSoundType_BLOCK_CHORUS_FLOWER_GROW, 1.0f, 1.0f, false);
+		break;
+	case LevelEvent::SOUND_CHORUS_DEATH:
+		level[playerIndex]->playLocalSound(x, y, z, eSoundType_BLOCK_CHORUS_FLOWER_DEATH, 1.0f, 1.0f, false);
+		break;
+	case LevelEvent::ANIMATION_END_GATEWAY_SPAWN:
+		level[playerIndex]->addParticle(eParticleType_hugeexplosion, x + 0.5, y + 0.5, z + 0.5, 0, 0, 0);
+		level[playerIndex]->playLocalSound(x + 0.5, y + 0.5, z + 0.5, eSoundType_RANDOM_EXPLODE, 10.0f, ((random->nextFloat() - random->nextFloat()) * 0.2f + 1.0f) * 0.7f, false);
+		break;
+	case LevelEvent::ANIMATION_DRAGON_SUMMON_ROAR:
+		level[playerIndex]->playLocalSound(x + 0.5, y + 0.5, z + 0.5, eSoundType_MOB_ENDERDRAGON_GROWL, 64.0f, random->nextFloat() * 0.3f + 0.8f, false);
 		break;
 	case LevelEvent::ENDERDRAGON_FIREBALL_SPLASH:
 		{
@@ -3744,6 +3864,14 @@ int LevelRenderer::getGlobalIndexForChunk(int x, int y, int z, Level *level)
 int LevelRenderer::getGlobalIndexForChunk(int x, int y, int z, int dimensionId)
 {
 	int dimIdx = getDimensionIndexFromId(dimensionId);
+	// Crash 2b (Nov 25): getDimensionIndexFromId is (3 - id) % 3, unchecked — a
+	// garbage dimension id (e.g. from a stale Level during the Overworld->End
+	// swap) yields dimIdx outside [0,2] and the MAX_LEVEL_RENDER_SIZE /
+	// DIMENSION_OFFSETS reads below go out of bounds, producing a wild index
+	// that CBuffClear then dereferences unchecked (fault at CBuffClear+0x20,
+	// build #28 portal-touch crash). Every consumer already treats -1 as
+	// "skip", so reject the bad dimension here, at the source.
+	if( ( dimIdx < 0 ) || ( dimIdx > 2 ) ) return -1;
 	int xx = ( x / CHUNK_XZSIZE ) + ( MAX_LEVEL_RENDER_SIZE[dimIdx] / 2 );
 	int yy = y / CHUNK_SIZE;
 	int zz = ( z / CHUNK_XZSIZE )  + ( MAX_LEVEL_RENDER_SIZE[dimIdx] / 2 );
@@ -3780,6 +3908,62 @@ int LevelRenderer::getGlobalChunkCount()
 int LevelRenderer::getGlobalChunkCountForOverworld()
 {
 	return ( MAX_LEVEL_RENDER_SIZE[0] * MAX_LEVEL_RENDER_SIZE[0] * CHUNK_Y_COUNT );
+}
+
+// End Cities fix (Nov 27): per-global-chunk render-list bases. Each global chunk
+// allocates its own CHUNK_RENDER_LAYERS lists lazily via genLists(4) the first time
+// it is rebuilt, instead of the old single upfront reservation whose base pushed End
+// list ids past the 8,388,608-entry CBuff table. The array lives on LevelRenderer
+// (parallel to globalChunkFlags) because Chunk::rebuild() runs on a permaChunk copy
+// whose clipChunk is nullptr, so ClipChunk storage would null-deref.
+int LevelRenderer::getChunkLists(int globalIdx)
+{
+	if ((globalIdx < 0) || (globalIdx >= getGlobalChunkCount()))
+	{
+		return -1;
+	}
+	return globalChunkLists[globalIdx];
+}
+
+int LevelRenderer::getOrAllocChunkLists(int globalIdx)
+{
+	if ((globalIdx < 0) || (globalIdx >= getGlobalChunkCount()))
+	{
+		return -1;
+	}
+	EnterCriticalSection(&m_csDirtyChunks);
+	int base = globalChunkLists[globalIdx];
+	if (base < 0)
+	{
+		base = MemoryTracker::genLists(CHUNK_RENDER_LAYERS);
+		if (base < 0 || base + CHUNK_RENDER_LAYERS > 8388608)
+		{
+			// Coordinator fix: if genLists handed us a block that does not fit the
+			// table, hand it straight back instead of leaking it (it was never stored).
+			if (base >= 0) MemoryTracker::releaseLists(base);
+			LeaveCriticalSection(&m_csDirtyChunks);
+			return -1;
+		}
+		globalChunkLists[globalIdx] = base;
+	}
+	LeaveCriticalSection(&m_csDirtyChunks);
+	return base;
+}
+
+void LevelRenderer::freeChunkLists(int globalIdx)
+{
+	if ((globalIdx < 0) || (globalIdx >= getGlobalChunkCount()))
+	{
+		return;
+	}
+	EnterCriticalSection(&m_csDirtyChunks);
+	int base = globalChunkLists[globalIdx];
+	if (base >= 0)
+	{
+		MemoryTracker::releaseLists(base);
+		globalChunkLists[globalIdx] = -1;
+	}
+	LeaveCriticalSection(&m_csDirtyChunks);
 }
 
 unsigned char LevelRenderer::getGlobalChunkFlags(int x, int y, int z, Level *level)
@@ -4174,8 +4358,7 @@ int LevelRenderer::checkAllPresentChunks(bool *faultFound)
 				{
 					for( int cz = 4; cz <= 12; cz++ )
 					{
-						int t0 = levelChunk->getTile(cx, 0, cz);
-						if( ( t0 != Tile::bedrock_Id ) && (t0 != Tile::dirt_Id) )
+						if (levelChunk->getTile(cx, 0, cz) == 255)
 						{
 							*faultFound = true;
 						}
@@ -4186,4 +4369,3 @@ int LevelRenderer::checkAllPresentChunks(bool *faultFound)
 	}
 	return presentCount;
 }
-

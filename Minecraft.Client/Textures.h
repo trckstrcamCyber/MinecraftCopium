@@ -18,6 +18,7 @@ class ResourceLocation;
 typedef enum _TEXTURE_NAME
 {
 	TN__BLUR__MISC_PUMPKINBLUR,
+	TN__BLUR__MISC_SPYSCOPE,	// neoLegacy - spyglass scope overlay
 //	TN__BLUR__MISC_VIGNETTE,		// Not currently used
 	TN__CLAMP__MISC_SHADOW,
 //	TN_ACHIEVEMENT_BG,				// Not currently used
@@ -202,7 +203,26 @@ typedef enum _TEXTURE_NAME
 		TN_MOB_ILLUSIONER,	// neoLegacy
 		TN_MOB_PILLAGER,	// neoLegacy
 		TN_MOB_RAVAGER,	// neoLegacy
-		TN_MOB_WANDERING_TRADER,
+		TN_MOB_PROVOKER,	// neoLegacy
+		TN_MOB_SORCERER,	// neoLegacy
+		TN_MOB_ALCHEMIST,	// neoLegacy
+		TN_MOB_ARCHIVIST,	// neoLegacy
+		TN_MOB_NECROMANCER,	// neoLegacy
+		TN_MOB_BASHER,	// neoLegacy
+		TN_MOB_MARAUDER,	// neoLegacy
+		TN_MOB_INQUISITOR,	// neoLegacy
+		TN_MOB_FIRECALLER,	// neoLegacy
+		TN_MOB_SURRENDERED,	// neoLegacy
+		TN_MOB_SURRENDERED_CHARGE,	// neoLegacy
+		TN_MOB_INVOKER,	// neoLegacy
+		TN_MOB_COPPER_GOLEM,	// neoLegacy - Copper Age (Phase 5)
+		TN_MOB_COPPER_GOLEM_EXPOSED,
+		TN_MOB_COPPER_GOLEM_WEATHERED,
+		TN_MOB_COPPER_GOLEM_OXIDIZED,
+		TN_MOB_COPPER_GOLEM_EYES,
+		TN_MOB_COPPER_GOLEM_EXPOSED_EYES,
+		TN_MOB_COPPER_GOLEM_WEATHERED_EYES,
+		TN_MOB_COPPER_GOLEM_OXIDIZED_EYES,		TN_MOB_WANDERING_TRADER,
 		TN_ITEM_CART_DIAMOND,
 		TN_ITEM_BOAT_SPRUCE,
 		TN_ITEM_BOAT_BIRCH,
@@ -242,6 +262,17 @@ typedef enum _TEXTURE_NAME
 		TN_ITEM_BED_BLACK,
 		TN_ITEM_BED_STRAW,
 		TN_MOB_BANNER_BANNER_BASE,
+	TN_ITEM_SPECTRAL_ARROW,
+	TN_ITEM_TIPPED_ARROW,
+	TN_MOB_STRAY,
+	TN_MOB_STRAY_OVERLAY,
+	TN_MOB_SHULKER,
+	TN_MOB_SHULKER_SPARK,
+	TN_MOB_ZOMBIE_VILLAGER_FARMER,
+	TN_MOB_ZOMBIE_VILLAGER_LIBRARIAN,
+	TN_MOB_ZOMBIE_VILLAGER_PRIEST,
+	TN_MOB_ZOMBIE_VILLAGER_SMITH,
+	TN_MOB_ZOMBIE_VILLAGER_BUTCHER,
 		TN_MOB_BANNER_SQUARE_BOTTOM_LEFT,
 		TN_MOB_BANNER_SQUARE_BOTTOM_RIGHT,
 		TN_MOB_BANNER_SQUARE_TOP_LEFT,
@@ -360,6 +391,27 @@ typedef enum _TEXTURE_NAME
 
 	TN_GUI_ITEMS,
 	TN_TERRAIN,
+
+	// neoLegacy - Copper Age (Phase 3). Copper chest entity textures
+	// (64x64, one per oxidation state; waxed reuses the unwaxed texture).
+	// neoLegacy - Copper Age (Phase 4). The double-chest sheets (128x64,
+	// combined from the jar1201 left/right textures by
+	// copper-phase4-work/build_large_chest2.py).
+	TN_TILE_COPPER_CHEST,
+	TN_TILE_COPPER_CHEST_EXPOSED,
+	TN_TILE_COPPER_CHEST_WEATHERED,
+	TN_TILE_COPPER_CHEST_OXIDIZED,
+	TN_TILE_COPPER_CHEST_LARGE,
+	TN_TILE_COPPER_CHEST_LARGE_EXPOSED,
+	TN_TILE_COPPER_CHEST_LARGE_WEATHERED,
+	TN_TILE_COPPER_CHEST_LARGE_OXIDIZED,
+
+	// neoLegacy - Copper Age (Round 5): copper horse armor texture (item 484).
+	// Appended at the end (Phase 3 precedent) so no existing TN_ value shifts;
+	// the preLoaded[] string below must stay in this same order.
+	TN_MOB_HORSE_ARMOR_COPPER,
+	TN_MOB_HELLFIRE_WILDFIRE,
+	TN_MOB_HELLFIRE_SOULFIRE,
 
 	TN_COUNT,
 	

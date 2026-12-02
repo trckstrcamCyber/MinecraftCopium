@@ -18,6 +18,17 @@
 #include "Illusioner.h"
 #include "Pillager.h"
 #include "Ravager.h"
+#include "Provoker.h"
+#include "Sorcerer.h"
+#include "Alchemist.h"
+#include "Archivist.h"
+#include "Necromancer.h"
+#include "Basher.h"
+#include "Marauder.h"
+#include "Inquisitor.h"
+#include "Firecaller.h"
+#include "Surrendered.h"
+#include "Invoker.h"
 #include "IceCube.h"
 #include "Drowned.h"
 #include "PigZombie.h"
@@ -44,3 +55,5 @@
 //TU 31
 #include "Endermite.h"
 #include "Guardian.h"
+
+#include "Shulker.h"

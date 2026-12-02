@@ -13,6 +13,7 @@
 #include "MultiPlayerLevel.h"
 #include "SkullTileRenderer.h"
 #include "BannerRenderer.h"
+#include "HellFireModel.h"
 #include "../Minecraft.World/BannerItem.h"
 #include "../Minecraft.World/Facing.h"
 #include "../Minecraft.World/net.minecraft.world.item.h"
@@ -148,7 +149,7 @@ ItemInHandRenderer::ItemInHandRenderer(Minecraft *minecraft, bool optimisedMinim
 			for( int xp = 0; xp < 16; xp++ )
 			{
 				float u = (15-xp) / 256.0f;
-				float v = (15-yp) / 512.0f;	// neoLegacy - item atlas is 512 tall now (same as terrain)
+				float v = (15-yp) / 512.0f;	// neoLegacy - item atlas is 512 tall now
 				u += 0.5f / 256.0f;
 				v += 0.5f / 512.0f;
 				float x0 = xp / 16.0f;
@@ -206,9 +207,9 @@ ItemInHandRenderer::ItemInHandRenderer(Minecraft *minecraft, bool optimisedMinim
 			for( int xp = 0; xp < 16; xp++ )
 			{
 				float u = (15-xp) / 256.0f;
-				float v = (15-yp) / 512.0f;
+				float v = (15-yp) / 1024.0f;	// neoLegacy - terrain atlas is 1024 tall since Phase 3 (was 512)
 				u += 0.5f / 256.0f;
-				v += 0.5f / 512.0f;
+				v += 0.5f / 1024.0f;		// half-texel centering in the same units
 				float x0 = xp / 16.0f;
 				float x1 = x0 + 1.0f/16.0f;
 				float y0 = yp / 16.0f;
@@ -344,6 +345,25 @@ void ItemInHandRenderer::renderItem(shared_ptr<LivingEntity> mob, shared_ptr<Ite
 		glRotatef(-20, 0, 0, 1); 
 		SkullTileRenderer::instance->renderSkull(-1.0f, -0.9f, 0.0f, Facing::UP, 0.0f, item->getAuxValue(), extra);
 		glScalef(0.5f, 0.5f, 0.5f);
+		glPopMatrix();
+		return;
+	}
+
+	if (item->id == Item::hellfire_trophy_Id)
+	{
+		// HellFire trophy in hand: the mini Soulfire boss, same rotations as
+		// the skull branch. The -0.5 Y translate centres the model (feet at
+		// the origin, ~1 block tall after the 0.5 scale) on the hand position.
+		// Hand framing is a tuning knob — check in game.
+		static ResourceLocation soulfireLocation(TN_MOB_HELLFIRE_SOULFIRE);
+		glRotatef(-45, 1, 1, 0);
+		glRotatef(-70, 0, 1, 0); // lower = rotate left
+		glRotatef(5, 1, 0, 0);
+		glRotatef(-20, 0, 0, 1);
+		glTranslatef(0.0f, -0.5f, 0.0f);
+		glScalef(0.5f, 0.5f, 0.5f);
+		minecraft->textures->bindTexture(&soulfireLocation);
+		HellFireModel::getTrophyModel()->renderSoulfireTrophy(1.0f / 16.0f, true);
 		glPopMatrix();
 		return;
 	}

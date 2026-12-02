@@ -1,5 +1,6 @@
 #include "stdafx.h"
 #include "ServerLevel.h"
+#include "../Minecraft.World/EndDragonFight.h"
 #include "../Minecraft.World/Material.h"
 #include "../Minecraft.World/HeapCheck.h"
 #include "../Minecraft.World/LightLayer.h"
@@ -225,6 +226,9 @@ void ServerLevel::tick()
 
 	dimension->biomeSource->update();
 
+	EndDragonFight *dragonFight = EndDragonFight::get(this);
+	if (dragonFight != nullptr) dragonFight->tick();
+
 	trySpawnWanderingTrader();
 	trySpawnDrowned();
 	HeapCheck::check("ServerLevel::tick - after custom mob spawners");
@@ -295,7 +299,10 @@ void ServerLevel::tick()
 #endif
 	{
 		PIXBeginNamedEvent(0,"Incremental save");
-		save(false, nullptr);
+		// @3makJoud
+		// commenting this line of code, as it were commited by the Smartcmd or shall i say Dumpcmd, 
+		// as it saves entities every single tick which kills performance on low end devices
+		//save(false, nullptr);
 		PIXEndNamedEvent();
 	}
 #if defined(_WINDOWS64) && defined(MINECRAFT_SERVER_BUILD)
@@ -1201,6 +1208,24 @@ void ServerLevel::broadcastEntityEvent(shared_ptr<Entity> e, byte event)
 {
 	shared_ptr<Packet> p = std::make_shared<EntityEventPacket>(e->entityId, event);
 	server->getLevel(dimension->id)->getTracker()->broadcastAndSend(e, p);
+}
+
+// neoLegacy - Copper Age (oxidation workaround, 2026-11-20). Push a tile
+// entity's update packet to every player. broadcast(te) sends
+// te->getUpdatePacket() (or nothing if it returns nullptr) and the client
+// drops packets for TEs it does not have, so this is safe to call for any
+// TE a player may or may not have loaded yet.
+void ServerLevel::broadcastTileEntityUpdate(shared_ptr<TileEntity> te)
+{
+	if (te == nullptr) return;
+	for (vector<shared_ptr<Player> >::iterator it = players.begin(); it != players.end(); ++it)
+	{
+		shared_ptr<ServerPlayer> sp = dynamic_pointer_cast<ServerPlayer>(*it);
+		if (sp != nullptr)
+		{
+			sp->broadcast(te);
+		}
+	}
 }
 
 shared_ptr<Explosion> ServerLevel::explode(shared_ptr<Entity> source, double x, double y, double z, float r, bool fire, bool destroyBlocks)

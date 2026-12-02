@@ -129,6 +129,21 @@ Stat *CommonStats::get_completeTheEnd() { return Stats::completeTheEnd; }
 
 Stat *CommonStats::get_enteredBiome(int biomeId)
 {
+	// Nether-entry crash fix (Nov 29): Stats::biomesVisisted only covers biome ids
+	// 0..169 (built as StatArray(170) in Stats.cpp), but the Charred Wastes biome
+	// added by the HellFire completion delta is id 170. Indexing it read one Stat*
+	// past the array and awardStat then dereferenced the garbage pointer
+	// (page fault on read of 0xFDFDFE35 in ServerPlayer::awardStat, ServerPlayer.cpp:1760).
+	// Return null for ids with no stat; awardStat already treats null as "skip".
+	// NOTE: do NOT "fix" this by growing the array in place — StatsCounter::save
+	// writes stat values positionally in Stats::all order, so inserting 87 more
+	// stats here would shift every later stat's save slot and misalign existing
+	// profile saves. A biomesVisited.170 stat, if ever wanted, must be appended
+	// at the END of the registration order with its own lookup.
+	if (biomeId < 0 || (unsigned int)biomeId >= Stats::biomesVisisted.length)
+	{
+		return nullptr;
+	}
 #if (defined _EXTENDED_ACHIEVEMENTS) && (!defined _XBOX_ONE)
 	return Stats::biomesVisisted[biomeId];
 #else
@@ -203,6 +218,22 @@ Stat *CommonStats::get_achievement(eAward achievementId)
 	case eAward_ironMan:				return (Stat *) Achievements::ironMan;
 	case eAward_zombieDoctor:			return (Stat *) Achievements::zombieDoctor;
 	case eAward_lionTamer:				return (Stat *) Achievements::lionTamer;
+
+	// neoLegacy - Achievements Batch 1 (IDs 50-63, 2026-11-26).
+	case eAward_WeNeedToGoDeeper:			return (Stat *) Achievements::weNeedToGoDeeper;
+	case eAward_SpawnTheWither:			return (Stat *) Achievements::spawnTheWither;
+	case eAward_Wither:			return (Stat *) Achievements::wither;
+	case eAward_Beaconator:			return (Stat *) Achievements::beaconator;
+	case eAward_Overpowered:			return (Stat *) Achievements::overpowered;
+	case eAward_CopperAge:			return (Stat *) Achievements::copperAge;
+	case eAward_Copperclad:			return (Stat *) Achievements::copperclad;
+	case eAward_RoseGold:			return (Stat *) Achievements::roseGold;
+	case eAward_NetheriteScrap:			return (Stat *) Achievements::netheriteScrap;
+	case eAward_Netherite:			return (Stat *) Achievements::netherite;
+	case eAward_CrystalClear:			return (Stat *) Achievements::crystalClear;
+	case eAward_HornBlower:			return (Stat *) Achievements::hornBlower;
+	case eAward_EndCity:			return (Stat *) Achievements::endCity;
+	case eAward_WaxOn:			return (Stat *) Achievements::waxOn;
 
 
 	default:						return (Stat *) nullptr;

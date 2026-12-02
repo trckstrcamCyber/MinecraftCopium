@@ -117,7 +117,8 @@ void LuckyBlockTile::triggerLuckyOutcome(Level *level, int x, int y, int z, shar
 	//   84-86  (3) Small heal - Instant Health + brief Saturation
 	//   87-89  (3) Instant Harm - ouch
 	//   90-91  (2) Wither for a few seconds
-	//   92-94  (3) Mining Fatigue for a while
+	//   92-93  (2) Mining Fatigue for a while
+	//   94     (1) Random illager
 	//   95-96  (2) Lose 1-3 XP levels
 	//   97-99  (3) Hunger
 	int roll = level->random->nextInt(100);
@@ -212,8 +213,10 @@ void LuckyBlockTile::triggerLuckyOutcome(Level *level, int x, int y, int z, shar
 		outcomeInstantHarm(level, x, y, z, player);
 	else if (roll < 92)
 		outcomeWither(level, x, y, z, player);
-	else if (roll < 95)
+	else if (roll < 94)
 		outcomeMiningFatigue(level, x, y, z, player);
+	else if (roll < 95)
+		outcomeRandomIllager(level, x, y, z);
 	else if (roll < 97)
 		outcomeXpDrain(level, x, y, z, player);
 	else
@@ -291,7 +294,7 @@ WeighedTreasureArray LuckyBlockTile::chestTreasureTable()
 	static bool initialized = false;
 	if (!initialized)
 	{
-		table = WeighedTreasureArray(12);
+		table = WeighedTreasureArray(22);
 		table[0] = new WeighedTreasure(Item::diamond_Id, 0, 1, 3, 4);
 		table[1] = new WeighedTreasure(Item::iron_ingot_Id, 0, 2, 5, 10);
 		table[2] = new WeighedTreasure(Item::gold_ingot_Id, 0, 1, 4, 8);
@@ -304,6 +307,21 @@ WeighedTreasureArray LuckyBlockTile::chestTreasureTable()
 		table[9] = new WeighedTreasure(Tile::sapling_Id, 0, 1, 3, 6);
 		table[10] = new WeighedTreasure(Item::saddle_Id, 0, 1, 1, 3);
 		table[11] = new WeighedTreasure(Item::ender_pearl_Id, 0, 1, 2, 5);
+		// neoLegacy - Lucky Block update (2026-11-27): the new materials and
+		// small items added since the block was made. Copper / rose gold mirror
+		// the gold / emerald weights; nuggets come in a small stack; the spyglass
+		// and goat horn are rare single finds. Netherite and the JDemon / CMonster
+		// swords are deliberately NOT here.
+		table[12] = new WeighedTreasure(Item::copper_ingot_Id, 0, 1, 4, 8);
+		table[13] = new WeighedTreasure(Item::rose_gold_ingot_Id, 0, 1, 3, 6);
+		table[14] = new WeighedTreasure(Item::iron_nugget_Id, 0, 2, 6, 8);
+		table[15] = new WeighedTreasure(Item::amethyst_shard_Id, 0, 1, 3, 6);
+		table[16] = new WeighedTreasure(Item::raw_copper_Id, 0, 1, 3, 6);
+		table[17] = new WeighedTreasure(Item::honeycomb_Id, 0, 1, 3, 4);
+		table[18] = new WeighedTreasure(Item::platinum_chunk_Id, 0, 1, 2, 4);
+		table[19] = new WeighedTreasure(Item::hallowed_gem_Id, 0, 1, 1, 3);
+		table[20] = new WeighedTreasure(Item::spyglass_Id, 0, 1, 1, 3);
+		table[21] = new WeighedTreasure(Item::goat_horn_Id, 0, 1, 1, 3);
 		initialized = true;
 	}
 	return table;
@@ -318,8 +336,11 @@ void LuckyBlockTile::outcomeGoodLoot(Level *level, int x, int y, int z)
 		return;
 	}
 
-	static const int pool[] = { Item::diamond_Id, Item::emerald_Id, Item::gold_ingot_Id, Item::iron_ingot_Id };
-	int itemId = pool[level->random->nextInt(4)];
+	// neoLegacy - Lucky Block update (2026-11-27): the new ingots and raw
+	// materials now drop alongside the old ones. Netherite and the JDemon /
+	// CMonster swords are deliberately NOT in this pool.
+	static const int pool[] = { Item::diamond_Id, Item::emerald_Id, Item::gold_ingot_Id, Item::iron_ingot_Id, Item::copper_ingot_Id, Item::rose_gold_ingot_Id, Item::raw_copper_Id, Item::iron_nugget_Id, Item::amethyst_shard_Id };
+	int itemId = pool[level->random->nextInt(9)];
 	int count = 1 + level->random->nextInt(3);
 	dropItem(level, x, y, z, itemId, count);
 }
@@ -401,6 +422,58 @@ void LuckyBlockTile::outcomeCreeperTrap(Level *level, int x, int y, int z)
 	shared_ptr<Creeper> creeper = std::make_shared<Creeper>(level);
 	creeper->moveTo(x + 0.5, y + 1, z + 0.5, level->random->nextFloat() * 360.0f, 0);
 	level->addEntity(creeper);
+}
+
+void LuckyBlockTile::outcomeRandomIllager(Level *level, int x, int y, int z)
+{
+	// One random illager, weighted (Iceologer 1 roll in 31, every other
+	// type 2 — see the roll below).
+	// finalizeMobSpawn() is what equips them (Pillager's crossbow,
+	// Vindicator's axe, Marauder's hatchet, Basher's shield, the
+	// spellcasters' bows) - the other Lucky Block mob outcomes skip it
+	// only because their mobs fight unarmed. Without it the illager
+	// spawns empty-handed. Same call RaidManager makes (RaidManager.cpp:618)
+	// and the Evoker makes for its Vexes (Evoker.cpp:58).
+	// No joinRaid()/makeCaptain(): a lucky-block illager is a lone spawn,
+	// not a raider. No custom name or persistence, matching the other
+	// hostile outcomes. Hostility is automatic: every illager ctor
+	// registers NearestAttackableTargetGoal(Player).
+	// Vex and Surrendered are NOT in this pool: they are Monster, not
+	// Illager (Vex.h, Surrendered.h) — the Invoker still summons its
+	// Surrendered the usual way. Witch is not an illager either.
+	shared_ptr<Mob> mob;
+	// Weighted: Iceologer gets 1 roll in 31, every other type gets 2
+	// (Iceologer ~3%, each other type ~6.5%) — Cameron Nov 27: the
+	// Iceologer was too common at uniform 1/16.
+	int roll = level->random->nextInt(31);
+	if (roll == 0)
+	{
+		mob = std::make_shared<Iceologer>(level);
+	}
+	else
+	{
+		switch ((roll - 1) / 2)
+		{
+		case 0: mob = std::make_shared<Pillager>(level); break;
+		case 1: mob = std::make_shared<Vindicator>(level); break;
+		case 2: mob = std::make_shared<Evoker>(level); break;
+		case 3: mob = std::make_shared<Illusioner>(level); break;
+		case 4: mob = std::make_shared<Ravager>(level); break;
+		case 5: mob = std::make_shared<Provoker>(level); break;
+		case 6: mob = std::make_shared<Sorcerer>(level); break;
+		case 7: mob = std::make_shared<Alchemist>(level); break;
+		case 8: mob = std::make_shared<Archivist>(level); break;
+		case 9: mob = std::make_shared<Necromancer>(level); break;
+		case 10: mob = std::make_shared<Basher>(level); break;
+		case 11: mob = std::make_shared<Marauder>(level); break;
+		case 12: mob = std::make_shared<Inquisitor>(level); break;
+		case 13: mob = std::make_shared<Firecaller>(level); break;
+		default: mob = std::make_shared<Invoker>(level); break;
+		}
+	}
+	mob->moveTo(x + 0.5, y + 1, z + 0.5, level->random->nextFloat() * 360.0f, 0);
+	mob->finalizeMobSpawn(nullptr);
+	level->addEntity(mob);
 }
 
 void LuckyBlockTile::outcomeTntTrap(Level *level, int x, int y, int z, shared_ptr<Player> player)

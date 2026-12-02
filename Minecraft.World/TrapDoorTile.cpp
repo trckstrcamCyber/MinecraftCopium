@@ -2,16 +2,156 @@
 #include "net.minecraft.world.level.h"
 #include "net.minecraft.world.entity.player.h"
 #include "net.minecraft.world.level.tile.h"
+#include "net.minecraft.world.item.h"
 #include "net.minecraft.h"
 #include "TrapDoorTile.h"
+#include "CopperOxidationTileEntity.h"
+#include "IconRegister.h"
+#include <tuple>
+
+// neoLegacy - Copper Age (review fix, 2026-11-20). Oxidation snapshot
+// for blocks about to be removed, keyed by block position (see
+// DoorTile.cpp — same design). The player-break path removes the tile
+// (and its TE) before spawnResources runs, so onRemoving records the
+// oxidation here first and spawnResources falls back to it when the TE
+// is already gone. Entries are consumed on read; a stale entry is
+// harmless — the next removal at that position overwrites it.
+static std::map<std::tuple<int, int, int>, int> s_removedOxidation;
 
 
-TrapDoorTile::TrapDoorTile(int id, Material *material) : Tile(id, material,isSolidRender())
+TrapDoorTile::TrapDoorTile(int id, Material *material) : BaseEntityTile(id, material,isSolidRender())
 {
 	float r = 0.5f;
 	float h = 1.0f;
 	setLightBlock(0);
 	setShape(0.5f - r, 0, 0.5f - r, 0.5f + r, h, 0.5f + r);
+}
+
+shared_ptr<TileEntity> TrapDoorTile::newTileEntity(Level *level)
+{
+	return std::make_shared<CopperOxidationTileEntity>();
+}
+
+// neoLegacy - Copper Age (oxidation workaround, 2026-11-20). The copper
+// trapdoor's oxidation lives in its CopperOxidationTileEntity, not in
+// the data nibble (which holds structural bits only). Item form: the
+// item aux IS the oxidation field (0-7), so the stage is aux & 3 —
+// same as DoorTile's item form.
+Icon *TrapDoorTile::getTexture(int face, int data)
+{
+	if (id == Tile::copper_trapdoor_Id) return stateIcons[data & 3];
+	return icon;
+}
+
+Icon *TrapDoorTile::getTexture(LevelSource *level, int x, int y, int z, int face)
+{
+	if (id == Tile::copper_trapdoor_Id)
+	{
+		shared_ptr<TileEntity> te = level->getTileEntity(x, y, z);
+		shared_ptr<CopperOxidationTileEntity> ox = dynamic_pointer_cast<CopperOxidationTileEntity>(te);
+		if (ox != nullptr) return stateIcons[ox->getOxidationStage()];
+		return stateIcons[0];
+	}
+	return icon;
+}
+
+void TrapDoorTile::registerIcons(IconRegister *iconRegister)
+{
+	if (id == Tile::copper_trapdoor_Id)
+	{
+		static const wchar_t *prefixes[4] = { L"", L"exposed_", L"weathered_", L"oxidized_" };
+		for (int i = 0; i < 4; i++)
+		{
+			wstring name = wstring(prefixes[i]) + getIconName();
+			stateIcons[i] = iconRegister->registerIcon(name);
+		}
+		icon = stateIcons[0];
+	}
+	else
+	{
+		Tile::registerIcons(iconRegister);
+	}
+}
+
+int TrapDoorTile::getSpawnResourcesAuxValue(int data)
+{
+	// neoLegacy - Copper Age (oxidation workaround, 2026-11-20): the
+	// oxidation no longer lives in the nibble, so there is nothing to
+	// read here — the value below only ever reflects legacy nibble bits
+	// (0 for live blocks). Drops go through the spawnResources override,
+	// which reads the CopperOxidationTileEntity, and pick-block goes
+	// through the cloneTileData override below, which reads the TE too.
+	if (id == Tile::copper_trapdoor_Id) return (data >> 4) & 7;
+	return Tile::getSpawnResourcesAuxValue(data);
+}
+
+// neoLegacy - Copper Age (review fix, 2026-11-20). Snapshot the
+// oxidation just before the block is removed. LevelChunk::setTileAndData
+// calls onRemoving on the server before the tile is replaced and before
+// onRemove drops the TE — but the player-break path
+// (ServerPlayerGameMode::destroyBlock) calls spawnResources only AFTER
+// that removal, so a TE read there would always miss. Recording the
+// oxidation here lets spawnResources fall back to it. Copper trapdoors
+// only; other trapdoors have no oxidation to preserve.
+void TrapDoorTile::onRemoving(Level *level, int x, int y, int z, int data)
+{
+	(void)data;
+	if (id != Tile::copper_trapdoor_Id) return;
+	shared_ptr<TileEntity> te = level->getTileEntity(x, y, z);
+	shared_ptr<CopperOxidationTileEntity> ox = dynamic_pointer_cast<CopperOxidationTileEntity>(te);
+	if (ox != nullptr) s_removedOxidation[std::make_tuple(x, y, z)] = ox->getOxidation();
+}
+
+// neoLegacy - Copper Age (oxidation workaround, 2026-11-20). The base
+// spawnResources drops the item with getSpawnResourcesAuxValue(data),
+// which cannot see the TE — so for copper trapdoors read the TE here
+// and drop with its oxidation aux, mirroring DoorTile. The TE is
+// usually already gone by the time this runs (the player-break path
+// removes the tile before dropping), so fall back to the oxidation
+// onRemoving snapshotted just before removal.
+void TrapDoorTile::spawnResources(Level *level, int x, int y, int z, int data, float odds, int playerBonusLevel)
+{
+	if (id == Tile::copper_trapdoor_Id)
+	{
+		if (level->isClientSide) return;
+		int ox = 0;
+		shared_ptr<TileEntity> te = level->getTileEntity(x, y, z);
+		shared_ptr<CopperOxidationTileEntity> oxTe = dynamic_pointer_cast<CopperOxidationTileEntity>(te);
+		if (oxTe != nullptr) ox = oxTe->getOxidation();
+		else
+		{
+			auto it = s_removedOxidation.find(std::make_tuple(x, y, z));
+			if (it != s_removedOxidation.end())
+			{
+				ox = it->second;
+				s_removedOxidation.erase(it);
+			}
+		}
+		int count = getResourceCountForLootBonus(playerBonusLevel, level->random);
+		for (int i = 0; i < count; i++)
+		{
+			if (level->random->nextFloat() > odds) continue;
+			int type = getResource(data, level->random, playerBonusLevel);
+			if (type <= 0) continue;
+			popResource(level, x, y, z, std::make_shared<ItemInstance>(type, 1, ox));
+		}
+		return;
+	}
+	Tile::spawnResources(level, x, y, z, data, odds, playerBonusLevel);
+}
+
+int TrapDoorTile::cloneTileData(Level *level, int x, int y, int z)
+{
+	// neoLegacy - Copper Age (oxidation workaround, 2026-11-20). Pick-block
+	// (middle-click) on a copper trapdoor gives the trapdoor item with
+	// the TE oxidation aux.
+	if (id == Tile::copper_trapdoor_Id)
+	{
+		shared_ptr<TileEntity> te = level->getTileEntity(x, y, z);
+		shared_ptr<CopperOxidationTileEntity> oxTe = dynamic_pointer_cast<CopperOxidationTileEntity>(te);
+		if (oxTe != nullptr) return oxTe->getOxidation();
+	}
+	return Tile::cloneTileData(level, x, y, z);
 }
 
 void TrapDoorTile::createBlockStateDefinition()
@@ -27,6 +167,10 @@ int TrapDoorTile::defaultBlockState()
 
 int TrapDoorTile::convertBlockStateToLegacyData(BlockState *state)
 {
+	// neoLegacy - Copper Age (oxidation workaround, 2026-11-20): legacy
+	// data is structural only (dir 0-3, open bit 2, top bit 3) — mask to
+	// 0xF. The oxidation lives in the CopperOxidationTileEntity, not in
+	// the BlockState value. (Phase 4 masked to 0x7F to carry bits 4-6.)
 	return state ? (state->value & 0xF) : 0;
 }
 
@@ -135,14 +279,14 @@ bool TrapDoorTile::use(Level *level, int x, int y, int z, shared_ptr<Player> pla
 	if (soundOnly)
 	{
 		// 4J - added - just do enough to play the sound
-		level->levelEvent(player, LevelEvent::SOUND_OPEN_DOOR, x, y, z, 0);
+		level->levelEvent(player, getToggleSound((level->getData(x, y, z) & 4) == 0), x, y, z, 0);
 		return false;
 	}
 
 	int dir = level->getData(x, y, z);
 	level->setData(x, y, z, dir ^ 4, Tile::UPDATE_CLIENTS);
 
-	level->levelEvent(player, LevelEvent::SOUND_OPEN_DOOR, x, y, z, 0);
+	level->levelEvent(player, getToggleSound((dir & 4) == 0), x, y, z, 0);
 	return true;
 }
 
@@ -156,7 +300,7 @@ void TrapDoorTile::setOpen(Level *level, int x, int y, int z, bool shouldOpen)
 
 	level->setData(x, y, z, dir ^ 4, Tile::UPDATE_CLIENTS);
 
-	level->levelEvent(nullptr, LevelEvent::SOUND_OPEN_DOOR, x, y, z, 0);
+	level->levelEvent(nullptr, getToggleSound(shouldOpen), x, y, z, 0);
 }
 
 void TrapDoorTile::neighborChanged(Level *level, int x, int y, int z, int type)
@@ -226,6 +370,23 @@ bool TrapDoorTile::mayPlace(Level *level, int x, int y, int z, int face)
 void TrapDoorTile::setPlacedBy(Level *level, int x, int y, int z, shared_ptr<LivingEntity> by, shared_ptr<ItemInstance> itemInstance)
 {
 	if (by == nullptr) return;
+
+	// neoLegacy - Copper Age (oxidation workaround, 2026-11-20): the
+	// item aux is the oxidation field — write it into the
+	// CopperOxidationTileEntity instead of the nibble (the nibble holds
+	// structural bits only). setTileAndData already created the TE.
+	// Copper only; other trapdoors have no TE oxidation to write.
+	if (id == Tile::copper_trapdoor_Id && itemInstance != nullptr)
+	{
+		shared_ptr<TileEntity> te = level->getTileEntity(x, y, z);
+		shared_ptr<CopperOxidationTileEntity> ox = dynamic_pointer_cast<CopperOxidationTileEntity>(te);
+		if (ox != nullptr)
+		{
+			ox->setOxidation(itemInstance->getAuxValue() & 7);
+			level->broadcastTileEntityUpdate(ox);
+		}
+	}
+
 	if (s_trapdoorPlacedFace != Facing::UP && s_trapdoorPlacedFace != Facing::DOWN) return;
 
 	// floor/ceiling trapdoor: put the hinge on the side the player is looking toward, so the open flap stands up facing them
@@ -233,7 +394,9 @@ void TrapDoorTile::setPlacedBy(Level *level, int x, int y, int z, shared_ptr<Liv
 	static const int hingeForLook[4] = { 0, 3, 1, 2 };
 	int look = Mth::floor(by->yRot * 4.0f / 360.0f + 0.5) & 3;
 	int data = level->getData(x, y, z);
-	level->setData(x, y, z, (data & ~3) | hingeForLook[look], Tile::UPDATE_ALL);
+	// Structural bits only — strip any oxidation bits (4-6) out of the
+	// data being written, so a legacy/old-save value cannot linger.
+	level->setData(x, y, z, ((data & 0xF) & ~3) | hingeForLook[look], Tile::UPDATE_ALL);
 }
 
 bool TrapDoorTile::isOpen(int data)
@@ -250,4 +413,9 @@ bool TrapDoorTile::attachesTo(int id)
 	Tile *tile = Tile::tiles[id];
 
 	return tile != nullptr && (tile->material->isSolidBlocking() && tile->isCubeShaped()) || tile == Tile::glowstone || (dynamic_cast<HalfSlabTile *>(tile) != nullptr) || (dynamic_cast<StairTile *>(tile) != nullptr);
+}
+int TrapDoorTile::getToggleSound(bool open)
+{
+	if (material == Material::metal) return open ? LevelEvent::SOUND_OPEN_IRON_TRAP_DOOR : LevelEvent::SOUND_CLOSE_IRON_TRAP_DOOR;
+	return open ? LevelEvent::SOUND_OPEN_WOODEN_TRAP_DOOR : LevelEvent::SOUND_CLOSE_WOODEN_TRAP_DOOR;
 }

@@ -1,7 +1,14 @@
 #include "stdafx.h"
 #include "IceWandItem.h"
 #include "OminousBottleItem.h"
+#include "PlatinumHatchetItem.h"
+#include "IllusionaryDustItem.h"
+#include "LostCandleItem.h"
+#include "HornOfSightItem.h"
+#include "GoatHornItem.h"
 #include "CrossbowItem.h"
+#include "SpyglassItem.h"
+#include "HellfireTrophyItem.h"	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
 
 #include "net.minecraft.locale.h"
 #include "net.minecraft.world.h"
@@ -25,6 +32,7 @@
 #include "Mac10Item.h"
 #include "MaceItem.h"
 #include "EnchantmentEncyclopediaItem.h"
+#include "RoseGoldFoodItem.h"	// neoLegacy - Copper Age (Phase 6)
 
 typedef Item::Tier _Tier;
 
@@ -38,8 +46,11 @@ const _Tier *_Tier::IRON = new _Tier(2, 250, 6, 2, 14); //
 const _Tier *_Tier::DIAMOND = new _Tier(3, 1561, 8, 3, 10); //
 const _Tier *_Tier::GOLD = new _Tier(0, 32, 12, 0, 22);
 const _Tier *_Tier::ZORO = new _Tier(4, 2031, 9, 5, 18); // neoLegacy - Zoro sword tier
-const _Tier *_Tier::JDMON = new _Tier(5, 2500, 10, 4, 30); // neoLegacy - JDemon sword tier (damage 4: one above diamond)
-const _Tier *_Tier::CMON = new _Tier(5, 2500, 10, 4, 30); // neoLegacy - CMonster sword tier (damage 4: one above diamond)
+const _Tier *_Tier::JDMON = new _Tier(5, 2500, 10, 5, 30); // neoLegacy - JDemon sword tier (damage 5: one above netherite)
+const _Tier *_Tier::CMON = new _Tier(5, 2500, 10, 5, 30); // neoLegacy - CMonster sword tier (damage 5: one above netherite)
+const _Tier *_Tier::COPPER = new _Tier(1, 190, 5, 1, 13); // neoLegacy - Copper Age (Phase 2)
+const _Tier *_Tier::ROSE_GOLD = new _Tier(2, 250, 12, 2, 22); // neoLegacy - Copper Age (Phase 2): level 2 = mines what iron can; rebalanced 2026-11-19 per Cameron: gold-like speed/ench (12/22), iron durability (250)
+const _Tier *_Tier::NETHERITE = new _Tier(4, 2031, 9, 4, 15); // neoLegacy - Netherite tier (2026-11-26): Java-faithful, above diamond
 
 Random *Item::random = new Random();
 
@@ -55,7 +66,18 @@ Item *Item::arrow = nullptr;
 Item *Item::coal = nullptr;
 Item *Item::diamond = nullptr;
 Item *Item::iron_ingot = nullptr;
+Item *Item::iron_nugget = nullptr;	// neoLegacy - Iron additions (2026-11-22)
 Item *Item::gold_ingot = nullptr;
+Item *Item::copper_ingot = nullptr;
+Item *Item::copper_nugget = nullptr;
+Item *Item::raw_copper = nullptr;
+Item *Item::raw_rose_gold = nullptr;
+Item *Item::rose_gold_ingot = nullptr;
+Item *Item::rose_gold_nugget = nullptr;
+Item *Item::netherite_scrap = nullptr;
+Item *Item::netherite_ingot = nullptr;
+Item *Item::netherite_nugget = nullptr;
+Item *Item::netherite_stick = nullptr;
 Item *Item::iron_sword = nullptr;
 
 Item *Item::wooden_sword = nullptr;
@@ -76,6 +98,9 @@ Item *Item::sandai_kitetsu = nullptr;
 Item *Item::enma = nullptr;
 Item *Item::shusui = nullptr;
 Item *Item::jdemon_sword = nullptr;	// neoLegacy - JDemon sword
+Item *Item::jdemon_fragment = nullptr;	// HellFire boss drop material
+Item *Item::cinder_sigil = nullptr;	// Pyreheart Sanctum progression item
+Item *Item::hellfire_trophy = nullptr;	// HellFire boss trophy
 Item *Item::cmonster_sword = nullptr;	// neoLegacy - CMonster sword
 Item *Item::cursed_hilt = nullptr;
 Item *Item::mac10 = nullptr;
@@ -87,6 +112,18 @@ Item *Item::crossbow = nullptr;	// neoLegacy
 Item *Item::crossbow_loaded = nullptr;
 Item *Item::crossbow_loaded_firework = nullptr;
 Item *Item::ominous_bottle = nullptr;
+Item *Item::platinum_chunk = nullptr;	// neoLegacy - Illager Invasion items
+Item *Item::platinum_sheet = nullptr;
+Item *Item::platinum_hatchet = nullptr;
+Item *Item::unusual_dust = nullptr;
+Item *Item::illusionary_dust = nullptr;
+Item *Item::lost_candle = nullptr;
+Item *Item::primal_essence = nullptr;
+Item *Item::hallowed_gem = nullptr;	// neoLegacy - Illager Invasion items (recipes)
+Item *Item::horn_of_sight = nullptr;
+Item *Item::amethyst_shard = nullptr;
+Item *Item::spyglass = nullptr;
+Item *Item::goat_horn = nullptr;
 Item *Item::bullet_9mm = nullptr;
 Item *Item::m16 = nullptr;
 Item *Item::bullet_556 = nullptr;
@@ -109,6 +146,21 @@ Item *Item::golden_shovel = nullptr;
 Item *Item::golden_pickaxe = nullptr;
 Item *Item::golden_axe = nullptr;
 
+Item *Item::copper_sword = nullptr;
+Item *Item::copper_shovel = nullptr;
+Item *Item::copper_pickaxe = nullptr;
+Item *Item::copper_axe = nullptr;
+
+Item *Item::rose_gold_sword = nullptr;
+Item *Item::rose_gold_shovel = nullptr;
+Item *Item::rose_gold_pickaxe = nullptr;
+Item *Item::rose_gold_axe = nullptr;
+
+Item *Item::netherite_sword = nullptr;
+Item *Item::netherite_shovel = nullptr;
+Item *Item::netherite_pickaxe = nullptr;
+Item *Item::netherite_axe = nullptr;
+
 Item *Item::string = nullptr;
 Item *Item::feather = nullptr;
 Item *Item::gunpowder = nullptr;
@@ -118,6 +170,11 @@ Item *Item::stone_hoe = nullptr;
 Item *Item::iron_hoe = nullptr;
 Item *Item::diamond_hoe = nullptr;
 Item *Item::golden_hoe = nullptr;
+
+Item *Item::copper_hoe = nullptr;
+Item *Item::rose_gold_hoe = nullptr;
+
+Item *Item::netherite_hoe = nullptr;
 
 Item *Item::wheat_seeds = nullptr;
 Item *Item::wheat = nullptr;
@@ -148,6 +205,21 @@ ArmorItem *Item::golden_chestplate = nullptr;
 ArmorItem *Item::golden_leggings = nullptr;
 ArmorItem *Item::golden_boots = nullptr;
 
+ArmorItem *Item::copper_helmet = nullptr;
+ArmorItem *Item::copper_chestplate = nullptr;
+ArmorItem *Item::copper_leggings = nullptr;
+ArmorItem *Item::copper_boots = nullptr;
+
+ArmorItem *Item::rose_gold_helmet = nullptr;
+ArmorItem *Item::rose_gold_chestplate = nullptr;
+ArmorItem *Item::rose_gold_leggings = nullptr;
+ArmorItem *Item::rose_gold_boots = nullptr;
+
+ArmorItem *Item::netherite_helmet = nullptr;
+ArmorItem *Item::netherite_chestplate = nullptr;
+ArmorItem *Item::netherite_leggings = nullptr;
+ArmorItem *Item::netherite_boots = nullptr;
+
 Item *Item::flint = nullptr;
 Item *Item::raw_porkchop = nullptr;
 Item *Item::cooked_porkchop = nullptr;
@@ -157,6 +229,18 @@ Item *Item::golden_apple = nullptr;
 
 Item *Item::sign = nullptr;
 Item *Item::wooden_door = nullptr;
+Item *Item::copper_door = nullptr;	// neoLegacy - Copper Age (Phase 3)
+Item *Item::rose_gold_door = nullptr;	// neoLegacy - Copper Age (Phase 3)
+Item *Item::honeycomb = nullptr;	// neoLegacy - Copper Age (Phase 4)
+Item *Item::rose_gilded_beetroot = nullptr;	// neoLegacy - Copper Age (Phase 6)
+Item *Item::rose_gilded_mushroom = nullptr;	// neoLegacy - Copper Age (Phase 6)
+Item *Item::rose_gilded_cookie = nullptr;	// neoLegacy - Copper Age (Phase 6)
+Item *Item::rose_full_jelly = nullptr;	// neoLegacy - Copper Age (Phase 6)
+Item *Item::rose_half_jelly = nullptr;	// neoLegacy - Copper Age (Phase 6)
+Item *Item::rose_mushroom_omelette = nullptr;	// neoLegacy - Copper Age (Phase 6)
+Item *Item::rose_mushroom_partial = nullptr;	// neoLegacy - Copper Age (Phase 6)
+Item *Item::rose_mushroom_crumbs = nullptr;	// neoLegacy - Copper Age (Phase 6)
+Item *Item::rosey_beetroot_stew = nullptr;	// neoLegacy - Copper Age (Phase 6)
 
 Item *Item::bucket = nullptr;
 Item *Item::water_bucket = nullptr;
@@ -289,6 +373,7 @@ Item *Item::diamond_minecart = nullptr;
 Item *Item::iron_horse_armor = nullptr;
 Item *Item::golden_horse_armor = nullptr;
 Item *Item::diamond_horse_armor = nullptr;
+Item *Item::copper_horse_armor = nullptr;
 Item *Item::lead = nullptr;
 Item *Item::name_tag = nullptr;
 
@@ -311,6 +396,13 @@ Item* Item::prismarine_crystal = nullptr;
 Item* Item::prismarine_shard = nullptr;
 
 Item* Item::elytra = nullptr;
+Item* Item::chorus_fruit = nullptr;
+Item* Item::chorus_fruit_popped = nullptr;
+Item* Item::end_crystal = nullptr;
+Item* Item::dragon_breath = nullptr;
+Item* Item::spectral_arrow = nullptr;
+Item* Item::tipped_arrow = nullptr;
+PotionItem* Item::lingering_potion = nullptr;
 
 Item* Item::beetroot = nullptr;
 Item* Item::beetroot_seeds = nullptr;
@@ -324,6 +416,9 @@ void Item::staticCtor()
 	Item::iron_sword		= ( new WeaponItem(11, _Tier::IRON) )		->setBaseItemTypeAndMaterial(eBaseItemType_sword,	eMaterial_iron)		->setIconName(L"swordIron")->setDescriptionId(IDS_ITEM_SWORD_IRON)->setUseDescriptionId(IDS_DESC_SWORD);
 	Item::diamond_sword		= ( new WeaponItem(20, _Tier::DIAMOND) )	->setBaseItemTypeAndMaterial(eBaseItemType_sword,	eMaterial_diamond)	->setIconName(L"swordDiamond")->setDescriptionId(IDS_ITEM_SWORD_DIAMOND)->setUseDescriptionId(IDS_DESC_SWORD);
 	Item::golden_sword		= ( new WeaponItem(27, _Tier::GOLD) )		->setBaseItemTypeAndMaterial(eBaseItemType_sword,	eMaterial_gold)		->setIconName(L"swordGold")->setDescriptionId(IDS_ITEM_SWORD_GOLD)->setUseDescriptionId(IDS_DESC_SWORD);
+	Item::copper_sword		= ( new WeaponItem(copper_sword_Id - 256, _Tier::COPPER) )	->setBaseItemTypeAndMaterial(eBaseItemType_sword,	eMaterial_copper)	->setIconName(L"copper_sword")->setDescriptionId(IDS_ITEM_SWORD_COPPER)->setUseDescriptionId(IDS_DESC_SWORD);
+	Item::rose_gold_sword	= ( new WeaponItem(rose_gold_sword_Id - 256, _Tier::ROSE_GOLD) )	->setBaseItemTypeAndMaterial(eBaseItemType_sword,	eMaterial_rose_gold)	->setIconName(L"rose_gold_sword")->setDescriptionId(IDS_ITEM_SWORD_ROSE_GOLD)->setUseDescriptionId(IDS_DESC_SWORD);
+	Item::netherite_sword	= ( new WeaponItem(netherite_sword_Id - 256, _Tier::NETHERITE) )	->setBaseItemTypeAndMaterial(eBaseItemType_sword,	eMaterial_netherite)	->setIconName(L"netherite_sword")->setDescriptionId(IDS_ITEM_SWORD_NETHERITE)->setUseDescriptionId(IDS_DESC_SWORD);
 
 	// neoLegacy - Zoro swords.  They use diamond-tier attack damage for balance;
 	// their custom combat feel comes from timing, reach, angle and animation.
@@ -350,6 +445,18 @@ void Item::staticCtor()
 	Item::jdemon_sword	= (new JDemonSword(jdemon_sword_Id - 256, _Tier::JDMON))
 		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_iron)
 		->setIconName(L"swordJDemon")->setDescriptionId(IDS_ITEM_SWORD_JDEMON)->setUseDescriptionId(IDS_DESC_SWORD);
+    Item::jdemon_fragment = (new Item(jdemon_fragment_Id - 256))
+        ->setBaseItemTypeAndMaterial(eBaseItemType_treasure, eMaterial_ender)
+        ->setIconName(L"jdemon_fragment")->setDescriptionId(IDS_ITEM_JDEMON_FRAGMENT)
+        ->setUseDescriptionId(IDS_DESC_JDEMON_FRAGMENT)->setMaxStackSize(16);
+    Item::cinder_sigil = (new Item(cinder_sigil_Id - 256))
+        ->setBaseItemTypeAndMaterial(eBaseItemType_treasure, eMaterial_ender)
+        ->setIconName(L"cinder_sigil")->setDescriptionId(IDS_ITEM_CINDER_SIGIL)
+        ->setUseDescriptionId(IDS_DESC_CINDER_SIGIL)->setMaxStackSize(16);
+    Item::hellfire_trophy = (new HellfireTrophyItem(hellfire_trophy_Id - 256))
+        ->setBaseItemTypeAndMaterial(eBaseItemType_treasure, eMaterial_ender)
+        ->setIconName(L"hellfire_trophy")->setDescriptionId(IDS_ITEM_HELLFIRE_TROPHY)
+        ->setUseDescriptionId(IDS_DESC_HELLFIRE_TROPHY)->setMaxStackSize(1);
 	Item::cmonster_sword	= (new CMonsterSword(cmonster_sword_Id - 256, _Tier::CMON))
 		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_iron)
 		->setIconName(L"swordCMonster")->setDescriptionId(IDS_ITEM_SWORD_CMONSTER)->setUseDescriptionId(IDS_DESC_SWORD);
@@ -401,11 +508,11 @@ void Item::staticCtor()
 	// neoLegacy - Ice Ball: dropped by Frostbites, crafted from Ice, and the ingredient that brews a Potion of Freezing.
 	// Icon: items.png row 31, col 13.
 	Item::ice_ball = (new SnowballItem(ice_ball_Id - 256, true))
-		->setIconName(L"ice_ball")->setDescriptionId(IDS_ITEM_ICE_BALL)->setUseDescriptionId(IDS_DESC_ICE_BALL)->setPotionBrewingFormula(PotionBrewing::MOD_ICEBALL);
+		->setIconName(L"ice_ball")->setBaseItemTypeAndMaterial(eBaseItemType_treasure,	eMaterial_snow)->setDescriptionId(IDS_ITEM_ICE_BALL)->setUseDescriptionId(IDS_DESC_ICE_BALL)->setPotionBrewingFormula(PotionBrewing::MOD_ICEBALL);
 
 	// neoLegacy - Ice Wand (from the FrozenFiend mod): right-click a creature to drop an Ice Cube on it. Icon: items.png row 31, col 14.
 	Item::ice_wand = (new IceWandItem(ice_wand_Id - 256))->handEquipped()
-		->setIconName(L"ice_wand")->setMaxDamage(64)->setDescriptionId(IDS_ITEM_ICE_WAND)->setUseDescriptionId(IDS_DESC_ICE_WAND);
+		->setIconName(L"ice_wand")->setBaseItemTypeAndMaterial(eBaseItemType_pockettool,	eMaterial_magic)->setMaxDamage(64)->setDescriptionId(IDS_ITEM_ICE_WAND)->setUseDescriptionId(IDS_DESC_ICE_WAND);
 
 	// neoLegacy - Crossbow: two ids, empty and loaded (the loaded one is only ever made by drawing the empty one). Icons: items.png (31,15) and (30,9).
 	// In the crafting menu the crossbow shares the bow's column (base type bow), right below the bow and above the arrow.
@@ -415,7 +522,41 @@ void Item::staticCtor()
 	Item::crossbow_loaded = (new CrossbowItem(crossbow_loaded_Id - 256, true))->handEquipped()
 		->setIconName(L"crossbow_arrow")->setMaxDamage(326)->setDescriptionId(IDS_ITEM_CROSSBOW)->setUseDescriptionId(IDS_DESC_CROSSBOW);
 	Item::ominous_bottle = (new OminousBottleItem(ominous_bottle_Id - 256))
-		->setIconName(L"ominous_bottle")->setDescriptionId(IDS_ITEM_OMINOUS_BOTTLE)->setUseDescriptionId(IDS_DESC_OMINOUS_BOTTLE);
+		->setIconName(L"ominous_bottle")->setBaseItemTypeAndMaterial(eBaseItemType_treasure,	eMaterial_magic)->setDescriptionId(IDS_ITEM_OMINOUS_BOTTLE)->setUseDescriptionId(IDS_DESC_OMINOUS_BOTTLE);
+
+	// neoLegacy - Illager Invasion items. Icons are items.png row 17, columns 3-8.
+	Item::platinum_chunk = (new Item(platinum_chunk_Id - 256))
+		->setIconName(L"platinum_chunk")->setBaseItemTypeAndMaterial(eBaseItemType_treasure,	eMaterial_iron)->setDescriptionId(IDS_ITEM_PLATINUM_CHUNK)->setUseDescriptionId(IDS_DESC_PLATINUM_CHUNK);
+	Item::platinum_sheet = (new Item(platinum_sheet_Id - 256))
+		->setIconName(L"platinum_sheet")->setBaseItemTypeAndMaterial(eBaseItemType_treasure,	eMaterial_iron)->setDescriptionId(IDS_ITEM_PLATINUM_SHEET)->setUseDescriptionId(IDS_DESC_PLATINUM_SHEET);
+	Item::platinum_hatchet = (new PlatinumHatchetItem(platinum_hatchet_Id - 256))->handEquipped()
+		->setIconName(L"platinum_infused_hatchet")->setDescriptionId(IDS_ITEM_PLATINUM_HATCHET)->setUseDescriptionId(IDS_DESC_PLATINUM_HATCHET);
+	Item::unusual_dust = (new Item(unusual_dust_Id - 256))
+		->setIconName(L"unusual_dust")->setBaseItemTypeAndMaterial(eBaseItemType_treasure,	eMaterial_magic)->setDescriptionId(IDS_ITEM_UNUSUAL_DUST)->setUseDescriptionId(IDS_DESC_UNUSUAL_DUST);
+	Item::illusionary_dust = (new IllusionaryDustItem(illusionary_dust_Id - 256))
+		->setIconName(L"illusionary_dust")->setBaseItemTypeAndMaterial(eBaseItemType_treasure,	eMaterial_magic)->setDescriptionId(IDS_ITEM_ILLUSIONARY_DUST)->setUseDescriptionId(IDS_DESC_ILLUSIONARY_DUST);
+	Item::lost_candle = (new LostCandleItem(lost_candle_Id - 256))
+		->setIconName(L"lost_candle")->setBaseItemTypeAndMaterial(eBaseItemType_treasure,	eMaterial_magic)->setDescriptionId(IDS_ITEM_LOST_CANDLE)->setUseDescriptionId(IDS_DESC_LOST_CANDLE);
+	Item::primal_essence = (new Item(primal_essence_Id - 256))
+		->setIconName(L"primal_essence")->setBaseItemTypeAndMaterial(eBaseItemType_treasure,	eMaterial_magic)->setDescriptionId(IDS_ITEM_PRIMAL_ESSENCE)->setUseDescriptionId(IDS_DESC_PRIMAL_ESSENCE);
+	// neoLegacy - Illager Invasion recipe items, mirroring the
+	// platinum_chunk/sheet registrations above. The Hallowed Gem and
+	// amethyst shard are plain Items; the Horn of Sight uses HornOfSightItem,
+	// which implements the Glowing use effect, and the goat horn uses
+	// GoatHornItem, which blows one of the eight horn calls.
+	Item::hallowed_gem = (new Item(hallowed_gem_Id - 256))
+		->setIconName(L"hallowed_gem")->setBaseItemTypeAndMaterial(eBaseItemType_treasure,	eMaterial_diamond)->setDescriptionId(IDS_ITEM_HALLOWED_GEM)->setUseDescriptionId(IDS_DESC_HALLOWED_GEM);
+	Item::horn_of_sight = (new HornOfSightItem(horn_of_sight_Id - 256))
+		->setIconName(L"horn_of_sight")->setBaseItemTypeAndMaterial(eBaseItemType_pockettool,	eMaterial_music)->setDescriptionId(IDS_ITEM_HORN_OF_SIGHT)->setUseDescriptionId(IDS_DESC_HORN_OF_SIGHT);
+	Item::amethyst_shard = (new Item(amethyst_shard_Id - 256))
+		->setIconName(L"amethyst_shard")->setBaseItemTypeAndMaterial(eBaseItemType_treasure,	eMaterial_quartz)->setDescriptionId(IDS_ITEM_AMETHYST_SHARD)->setUseDescriptionId(IDS_DESC_AMETHYST_SHARD);
+	Item::goat_horn = (new GoatHornItem(goat_horn_Id - 256))
+		->setIconName(L"goat_horn")->setBaseItemTypeAndMaterial(eBaseItemType_pockettool,	eMaterial_music)->setDescriptionId(IDS_ITEM_GOAT_HORN)->setUseDescriptionId(IDS_DESC_GOAT_HORN);
+
+	Item::spyglass = (new SpyglassItem(spyglass_Id - 256))->handEquipped()
+		->setBaseItemTypeAndMaterial(eBaseItemType_devicetool, eMaterial_magic)
+		->setIconName(L"spyglass")->setDescriptionId(IDS_ITEM_SPYGLASS)
+		->setUseDescriptionId(IDS_DESC_SPYGLASS)->setMaxStackSize(1);
 	Item::crossbow_loaded_firework = (new CrossbowItem(crossbow_loaded_firework_Id - 256, true, true))->handEquipped()
 		->setIconName(L"crossbow_firework")->setMaxDamage(326)->setDescriptionId(IDS_ITEM_CROSSBOW)->setUseDescriptionId(IDS_DESC_CROSSBOW);
 
@@ -424,24 +565,36 @@ void Item::staticCtor()
 	Item::iron_shovel		= ( new ShovelItem(0, _Tier::IRON) )		->setBaseItemTypeAndMaterial(eBaseItemType_shovel,	eMaterial_iron)		->setIconName(L"shovelIron")->setDescriptionId(IDS_ITEM_SHOVEL_IRON)->setUseDescriptionId(IDS_DESC_SHOVEL);
 	Item::diamond_shovel	= ( new ShovelItem(21, _Tier::DIAMOND) )	->setBaseItemTypeAndMaterial(eBaseItemType_shovel,	eMaterial_diamond)	->setIconName(L"shovelDiamond")->setDescriptionId(IDS_ITEM_SHOVEL_DIAMOND)->setUseDescriptionId(IDS_DESC_SHOVEL);
 	Item::golden_shovel		= ( new ShovelItem(28, _Tier::GOLD) )		->setBaseItemTypeAndMaterial(eBaseItemType_shovel,	eMaterial_gold)		->setIconName(L"shovelGold")->setDescriptionId(IDS_ITEM_SHOVEL_GOLD)->setUseDescriptionId(IDS_DESC_SHOVEL);
+	Item::copper_shovel		= ( new ShovelItem(copper_shovel_Id - 256, _Tier::COPPER) )	->setBaseItemTypeAndMaterial(eBaseItemType_shovel,	eMaterial_copper)	->setIconName(L"copper_shovel")->setDescriptionId(IDS_ITEM_SHOVEL_COPPER)->setUseDescriptionId(IDS_DESC_SHOVEL);
+	Item::rose_gold_shovel	= ( new ShovelItem(rose_gold_shovel_Id - 256, _Tier::ROSE_GOLD) )	->setBaseItemTypeAndMaterial(eBaseItemType_shovel,	eMaterial_rose_gold)	->setIconName(L"rose_gold_shovel")->setDescriptionId(IDS_ITEM_SHOVEL_ROSE_GOLD)->setUseDescriptionId(IDS_DESC_SHOVEL);
+	Item::netherite_shovel		= ( new ShovelItem(netherite_shovel_Id - 256, _Tier::NETHERITE) )	->setBaseItemTypeAndMaterial(eBaseItemType_shovel,	eMaterial_netherite)	->setIconName(L"netherite_shovel")->setDescriptionId(IDS_ITEM_SHOVEL_NETHERITE)->setUseDescriptionId(IDS_DESC_SHOVEL);
 
 	Item::wooden_pickaxe		= ( new PickaxeItem(14, _Tier::WOOD) )		->setBaseItemTypeAndMaterial(eBaseItemType_pickaxe,	eMaterial_wood)		->setIconName(L"pickaxeWood")->setDescriptionId(IDS_ITEM_PICKAXE_WOOD)->setUseDescriptionId(IDS_DESC_PICKAXE);
 	Item::stone_pickaxe		= ( new PickaxeItem(18, _Tier::STONE) )		->setBaseItemTypeAndMaterial(eBaseItemType_pickaxe,	eMaterial_stone)	->setIconName(L"pickaxeStone")->setDescriptionId(IDS_ITEM_PICKAXE_STONE)->setUseDescriptionId(IDS_DESC_PICKAXE);
 	Item::iron_pickaxe		= ( new PickaxeItem(1, _Tier::IRON) )		->setBaseItemTypeAndMaterial(eBaseItemType_pickaxe,	eMaterial_iron)		->setIconName(L"pickaxeIron")->setDescriptionId(IDS_ITEM_PICKAXE_IRON)->setUseDescriptionId(IDS_DESC_PICKAXE);
 	Item::diamond_pickaxe	= ( new PickaxeItem(22, _Tier::DIAMOND) )	->setBaseItemTypeAndMaterial(eBaseItemType_pickaxe,	eMaterial_diamond)	->setIconName(L"pickaxeDiamond")->setDescriptionId(IDS_ITEM_PICKAXE_DIAMOND)->setUseDescriptionId(IDS_DESC_PICKAXE);
 	Item::golden_pickaxe		= ( new PickaxeItem(29, _Tier::GOLD) )		->setBaseItemTypeAndMaterial(eBaseItemType_pickaxe,	eMaterial_gold)		->setIconName(L"pickaxeGold")->setDescriptionId(IDS_ITEM_PICKAXE_GOLD)->setUseDescriptionId(IDS_DESC_PICKAXE);
+	Item::copper_pickaxe		= ( new PickaxeItem(copper_pickaxe_Id - 256, _Tier::COPPER) )	->setBaseItemTypeAndMaterial(eBaseItemType_pickaxe,	eMaterial_copper)	->setIconName(L"copper_pickaxe")->setDescriptionId(IDS_ITEM_PICKAXE_COPPER)->setUseDescriptionId(IDS_DESC_PICKAXE);
+	Item::rose_gold_pickaxe	= ( new PickaxeItem(rose_gold_pickaxe_Id - 256, _Tier::ROSE_GOLD) )	->setBaseItemTypeAndMaterial(eBaseItemType_pickaxe,	eMaterial_rose_gold)	->setIconName(L"rose_gold_pickaxe")->setDescriptionId(IDS_ITEM_PICKAXE_ROSE_GOLD)->setUseDescriptionId(IDS_DESC_PICKAXE);
+	Item::netherite_pickaxe	= ( new PickaxeItem(netherite_pickaxe_Id - 256, _Tier::NETHERITE) )	->setBaseItemTypeAndMaterial(eBaseItemType_pickaxe,	eMaterial_netherite)	->setIconName(L"netherite_pickaxe")->setDescriptionId(IDS_ITEM_PICKAXE_NETHERITE)->setUseDescriptionId(IDS_DESC_PICKAXE);
 
 	Item::wooden_axe		= ( new HatchetItem(15, _Tier::WOOD) )		->setBaseItemTypeAndMaterial(eBaseItemType_hatchet,	eMaterial_wood)		->setIconName(L"hatchetWood")->setDescriptionId(IDS_ITEM_HATCHET_WOOD)->setUseDescriptionId(IDS_DESC_HATCHET);
 	Item::stone_axe		= ( new HatchetItem(19, _Tier::STONE) )		->setBaseItemTypeAndMaterial(eBaseItemType_hatchet,	eMaterial_stone)	->setIconName(L"hatchetStone")->setDescriptionId(IDS_ITEM_HATCHET_STONE)->setUseDescriptionId(IDS_DESC_HATCHET);
 	Item::iron_axe		= ( new HatchetItem(2, _Tier::IRON) )		->setBaseItemTypeAndMaterial(eBaseItemType_hatchet,	eMaterial_iron)		->setIconName(L"hatchetIron")->setDescriptionId(IDS_ITEM_HATCHET_IRON)->setUseDescriptionId(IDS_DESC_HATCHET);
 	Item::diamond_axe	= ( new HatchetItem(23, _Tier::DIAMOND) )	->setBaseItemTypeAndMaterial(eBaseItemType_hatchet,	eMaterial_diamond)	->setIconName(L"hatchetDiamond")->setDescriptionId(IDS_ITEM_HATCHET_DIAMOND)->setUseDescriptionId(IDS_DESC_HATCHET);
 	Item::golden_axe		= ( new HatchetItem(30, _Tier::GOLD) )		->setBaseItemTypeAndMaterial(eBaseItemType_hatchet,	eMaterial_gold)		->setIconName(L"hatchetGold")->setDescriptionId(IDS_ITEM_HATCHET_GOLD)->setUseDescriptionId(IDS_DESC_HATCHET);
+	Item::copper_axe		= ( new HatchetItem(copper_axe_Id - 256, _Tier::COPPER) )	->setBaseItemTypeAndMaterial(eBaseItemType_hatchet,	eMaterial_copper)	->setIconName(L"copper_axe")->setDescriptionId(IDS_ITEM_HATCHET_COPPER)->setUseDescriptionId(IDS_DESC_HATCHET);
+	Item::rose_gold_axe	= ( new HatchetItem(rose_gold_axe_Id - 256, _Tier::ROSE_GOLD) )	->setBaseItemTypeAndMaterial(eBaseItemType_hatchet,	eMaterial_rose_gold)	->setIconName(L"rose_gold_axe")->setDescriptionId(IDS_ITEM_HATCHET_ROSE_GOLD)->setUseDescriptionId(IDS_DESC_HATCHET);
+	Item::netherite_axe	= ( new HatchetItem(netherite_axe_Id - 256, _Tier::NETHERITE) )	->setBaseItemTypeAndMaterial(eBaseItemType_hatchet,	eMaterial_netherite)	->setIconName(L"netherite_axe")->setDescriptionId(IDS_ITEM_HATCHET_NETHERITE)->setUseDescriptionId(IDS_DESC_HATCHET);
 
 	Item::wooden_hoe			= ( new HoeItem(34, _Tier::WOOD) )			->setBaseItemTypeAndMaterial(eBaseItemType_hoe,	eMaterial_wood)		->setIconName(L"hoeWood")->setDescriptionId(IDS_ITEM_HOE_WOOD)->setUseDescriptionId(IDS_DESC_HOE);
 	Item::stone_hoe			= ( new HoeItem(35, _Tier::STONE) )			->setBaseItemTypeAndMaterial(eBaseItemType_hoe,	eMaterial_stone)	->setIconName(L"hoeStone")->setDescriptionId(IDS_ITEM_HOE_STONE)->setUseDescriptionId(IDS_DESC_HOE);
 	Item::iron_hoe			= ( new HoeItem(36, _Tier::IRON) )			->setBaseItemTypeAndMaterial(eBaseItemType_hoe,	eMaterial_iron)		->setIconName(L"hoeIron")->setDescriptionId(IDS_ITEM_HOE_IRON)->setUseDescriptionId(IDS_DESC_HOE);
 	Item::diamond_hoe		= ( new HoeItem(37, _Tier::DIAMOND) )		->setBaseItemTypeAndMaterial(eBaseItemType_hoe,	eMaterial_diamond)	->setIconName(L"hoeDiamond")->setDescriptionId(IDS_ITEM_HOE_DIAMOND)->setUseDescriptionId(IDS_DESC_HOE);
 	Item::golden_hoe			= ( new HoeItem(38, _Tier::GOLD) )			->setBaseItemTypeAndMaterial(eBaseItemType_hoe,	eMaterial_gold)		->setIconName(L"hoeGold")->setDescriptionId(IDS_ITEM_HOE_GOLD)->setUseDescriptionId(IDS_DESC_HOE);
+	Item::copper_hoe			= ( new HoeItem(copper_hoe_Id - 256, _Tier::COPPER) )		->setBaseItemTypeAndMaterial(eBaseItemType_hoe,	eMaterial_copper)	->setIconName(L"copper_hoe")->setDescriptionId(IDS_ITEM_HOE_COPPER)->setUseDescriptionId(IDS_DESC_HOE);
+	Item::rose_gold_hoe		= ( new HoeItem(rose_gold_hoe_Id - 256, _Tier::ROSE_GOLD) )	->setBaseItemTypeAndMaterial(eBaseItemType_hoe,	eMaterial_rose_gold)	->setIconName(L"rose_gold_hoe")->setDescriptionId(IDS_ITEM_HOE_ROSE_GOLD)->setUseDescriptionId(IDS_DESC_HOE);
+	Item::netherite_hoe			= ( new HoeItem(netherite_hoe_Id - 256, _Tier::NETHERITE) )	->setBaseItemTypeAndMaterial(eBaseItemType_hoe,	eMaterial_netherite)	->setIconName(L"netherite_hoe")->setDescriptionId(IDS_ITEM_HOE_NETHERITE)->setUseDescriptionId(IDS_DESC_HOE);
 
 	Item::wooden_door			= ( new DoorItem(68, Material::wood, L"doorWood"))->setBaseItemTypeAndMaterial(eBaseItemType_door, eMaterial_wood)->setIconName(L"doorWood")->setDescriptionId(IDS_ITEM_DOOR_WOOD)->setUseDescriptionId(IDS_DESC_DOOR_WOOD);
 	Item::iron_door			= ( new DoorItem(74, Material::metal, L"doorIron"))->setBaseItemTypeAndMaterial(eBaseItemType_door, eMaterial_iron)->setIconName(L"doorIron")->setDescriptionId(IDS_ITEM_DOOR_IRON)->setUseDescriptionId(IDS_DESC_DOOR_IRON);
@@ -450,16 +603,25 @@ void Item::staticCtor()
 	Item::iron_helmet		= static_cast<ArmorItem *>((new ArmorItem(50, ArmorItem::ArmorMaterial::IRON, 2, ArmorItem::SLOT_HEAD))->setBaseItemTypeAndMaterial(eBaseItemType_helmet, eMaterial_iron)->setIconName(L"helmetIron")->setDescriptionId(IDS_ITEM_HELMET_IRON)->setUseDescriptionId(IDS_DESC_HELMET_IRON));
 	Item::diamond_helmet	= static_cast<ArmorItem *>((new ArmorItem(54, ArmorItem::ArmorMaterial::DIAMOND, 3, ArmorItem::SLOT_HEAD))->setBaseItemTypeAndMaterial(eBaseItemType_helmet, eMaterial_diamond)->setIconName(L"helmetDiamond")->setDescriptionId(IDS_ITEM_HELMET_DIAMOND)->setUseDescriptionId(IDS_DESC_HELMET_DIAMOND));
 	Item::golden_helmet		= static_cast<ArmorItem *>((new ArmorItem(58, ArmorItem::ArmorMaterial::GOLD, 4, ArmorItem::SLOT_HEAD))->setBaseItemTypeAndMaterial(eBaseItemType_helmet, eMaterial_gold)->setIconName(L"helmetGold")->setDescriptionId(IDS_ITEM_HELMET_GOLD)->setUseDescriptionId(IDS_DESC_HELMET_GOLD));
+	Item::copper_helmet		= static_cast<ArmorItem *>((new ArmorItem(copper_helmet_Id - 256, ArmorItem::ArmorMaterial::COPPER, 5, ArmorItem::SLOT_HEAD))->setBaseItemTypeAndMaterial(eBaseItemType_helmet, eMaterial_copper)->setIconName(L"copper_helmet")->setDescriptionId(IDS_ITEM_HELMET_COPPER)->setUseDescriptionId(IDS_DESC_HELMET_COPPER));
+	Item::rose_gold_helmet	= static_cast<ArmorItem *>((new ArmorItem(rose_gold_helmet_Id - 256, ArmorItem::ArmorMaterial::ROSE_GOLD, 6, ArmorItem::SLOT_HEAD))->setBaseItemTypeAndMaterial(eBaseItemType_helmet, eMaterial_rose_gold)->setIconName(L"rose_gold_helmet")->setDescriptionId(IDS_ITEM_HELMET_ROSE_GOLD)->setUseDescriptionId(IDS_DESC_HELMET_ROSE_GOLD));
+	Item::netherite_helmet		= static_cast<ArmorItem *>((new ArmorItem(netherite_helmet_Id - 256, ArmorItem::ArmorMaterial::NETHERITE, 7, ArmorItem::SLOT_HEAD))->setBaseItemTypeAndMaterial(eBaseItemType_helmet, eMaterial_netherite)->setIconName(L"netherite_helmet")->setDescriptionId(IDS_ITEM_HELMET_NETHERITE)->setUseDescriptionId(IDS_DESC_HELMET_NETHERITE));
 
 	Item::leather_chestplate	= static_cast<ArmorItem *>((new ArmorItem(43, ArmorItem::ArmorMaterial::CLOTH, 0, ArmorItem::SLOT_TORSO))->setBaseItemTypeAndMaterial(eBaseItemType_chestplate, eMaterial_cloth)->setIconName(L"chestplateCloth")->setDescriptionId(IDS_ITEM_CHESTPLATE_CLOTH)->setUseDescriptionId(IDS_DESC_CHESTPLATE_LEATHER));
 	Item::iron_chestplate		= static_cast<ArmorItem *>((new ArmorItem(51, ArmorItem::ArmorMaterial::IRON, 2, ArmorItem::SLOT_TORSO))->setBaseItemTypeAndMaterial(eBaseItemType_chestplate, eMaterial_iron)->setIconName(L"chestplateIron")->setDescriptionId(IDS_ITEM_CHESTPLATE_IRON)->setUseDescriptionId(IDS_DESC_CHESTPLATE_IRON));
 	Item::diamond_chestplate	= static_cast<ArmorItem *>((new ArmorItem(55, ArmorItem::ArmorMaterial::DIAMOND, 3, ArmorItem::SLOT_TORSO))->setBaseItemTypeAndMaterial(eBaseItemType_chestplate, eMaterial_diamond)->setIconName(L"chestplateDiamond")->setDescriptionId(IDS_ITEM_CHESTPLATE_DIAMOND)->setUseDescriptionId(IDS_DESC_CHESTPLATE_DIAMOND));
 	Item::golden_chestplate		= static_cast<ArmorItem *>((new ArmorItem(59, ArmorItem::ArmorMaterial::GOLD, 4, ArmorItem::SLOT_TORSO))->setBaseItemTypeAndMaterial(eBaseItemType_chestplate, eMaterial_gold)->setIconName(L"chestplateGold")->setDescriptionId(IDS_ITEM_CHESTPLATE_GOLD)->setUseDescriptionId(IDS_DESC_CHESTPLATE_GOLD));
+	Item::copper_chestplate	= static_cast<ArmorItem *>((new ArmorItem(copper_chestplate_Id - 256, ArmorItem::ArmorMaterial::COPPER, 5, ArmorItem::SLOT_TORSO))->setBaseItemTypeAndMaterial(eBaseItemType_chestplate, eMaterial_copper)->setIconName(L"copper_chestplate")->setDescriptionId(IDS_ITEM_CHESTPLATE_COPPER)->setUseDescriptionId(IDS_DESC_CHESTPLATE_COPPER));
+	Item::rose_gold_chestplate	= static_cast<ArmorItem *>((new ArmorItem(rose_gold_chestplate_Id - 256, ArmorItem::ArmorMaterial::ROSE_GOLD, 6, ArmorItem::SLOT_TORSO))->setBaseItemTypeAndMaterial(eBaseItemType_chestplate, eMaterial_rose_gold)->setIconName(L"rose_gold_chestplate")->setDescriptionId(IDS_ITEM_CHESTPLATE_ROSE_GOLD)->setUseDescriptionId(IDS_DESC_CHESTPLATE_ROSE_GOLD));
+	Item::netherite_chestplate	= static_cast<ArmorItem *>((new ArmorItem(netherite_chestplate_Id - 256, ArmorItem::ArmorMaterial::NETHERITE, 7, ArmorItem::SLOT_TORSO))->setBaseItemTypeAndMaterial(eBaseItemType_chestplate, eMaterial_netherite)->setIconName(L"netherite_chestplate")->setDescriptionId(IDS_ITEM_CHESTPLATE_NETHERITE)->setUseDescriptionId(IDS_DESC_CHESTPLATE_NETHERITE));
 
 	Item::leather_leggings	= static_cast<ArmorItem *>((new ArmorItem(44, ArmorItem::ArmorMaterial::CLOTH, 0, ArmorItem::SLOT_LEGS))->setBaseItemTypeAndMaterial(eBaseItemType_leggings, eMaterial_cloth)->setIconName(L"leggingsCloth")->setDescriptionId(IDS_ITEM_LEGGINGS_CLOTH)->setUseDescriptionId(IDS_DESC_LEGGINGS_LEATHER));
 	Item::iron_leggings		= static_cast<ArmorItem *>((new ArmorItem(52, ArmorItem::ArmorMaterial::IRON, 2, ArmorItem::SLOT_LEGS))->setBaseItemTypeAndMaterial(eBaseItemType_leggings, eMaterial_iron)->setIconName(L"leggingsIron")->setDescriptionId(IDS_ITEM_LEGGINGS_IRON)->setUseDescriptionId(IDS_DESC_LEGGINGS_IRON));
 	Item::diamond_leggings	= static_cast<ArmorItem *>((new ArmorItem(56, ArmorItem::ArmorMaterial::DIAMOND, 3, ArmorItem::SLOT_LEGS))->setBaseItemTypeAndMaterial(eBaseItemType_leggings, eMaterial_diamond)->setIconName(L"leggingsDiamond")->setDescriptionId(IDS_ITEM_LEGGINGS_DIAMOND)->setUseDescriptionId(IDS_DESC_LEGGINGS_DIAMOND));
 	Item::golden_leggings		= static_cast<ArmorItem *>((new ArmorItem(60, ArmorItem::ArmorMaterial::GOLD, 4, ArmorItem::SLOT_LEGS))->setBaseItemTypeAndMaterial(eBaseItemType_leggings, eMaterial_gold)->setIconName(L"leggingsGold")->setDescriptionId(IDS_ITEM_LEGGINGS_GOLD)->setUseDescriptionId(IDS_DESC_LEGGINGS_GOLD));
+	Item::copper_leggings	= static_cast<ArmorItem *>((new ArmorItem(copper_leggings_Id - 256, ArmorItem::ArmorMaterial::COPPER, 5, ArmorItem::SLOT_LEGS))->setBaseItemTypeAndMaterial(eBaseItemType_leggings, eMaterial_copper)->setIconName(L"copper_leggings")->setDescriptionId(IDS_ITEM_LEGGINGS_COPPER)->setUseDescriptionId(IDS_DESC_LEGGINGS_COPPER));
+	Item::rose_gold_leggings	= static_cast<ArmorItem *>((new ArmorItem(rose_gold_leggings_Id - 256, ArmorItem::ArmorMaterial::ROSE_GOLD, 6, ArmorItem::SLOT_LEGS))->setBaseItemTypeAndMaterial(eBaseItemType_leggings, eMaterial_rose_gold)->setIconName(L"rose_gold_leggings")->setDescriptionId(IDS_ITEM_LEGGINGS_ROSE_GOLD)->setUseDescriptionId(IDS_DESC_LEGGINGS_ROSE_GOLD));
+	Item::netherite_leggings	= static_cast<ArmorItem *>((new ArmorItem(netherite_leggings_Id - 256, ArmorItem::ArmorMaterial::NETHERITE, 7, ArmorItem::SLOT_LEGS))->setBaseItemTypeAndMaterial(eBaseItemType_leggings, eMaterial_netherite)->setIconName(L"netherite_leggings")->setDescriptionId(IDS_ITEM_LEGGINGS_NETHERITE)->setUseDescriptionId(IDS_DESC_LEGGINGS_NETHERITE));
 
 	Item::chainmail_helmet		= static_cast<ArmorItem *>((new ArmorItem(46, ArmorItem::ArmorMaterial::CHAIN, 1, ArmorItem::SLOT_HEAD))->setBaseItemTypeAndMaterial(eBaseItemType_helmet, eMaterial_chain)->setIconName(L"helmetChain")->setDescriptionId(IDS_ITEM_HELMET_CHAIN)->setUseDescriptionId(IDS_DESC_HELMET_CHAIN));
 	Item::chainmail_chestplate	= static_cast<ArmorItem *>((new ArmorItem(47, ArmorItem::ArmorMaterial::CHAIN, 1, ArmorItem::SLOT_TORSO))->setBaseItemTypeAndMaterial(eBaseItemType_chestplate, eMaterial_chain)->setIconName(L"chestplateChain")->setDescriptionId(IDS_ITEM_CHESTPLATE_CHAIN)->setUseDescriptionId(IDS_DESC_CHESTPLATE_CHAIN));
@@ -470,9 +632,23 @@ void Item::staticCtor()
 	Item::iron_boots		= static_cast<ArmorItem *>((new ArmorItem(53, ArmorItem::ArmorMaterial::IRON, 2, ArmorItem::SLOT_FEET))->setBaseItemTypeAndMaterial(eBaseItemType_boots, eMaterial_iron)->setIconName(L"bootsIron")->setDescriptionId(IDS_ITEM_BOOTS_IRON)->setUseDescriptionId(IDS_DESC_BOOTS_IRON));
 	Item::diamond_boots		= static_cast<ArmorItem *>((new ArmorItem(57, ArmorItem::ArmorMaterial::DIAMOND, 3, ArmorItem::SLOT_FEET))->setBaseItemTypeAndMaterial(eBaseItemType_boots, eMaterial_diamond)->setIconName(L"bootsDiamond")->setDescriptionId(IDS_ITEM_BOOTS_DIAMOND)->setUseDescriptionId(IDS_DESC_BOOTS_DIAMOND));
 	Item::golden_boots		= static_cast<ArmorItem *>((new ArmorItem(61, ArmorItem::ArmorMaterial::GOLD, 4, ArmorItem::SLOT_FEET))->setBaseItemTypeAndMaterial(eBaseItemType_boots, eMaterial_gold)->setIconName(L"bootsGold")->setDescriptionId(IDS_ITEM_BOOTS_GOLD)->setUseDescriptionId(IDS_DESC_BOOTS_GOLD));
+	Item::copper_boots		= static_cast<ArmorItem *>((new ArmorItem(copper_boots_Id - 256, ArmorItem::ArmorMaterial::COPPER, 5, ArmorItem::SLOT_FEET))->setBaseItemTypeAndMaterial(eBaseItemType_boots, eMaterial_copper)->setIconName(L"copper_boots")->setDescriptionId(IDS_ITEM_BOOTS_COPPER)->setUseDescriptionId(IDS_DESC_BOOTS_COPPER));
+	Item::rose_gold_boots	= static_cast<ArmorItem *>((new ArmorItem(rose_gold_boots_Id - 256, ArmorItem::ArmorMaterial::ROSE_GOLD, 6, ArmorItem::SLOT_FEET))->setBaseItemTypeAndMaterial(eBaseItemType_boots, eMaterial_rose_gold)->setIconName(L"rose_gold_boots")->setDescriptionId(IDS_ITEM_BOOTS_ROSE_GOLD)->setUseDescriptionId(IDS_DESC_BOOTS_ROSE_GOLD));
+	Item::netherite_boots		= static_cast<ArmorItem *>((new ArmorItem(netherite_boots_Id - 256, ArmorItem::ArmorMaterial::NETHERITE, 7, ArmorItem::SLOT_FEET))->setBaseItemTypeAndMaterial(eBaseItemType_boots, eMaterial_netherite)->setIconName(L"netherite_boots")->setDescriptionId(IDS_ITEM_BOOTS_NETHERITE)->setUseDescriptionId(IDS_DESC_BOOTS_NETHERITE));
 
 	Item::iron_ingot = ( new Item(9) )->setIconName(L"ingotIron")					->setBaseItemTypeAndMaterial(eBaseItemType_treasure,	eMaterial_iron)->setDescriptionId(IDS_ITEM_INGOT_IRON)->setUseDescriptionId(IDS_DESC_INGOT);
 	Item::gold_ingot = ( new Item(10) )->setIconName(L"ingotGold")					->setBaseItemTypeAndMaterial(eBaseItemType_treasure,	eMaterial_gold)->setDescriptionId(IDS_ITEM_INGOT_GOLD)->setUseDescriptionId(IDS_DESC_INGOT);
+	Item::copper_ingot = ( new Item(Item::copper_ingot_Id - 256) )->setIconName(L"copper_ingot")					->setBaseItemTypeAndMaterial(eBaseItemType_ingot,	eMaterial_copper)->setDescriptionId(IDS_ITEM_COPPER_INGOT)->setUseDescriptionId(IDS_DESC_INGOT);
+	Item::copper_nugget = ( new Item(Item::copper_nugget_Id - 256) )->setIconName(L"copper_nugget")					->setBaseItemTypeAndMaterial(eBaseItemType_ingot,	eMaterial_copper)->setDescriptionId(IDS_ITEM_COPPER_NUGGET)->setUseDescriptionId(IDS_DESC_COPPER_NUGGET);
+	Item::iron_nugget = ( new Item(Item::iron_nugget_Id - 256) )->setIconName(L"iron_nugget")					->setBaseItemTypeAndMaterial(eBaseItemType_ingot,	eMaterial_iron)->setDescriptionId(IDS_ITEM_IRON_NUGGET)->setUseDescriptionId(IDS_DESC_IRON_NUGGET);
+	Item::raw_copper = ( new Item(Item::raw_copper_Id - 256) )->setIconName(L"raw_copper")					->setBaseItemTypeAndMaterial(eBaseItemType_ingot,	eMaterial_copper)->setDescriptionId(IDS_ITEM_RAW_COPPER)->setUseDescriptionId(IDS_DESC_RAW_COPPER);
+	Item::raw_rose_gold = ( new Item(Item::raw_rose_gold_Id - 256) )->setIconName(L"raw_rose_gold")					->setBaseItemTypeAndMaterial(eBaseItemType_ingot,	eMaterial_rose_gold)->setDescriptionId(IDS_ITEM_RAW_ROSE_GOLD)->setUseDescriptionId(IDS_DESC_RAW_ROSE_GOLD);
+	Item::rose_gold_ingot = ( new Item(Item::rose_gold_ingot_Id - 256) )->setIconName(L"rose_gold_ingot")					->setBaseItemTypeAndMaterial(eBaseItemType_ingot,	eMaterial_rose_gold)->setDescriptionId(IDS_ITEM_ROSE_GOLD_INGOT)->setUseDescriptionId(IDS_DESC_INGOT);
+	Item::rose_gold_nugget = ( new Item(Item::rose_gold_nugget_Id - 256) )->setIconName(L"rose_gold_nugget")					->setBaseItemTypeAndMaterial(eBaseItemType_ingot,	eMaterial_rose_gold)->setDescriptionId(IDS_ITEM_ROSE_GOLD_NUGGET)->setUseDescriptionId(IDS_DESC_ROSE_GOLD_NUGGET);
+	Item::netherite_scrap = ( new Item(Item::netherite_scrap_Id - 256) )->setIconName(L"netherite_scrap")					->setBaseItemTypeAndMaterial(eBaseItemType_treasure,	eMaterial_netherite)->setDescriptionId(IDS_ITEM_NETHERITE_SCRAP)->setUseDescriptionId(IDS_DESC_NETHERITE_SCRAP);
+	Item::netherite_ingot = ( new Item(Item::netherite_ingot_Id - 256) )->setIconName(L"netherite_ingot")					->setBaseItemTypeAndMaterial(eBaseItemType_ingot,	eMaterial_netherite)->setDescriptionId(IDS_ITEM_NETHERITE_INGOT)->setUseDescriptionId(IDS_DESC_INGOT);
+	Item::netherite_nugget = ( new Item(Item::netherite_nugget_Id - 256) )->setIconName(L"netherite_nugget")					->setBaseItemTypeAndMaterial(eBaseItemType_ingot,	eMaterial_netherite)->setDescriptionId(IDS_ITEM_NETHERITE_NUGGET)->setUseDescriptionId(IDS_DESC_NETHERITE_NUGGET);
+	Item::netherite_stick = ( new Item(Item::netherite_stick_Id - 256) )->setIconName(L"netherite_stick")					->setBaseItemTypeAndMaterial(eBaseItemType_stick,	eMaterial_netherite)->setDescriptionId(IDS_ITEM_NETHERITE_STICK)->setUseDescriptionId(IDS_DESC_NETHERITE_STICK);
 
 
 	// 4J-PB - todo - add materials and base types to the ones below
@@ -518,6 +694,43 @@ void Item::staticCtor()
 
 	Item::sign = ( new SignItem(67) )															->setBaseItemTypeAndMaterial(eBaseItemType_HangingItem, eMaterial_wood)->setIconName(L"sign")->setDescriptionId(IDS_ITEM_SIGN)->setUseDescriptionId(IDS_DESC_SIGN);
 	Item::bamboo_door = (new DoorItem(462-256, Material::wood, L"doorBamboo"))->setBaseItemTypeAndMaterial(eBaseItemType_door, eMaterial_wood)->setIconName(L"bamboo_door")->setDescriptionId(IDS_ITEM_DOOR_BAMBOO)->setUseDescriptionId(IDS_DESC_DOOR_WOOD);
+	// neoLegacy - Copper Age (Phase 3). DoorItem ctor takes (id - 256);
+	// the Item ctor adds 256 back, so these land on ids 497 / 498.
+	Item::copper_door = (new DoorItem(copper_door_Id - 256, Material::metal, L"doorCopper"))->setBaseItemTypeAndMaterial(eBaseItemType_door, eMaterial_copper)->setIconName(L"doorCopper")->setDescriptionId(IDS_ITEM_DOOR_COPPER)->setUseDescriptionId(IDS_DESC_DOOR_COPPER);
+	Item::rose_gold_door = (new DoorItem(rose_gold_door_Id - 256, Material::metal, L"doorRoseGold"))->setBaseItemTypeAndMaterial(eBaseItemType_door, eMaterial_rose_gold)->setIconName(L"doorRoseGold")->setDescriptionId(IDS_ITEM_DOOR_ROSE_GOLD)->setUseDescriptionId(IDS_DESC_DOOR_ROSE_GOLD);
+	// neoLegacy - Copper Age (Phase 4). Honeycomb: a plain loose item like
+	// gunpowder (no base item type — it is never a Complex Table result,
+	// only a Wandering Trader good and a waxing ingredient), icon at
+	// items.png row 19 col 11.
+	Item::honeycomb = ( new Item(Item::honeycomb_Id - 256) )->setIconName(L"honeycomb")->setDescriptionId(IDS_ITEM_HONEYCOMB)->setUseDescriptionId(IDS_DESC_HONEYCOMB);
+	// neoLegacy - Copper Age (Phase 6). Rose-gold foods (jar: rosegold mod).
+	Item::rose_gilded_beetroot = (new RoseGoldFoodItem(rose_gilded_beetroot_Id - 256, 6, 0.6f))
+		->addEatEffectEntry(MobEffect::regeneration->id, 6, 10)->addEatEffectEntry(MobEffect::damageBoost->id, 400, 0)
+		->setCanAlwaysEat()->setBaseItemTypeAndMaterial(eBaseItemType_utensil, eMaterial_rose_gold)->setIconName(L"rose_gilded_beetroot")->setDescriptionId(IDS_ITEM_ROSE_GILDED_BEETROOT)->setUseDescriptionId(IDS_DESC_ROSE_GILDED_BEETROOT);
+	Item::rose_gilded_mushroom = (new RoseGoldFoodItem(rose_gilded_mushroom_Id - 256, 2, 0.2f))
+		->addEatEffectEntry(MobEffect::regeneration->id, 2, 10)
+		->setUseDurationTicks(16)->setCanAlwaysEat()->setBaseItemTypeAndMaterial(eBaseItemType_utensil, eMaterial_rose_gold)->setIconName(L"rose_gilded_mushroom")->setDescriptionId(IDS_ITEM_ROSE_GILDED_MUSHROOM)->setUseDescriptionId(IDS_DESC_ROSE_GILDED_MUSHROOM);
+	Item::rose_gilded_cookie = (new RoseGoldFoodItem(rose_gilded_cookie_Id - 256, 2, 0.4f))
+		->addEatEffectEntry(MobEffect::regeneration->id, 2, 10)->addEatEffectEntry(MobEffect::movementSpeed->id, 300, 0)
+		->setUseDurationTicks(16)->setCanAlwaysEat()->setBaseItemTypeAndMaterial(eBaseItemType_utensil, eMaterial_rose_gold)->setIconName(L"rose_gilded_cookie")->setDescriptionId(IDS_ITEM_ROSE_GILDED_COOKIE)->setUseDescriptionId(IDS_DESC_ROSE_GILDED_COOKIE);
+	Item::rose_full_jelly = (new RoseGoldFoodItem(rose_full_jelly_Id - 256, 8, 1.2f))
+		->addEatEffectEntry(MobEffect::regeneration->id, 6, 10)->addEatEffectEntry(MobEffect::movementSpeed->id, 800, 1)
+		->setConvertsTo(Item::rose_half_jelly_Id)->setCanAlwaysEat()->setMaxStackSize(1)->setBaseItemTypeAndMaterial(eBaseItemType_utensil, eMaterial_rose_gold)->setIconName(L"rose_full_jelly")->setDescriptionId(IDS_ITEM_ROSE_FULL_JELLY)->setUseDescriptionId(IDS_DESC_ROSE_FULL_JELLY);
+	Item::rose_half_jelly = (new RoseGoldFoodItem(rose_half_jelly_Id - 256, 8, 1.2f))
+		->addEatEffectEntry(MobEffect::regeneration->id, 6, 10)->addEatEffectEntry(MobEffect::movementSpeed->id, 800, 1)
+		->setCanAlwaysEat()->setMaxStackSize(1)->setBaseItemTypeAndMaterial(eBaseItemType_utensil, eMaterial_rose_gold)->setIconName(L"rose_half_jelly")->setDescriptionId(IDS_ITEM_ROSE_HALF_JELLY)->setUseDescriptionId(IDS_DESC_ROSE_HALF_JELLY);
+	Item::rose_mushroom_omelette = (new RoseGoldFoodItem(rose_mushroom_omelette_Id - 256, 5, 0.4f))
+		->addEatEffectEntry(MobEffect::regeneration->id, 6, 10)->addEatEffectEntry(MobEffect::digSpeed->id, 800, 1)
+		->setConvertsTo(Item::rose_mushroom_partial_Id)->setCanAlwaysEat()->setMaxStackSize(1)->setBaseItemTypeAndMaterial(eBaseItemType_utensil, eMaterial_rose_gold)->setIconName(L"rose_mushroom_omelette")->setDescriptionId(IDS_ITEM_ROSE_MUSHROOM_OMELETTE)->setUseDescriptionId(IDS_DESC_ROSE_MUSHROOM_OMELETTE);
+	Item::rose_mushroom_partial = (new RoseGoldFoodItem(rose_mushroom_partial_Id - 256, 5, 0.4f))
+		->addEatEffectEntry(MobEffect::regeneration->id, 6, 10)->addEatEffectEntry(MobEffect::digSpeed->id, 800, 1)
+		->setConvertsTo(Item::rose_mushroom_crumbs_Id)->setCanAlwaysEat()->setMaxStackSize(1)->setBaseItemTypeAndMaterial(eBaseItemType_utensil, eMaterial_rose_gold)->setIconName(L"rose_mushroom_partial")->setDescriptionId(IDS_ITEM_ROSE_MUSHROOM_PARTIAL)->setUseDescriptionId(IDS_DESC_ROSE_MUSHROOM_PARTIAL);
+	Item::rose_mushroom_crumbs = (new RoseGoldFoodItem(rose_mushroom_crumbs_Id - 256, 5, 0.4f))
+		->addEatEffectEntry(MobEffect::regeneration->id, 6, 10)->addEatEffectEntry(MobEffect::digSpeed->id, 800, 1)
+		->setConvertsTo(Item::bowl_Id)->setCanAlwaysEat()->setMaxStackSize(1)->setBaseItemTypeAndMaterial(eBaseItemType_utensil, eMaterial_rose_gold)->setIconName(L"rose_mushroom_crumbs")->setDescriptionId(IDS_ITEM_ROSE_MUSHROOM_CRUMBS)->setUseDescriptionId(IDS_DESC_ROSE_MUSHROOM_CRUMBS);
+	Item::rosey_beetroot_stew = (new RoseGoldFoodItem(rosey_beetroot_stew_Id - 256, 14, 1.0f))
+		->addEatEffectEntry(MobEffect::heal->id, 1, 2)->addEatEffectEntry(MobEffect::damageBoost->id, 1200, 1)->addEatEffectEntry(MobEffect::digSpeed->id, 1200, 1)->addEatEffectEntry(MobEffect::regeneration->id, 400, 1)
+		->setConvertsTo(Item::bowl_Id)->setCanAlwaysEat()->setMaxStackSize(1)->setBaseItemTypeAndMaterial(eBaseItemType_utensil, eMaterial_rose_gold)->setIconName(L"rosey_beetroot_stew")->setDescriptionId(IDS_ITEM_ROSEY_BEETROOT_STEW)->setUseDescriptionId(IDS_DESC_ROSEY_BEETROOT_STEW);
 	Item::bamboo = ( new BambooItem(461-256) )->setIconName(L"bamboo")->setDescriptionId(IDS_TILE_BAMBOO)->setUseDescriptionId(IDS_DESC_REEDS);
 
 
@@ -660,6 +873,7 @@ void Item::staticCtor()
 	Item::iron_horse_armor = (new Item(161))															->setIconName(L"iron_horse_armor")->setMaxStackSize(1)->setDescriptionId(IDS_ITEM_IRON_HORSE_ARMOR)->setUseDescriptionId(IDS_DESC_IRON_HORSE_ARMOR);
 	Item::golden_horse_armor = (new Item(162))															->setIconName(L"golden_horse_armor")->setMaxStackSize(1)->setDescriptionId(IDS_ITEM_GOLD_HORSE_ARMOR)->setUseDescriptionId(IDS_DESC_GOLD_HORSE_ARMOR);
 	Item::diamond_horse_armor = (new Item(163))														->setIconName(L"diamond_horse_armor")->setMaxStackSize(1)->setDescriptionId(IDS_ITEM_DIAMOND_HORSE_ARMOR)->setUseDescriptionId(IDS_DESC_DIAMOND_HORSE_ARMOR);
+	Item::copper_horse_armor = (new Item(copper_horse_armor_Id - 256))															->setIconName(L"copper_horse_armor")->setMaxStackSize(1)->setDescriptionId(IDS_ITEM_COPPER_HORSE_ARMOR)->setUseDescriptionId(IDS_DESC_COPPER_HORSE_ARMOR);
 	Item::lead = (new LeashItem(164))																->setBaseItemTypeAndMaterial(eBaseItemType_pockettool,	eMaterial_undefined)->setIconName(L"lead")->setDescriptionId(IDS_ITEM_LEAD)->setUseDescriptionId(IDS_DESC_LEAD);
 	Item::name_tag = (new NameTagItem(165))															->setIconName(L"name_tag")->setDescriptionId(IDS_ITEM_NAME_TAG)->setUseDescriptionId(IDS_DESC_NAME_TAG);
 
@@ -681,6 +895,13 @@ void Item::staticCtor()
 	Item::prismarine_crystal = (new Item(154))->setIconName(L"prismarineCrystal")->setDescriptionId(IDS_ITEM_PRISMARINE_CRYSTAL)->setUseDescriptionId(IDS_ITEM_PRISMARINE_CRYSTAL_DESC);
 	Item::prismarine_shard = (new Item(153))->setIconName(L"prismarineShard")->setDescriptionId(IDS_ITEM_PRISMARINE_SHARD)->setUseDescriptionId(IDS_ITEM_PRISMARINE_SHARD_DESC);
 	Item::elytra = (new ElytraItem())->setBaseItemTypeAndMaterial(eBaseItemType_chestplate, eMaterial_cloth)->setIconName(L"elytra")->setDescriptionId(IDS_ITEM_ELYTRA)->setUseDescriptionId(IDS_ITEM_ELYTRA);
+	Item::chorus_fruit = static_cast<FoodItem*>((new ChorusFruitItem(chorus_fruit_Id - 256, 4, FoodConstants::FOOD_SATURATION_LOW))->setIconName(L"chorus_fruit")->setDescriptionId(IDS_ITEM_CHORUS_FRUIT)->setUseDescriptionId(IDS_DESC_ITEM_CHORUS_FRUIT))->setCanAlwaysEat();
+	Item::chorus_fruit_popped = (new Item(chorus_fruit_popped_Id - 256))->setBaseItemTypeAndMaterial(eBaseItemType_undefined, eMaterial_purpur)->setIconName(L"chorus_fruit_popped")->setDescriptionId(IDS_ITEM_CHORUS_FRUIT_POPPED)->setUseDescriptionId(IDS_DESC_ITEM_CHORUS_FRUIT_POPPED);
+	Item::end_crystal = (new EndCrystalItem(end_crystal_Id - 256))->setIconName(L"end_crystal")->setDescriptionId(IDS_ITEM_END_CRYSTAL)->setUseDescriptionId(IDS_DESC_ITEM_END_CRYSTAL);
+	Item::dragon_breath = (new Item(dragon_breath_Id - 256))->setBaseItemTypeAndMaterial(eBaseItemType_undefined, eMaterial_ender)->setIconName(L"dragon_breath")->setPotionBrewingFormula(PotionBrewing::MOD_GUNPOWDER)->setCraftingRemainingItem(Item::glassBottle)->setDescriptionId(IDS_ITEM_DRAGON_BREATH)->setUseDescriptionId(IDS_DESC_ITEM_DRAGON_BREATH);
+	Item::spectral_arrow = (new Item(spectral_arrow_Id - 256))->setIconName(L"spectral_arrow")->setBaseItemTypeAndMaterial(eBaseItemType_bow, eMaterial_arrow)->setDescriptionId(IDS_ITEM_SPECTRAL_ARROW)->setUseDescriptionId(IDS_DESC_SPECTRAL_ARROW);
+	Item::tipped_arrow = (new TippedArrowItem(tipped_arrow_Id - 256))->setIconName(L"tipped_arrow_base")->setBaseItemTypeAndMaterial(eBaseItemType_bow, eMaterial_arrow)->setDescriptionId(IDS_ITEM_TIPPED_ARROW)->setUseDescriptionId(IDS_DESC_TIPPED_ARROW);
+	Item::lingering_potion = static_cast<PotionItem *>((new LingeringPotionItem(lingering_potion_Id - 256))->setIconName(L"potion_bottle_lingering")->setDescriptionId(IDS_ITEM_LINGERING_POTION)->setUseDescriptionId(IDS_DESC_POTION));
 
 	Item::beetroot = (new FoodItem(178, 1, 0.6f, false))->setIconName(L"beetroot")->setDescriptionId(IDS_BEETROOT)->setUseDescriptionId(IDS_DESC_BEETROOT);
 	Item::beetroot_seeds = (new SeedItem(179, Tile::beetroots_Id, Tile::farmland_Id))->setIconName(L"beetroot_seeds")->setDescriptionId(IDS_BEETROOT_SEEDS)->setUseDescriptionId(IDS_DESC_BEETROOT_SEEDS);
@@ -762,6 +983,18 @@ int _Tier::getTierItemId() const
 	else if (this == Tier::CMON)
 	{
 		return Item::diamond_Id;
+	}
+	else if (this == Tier::COPPER)
+	{
+		return Item::copper_ingot_Id;
+	}
+	else if (this == Tier::ROSE_GOLD)
+	{
+		return Item::rose_gold_ingot_Id;
+	}
+	else if (this == Tier::NETHERITE)
+	{
+		return Item::netherite_ingot_Id;
 	}
 	return 0;
 }
@@ -1296,6 +1529,10 @@ const int Item::repeater_Id				;
 const int Item::cookie_Id			;
 const int Item::mace_Id;		// neoLegacy
 const int Item::jelly_ball_Id;	// neoLegacy
+const int Item::copper_ingot_Id;	// neoLegacy - Copper Age (Phase 1)
+const int Item::copper_nugget_Id;	// neoLegacy - Copper Age (Phase 1)
+const int Item::iron_nugget_Id;	// neoLegacy - Iron additions (2026-11-22)
+const int Item::raw_copper_Id;	// neoLegacy - Copper Age (Phase 1)
 const int Item::map_Id				;
 const int Item::shears_Id			;
 const int Item::melon_block_Id				;
@@ -1353,5 +1590,12 @@ const int Item::quartz_Id		;
 const int Item::beetroot_Id		;
 const int Item::beetroot_seeds_Id	;
 const int Item::beetroot_soup_Id	;
+const int Item::chorus_fruit_Id;
+const int Item::chorus_fruit_popped_Id;
+const int Item::end_crystal_Id;
+const int Item::dragon_breath_Id;
+const int Item::spectral_arrow_Id;
+const int Item::tipped_arrow_Id;
+const int Item::lingering_potion_Id;
 #endif
 

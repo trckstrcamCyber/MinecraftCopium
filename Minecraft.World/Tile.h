@@ -50,6 +50,10 @@ class BeetrootTile;
 class MagmaTile;
 class BoneBlockTile;
 class BannerTile;
+class EndRodTile;
+class EndGatewayTile;
+class ChorusPlantTile;
+class ChorusFlowerTile;
 class LuckyBlockTile;
 class GrindstoneTile;
 class ObserverTile;
@@ -177,6 +181,9 @@ public:
 	static SoundType *SOUND_STONE;
 	static SoundType *SOUND_SLIME;
 	static SoundType *SOUND_METAL;
+	// neoLegacy - Copper Age (Phase 3): the copper grate's own break/step sounds.
+	static SoundType *SOUND_COPPER_GRATE;
+	static SoundType *SOUND_COPPER_STATUE;	// neoLegacy - Copper Age (Phase 5)
 	static SoundType *SOUND_GLASS;
 	static SoundType *SOUND_CLOTH;
 	static SoundType *SOUND_SAND;
@@ -231,7 +238,24 @@ public:
 	static const int SHAPE_GRINDSTONE = 42;
 
 	static const int SHAPE_BAMBOO = 43;	// neoLegacy
-	static const int SHAPE_COUNT = 44;
+	// COPPER_MODELS_RENDERER: Java-style multi-cuboid models (lantern body +
+	// cap, rod head + shaft, shelf body + boards + overlay). See TileRenderer.
+	// COPPER_CHAIN_JAVA (2026-11-22): the chain is two crossed flat quads,
+	// not a cuboid -- see tesselateCopperChainInWorld in TileRenderer.cpp.
+	static const int SHAPE_COPPER_LANTERN = 44;
+	static const int SHAPE_LIGHTNING_ROD = 45;
+	static const int SHAPE_SHELF = 46;
+	static const int SHAPE_COPPER_CHAIN = 47;
+	// neoLegacy - Iron additions (2026-11-22): iron chain / iron lantern
+	// mirror the copper models exactly (same shapes, same Java UVs); iron
+	// has no oxidation states, so the tiles use IronThinTile, not
+	// CopperThinTile. New shapes 48-49; SHAPE_COUNT 48 -> 50.
+	static const int SHAPE_IRON_CHAIN = 48;
+	static const int SHAPE_IRON_LANTERN = 49;
+	static const int SHAPE_END_ROD = 50;
+	static const int SHAPE_CHORUS_PLANT = 51;
+	static const int SHAPE_CHORUS_FLOWER = 52;
+	static const int SHAPE_COUNT = 53;
 
 	static  Tile **tiles;
 
@@ -474,18 +498,18 @@ public:
 	static const int jungle_door_Id = 195;
 	static const int acacia_door_Id = 196;
 	static const int dark_oak_door_Id = 197;
-	//end_rod 			198
-	//chorus_plant 		199
-	//chorus_flower 	200
-	//purpur_block      201
-	//purpur_pillar		202
-	//purpur_stairs     203
-	//purpur_double_slab 204
-	//purpur_slab		205
+	static const int end_rod_Id = 2332;
+	static const int chorus_plant_Id = 2333;
+	static const int chorus_flower_Id = 2334;
+	static const int purpur_block_Id = 2335;
+	static const int purpur_pillar_Id = 2336;
+	static const int purpur_stairs_Id = 2337;
+	static const int purpur_double_slab_Id = 2338;
+	static const int purpur_slab_Id = 2339;
 	static const int end_bricks_Id = 206;
 	static const int beetroots_Id = 207;
 	static const int grass_path_Id = 208;
-	//end_gateway		209
+	static const int end_gateway_Id = 2340;
 	static const int frosted_ice_Id = 212;
 	static const int magma_block_Id = 213;
 	static const int nether_wart_block_Id = 214;
@@ -550,6 +574,72 @@ public:
     static const int cookie_miner_powered_Id = 252;
     static const int flappy_craft_powered_Id = 253;
     static const int mine_snake_powered_Id = 254;
+    // neoLegacy - Copper Age (Phase 1). Extended tile ids (2304+); see EXT_TILE_ID_FIRST.
+    static const int copper_ore_Id = 2304;
+    static const int raw_copper_block_Id = 2305;
+    // neoLegacy - Copper Age (Phase 3). Extended tile ids 2306-2327, in spec order.
+    static const int copper_block_Id = 2306;
+    static const int cut_copper_Id = 2307;
+    static const int chiseled_copper_Id = 2308;
+    static const int copper_grate_Id = 2309;
+    static const int copper_bulb_Id = 2310;
+    static const int copper_chest_Id = 2311;
+    static const int copper_door_Id = 2312;
+    static const int copper_trapdoor_Id = 2313;
+    static const int copper_chain_Id = 2314;
+    static const int copper_bars_Id = 2315;
+    static const int copper_lantern_Id = 2316;
+    static const int copper_torch_Id = 2317;
+    static const int copper_button_Id = 2318;
+    static const int lightning_rod_Id = 2319;
+    static const int copper_golem_statue_Id = 2320;
+    static const int shelf_Id = 2321;
+    static const int cut_copper_slab_Id = 2322;
+    static const int cut_copper_stairs_Id = 2323;
+    static const int rose_gold_block_Id = 2324;
+    static const int raw_rose_gold_block_Id = 2325;
+    static const int rose_gold_door_Id = 2326;
+    static const int rose_gold_trapdoor_Id = 2327;
+    // neoLegacy - Copper Age (Phase 3). A slab is 2 tile ids (half + full),
+    // so the full cut-copper slab takes the next free extended id, 2328.
+    static const int cut_copper_slab_full_Id = 2328;
+    // neoLegacy - Copper Age (Phase 4). The lit copper bulb: a separate
+    // tile id (the furnace_lit pattern) so Level's light cache, which reads
+    // the per-tile-id Tile::lightEmission[] array, propagates the light.
+    // Created only by toggling an unlit bulb; never placeable, never a
+    // creative entry, never a recipe result.
+    static const int copper_bulb_lit_Id = 2329;
+    // neoLegacy - Iron additions (2026-11-22): the next two free extended
+    // ids after the copper/rose-gold block (2304-2329). Iron has no
+    // oxidation states and no lit variant; these two ids are the whole
+    // iron tile set (the iron nugget is an item, id 509).
+    static const int iron_chain_Id = 2330;
+    static const int iron_lantern_Id = 2331;
+
+    // neoLegacy - Amethyst Geodes (2026-11-26): the next free extended ids
+    // after the End block (2332-2340). 2341-2347 are the whole amethyst set.
+    static const int amethyst_stone_Id = 2341;
+    static const int amethyst_crystal_Id = 2342;
+    static const int amethyst_bricks_Id = 2343;
+    static const int amethyst_brick_stairs_Id = 2344;
+    static const int amethyst_brick_wall_Id = 2345;
+    static const int amethyst_crystal_block_Id = 2346;
+    static const int amethyst_crystal_lamp_Id = 2347;
+    static const int ancient_debris_Id = 2348;	// neoLegacy - Netherite tier (2026-11-26): next free ext tile after amethyst lamp 2347
+
+    // HellFire encounter palette: imported More Nether Bricks + Soul Lantern,
+    // followed by the encounter's breakable anchors and summoning altar.
+    static const int crimson_nether_bricks_Id = 2349;
+    static const int cracked_crimson_nether_bricks_Id = 2350;
+    static const int chiseled_crimson_nether_bricks_Id = 2351;
+    static const int warped_nether_bricks_Id = 2352;
+    static const int cracked_warped_nether_bricks_Id = 2353;
+    static const int chiseled_warped_nether_bricks_Id = 2354;
+    static const int soul_lantern_Id = 2355;
+    static const int hellfire_anchor_Id = 2356;
+    static const int pyreheart_altar_Id = 2357;
+    static const int soul_anchor_Id = 2358;
+    static const int hellfire_trophy_Id = 2359;	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
 
     // neoLegacy - Jelly Block (honey-block behaviour, see JellyBlockTile.h). Uses a free vanilla-range id: extended ids (2304+) have crashed before.
     static const int jelly_block_Id = 210;
@@ -575,6 +665,7 @@ public:
 	static Tile *gravel;
 	static Tile *goldOre;
 	static Tile *ironOre;
+	static Tile *copperOre;
 	static Tile *coalOre;
 	static Tile *treeTrunk;
 	static LeafTile *leaves;
@@ -603,6 +694,45 @@ public:
 	static Bush *mushroom_red;
 	static Tile *goldBlock;
 	static Tile *ironBlock;
+	static Tile *rawCopperBlock;
+	// neoLegacy - Copper Age (Phase 3).
+	static Tile *copperBlock;
+	static Tile *cutCopper;
+	static Tile *chiseledCopper;
+	static Tile *copperGrate;
+	static Tile *copperBulb;
+	static Tile *copperBulbLit;	// neoLegacy - Copper Age (Phase 4): lit bulb tile (2329)
+	static ChestTile *copperChest;
+	static Tile *copperDoor;
+	static Tile *copperTrapdoor;
+	static Tile *copperChain;
+	static Tile *copperBars;
+	static Tile *copperLantern;
+	static Tile *ironChain;	// neoLegacy - Iron additions (2026-11-22): iron chain (2330)
+	static Tile *ironLantern;	// neoLegacy - Iron additions (2026-11-22): iron lantern (2331)
+    static Tile *crimsonNetherBricks;
+    static Tile *crackedCrimsonNetherBricks;
+    static Tile *chiseledCrimsonNetherBricks;
+    static Tile *warpedNetherBricks;
+    static Tile *crackedWarpedNetherBricks;
+    static Tile *chiseledWarpedNetherBricks;
+    static Tile *soulLantern;
+    static Tile *hellfireAnchor;
+    static Tile *pyreheartAltar;
+    static Tile *soulAnchor;
+    static Tile *hellfireTrophy;	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
+	static Tile *copperTorch;
+	static Tile *copperButton;
+	static Tile *lightningRod;
+	static Tile *copperGolemStatue;
+	static Tile *shelf;
+	static HalfSlabTile *cutCopperSlabHalf;
+	static HalfSlabTile *cutCopperSlab;
+	static Tile *cutCopperStairs;
+	static Tile *roseGoldBlock;
+	static Tile *rawRoseGoldBlock;
+	static Tile *roseGoldDoor;
+	static Tile *roseGoldTrapdoor;
 	//     static Tile *stoneSlab;
 	//     static Tile *stoneSlabHalf;
 	static Tile *redBrick;
@@ -782,6 +912,15 @@ public:
 	static Tile* nether_wart_block;
 	static Tile* red_nether_brick;
 	static BoneBlockTile* bone_block;
+	static EndRodTile* end_rod;
+	static EndGatewayTile* end_gateway;
+	static ChorusPlantTile* chorus_plant;
+	static ChorusFlowerTile* chorus_flower;
+	static Tile* purpur_block;
+	static Tile* purpur_pillar;
+	static Tile* purpur_stairs;
+	static HalfSlabTile* purpurSlab;
+	static HalfSlabTile* purpurSlabHalf;
 	static Tile* seaLantern;
 	static Tile* prismarine;
 
@@ -802,6 +941,14 @@ public:
     static Tile* blackstone;
     static Tile* stairs_blackstone;
     static Tile* blackstoneWall;
+    static Tile* amethystStone;
+    static Tile* amethystCrystal;
+    static Tile* amethystBricks;
+    static Tile* amethystBrickStairs;
+    static Tile* amethystBrickWall;
+    static Tile* amethystCrystalBlock;
+    static Tile* amethystCrystalLamp;
+    static Tile* ancientDebris;
     static Tile* lucky_block;
     static GrindstoneTile* grindstone;
     static Tile* concrete_powder;
@@ -996,6 +1143,7 @@ public:
 	virtual int getPistonPushReaction();
 	virtual float getShadeBrightness(LevelSource *level, int x, int y, int z);	// 4J - brought forward from 1.8.2
 	virtual void fallOn(Level *level, int x, int y, int z, shared_ptr<Entity> entity, float fallDistance);
+	virtual float getFallDamageMultiplier() { return 1.0f; }
 	virtual int cloneTileId(Level *level, int x, int y, int z);
 	virtual int cloneTileData(Level *level, int x, int y, int z);
 	virtual void playerWillDestroy(Level *level, int x, int y, int z, int data, shared_ptr<Player> player);

@@ -10,6 +10,7 @@
 #include "LuckyBlockSpawnFeature.h"
 #include "AbandonedTentFeature.h"
 #include "MiniStructureFeatures.h"
+#include "AmethystGeodeFeature.h"
 
 BiomeDecorator::BiomeDecorator(Biome *biome)
 {
@@ -55,6 +56,7 @@ void BiomeDecorator::_init()
     coalOreFeature = new OreFeature(Tile::coal_ore_Id, 16);
     ironOreFeature = new OreFeature(Tile::iron_ore_Id, 8);
     goldOreFeature = new OreFeature(Tile::gold_ore_Id, 8);
+    copperOreFeature = new OreFeature(Tile::copper_ore_Id, 10);
     redStoneOreFeature = new OreFeature(Tile::redstone_ore_Id, 7);
     diamondOreFeature = new OreFeature(Tile::diamond_ore_Id, 7);
     lapisOreFeature = new OreFeature(Tile::lapis_ore_Id, 6);
@@ -96,6 +98,7 @@ void BiomeDecorator::_init()
     rockPileFeature = new RockPileFeature();
     hunterPostFeature = new HunterPostFeature();
     miniCaveFeature = new MiniCaveFeature();
+    amethystGeodeFeature = new AmethystGeodeFeature();
 
     doublePlantCount = 0;
     waterlilyCount = 0;
@@ -121,6 +124,10 @@ void BiomeDecorator::decorate()
 {
     PIXBeginNamedEvent(0,"Decorate ores");
     decorateOres();
+    // neoLegacy - Amethyst Geodes (2026-11-26): place() takes the chunk origin
+    // (xo, zo) and offsets to a random in-chunk centre itself. Do NOT pre-offset
+    // here like the other features do — that would double-offset the geode.
+    amethystGeodeFeature->place(level, random, xo, 0, zo);
     PIXEndNamedEvent();
 
     PIXBeginNamedEvent(0,"Decorate sand/clay/gravel");
@@ -417,6 +424,7 @@ void BiomeDecorator::decorateOres()
     decorateDepthSpan(8, redStoneOreFeature, 0, Level::genDepth / 8);
     decorateDepthSpan(1, diamondOreFeature, 0, Level::genDepth / 8);
     decorateDepthAverage(1, lapisOreFeature, Level::genDepth / 8, Level::genDepth / 8);
+    decorateDepthAverage(10, copperOreFeature, 48, 32);
 
     decorateDepthSpan(10, graniteOreFeature, 0, 80);
     decorateDepthSpan(10, dioriteOreFeature, 0, 80);

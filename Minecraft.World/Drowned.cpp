@@ -81,6 +81,10 @@ bool Drowned::canSpawn()
 	int xt = Mth::floor(x);
 	int yt = Mth::floor(bb->y0);
 	int zt = Mth::floor(z);
+	// neoLegacy - like zombies, no spawning in direct sunlight: refuse a
+	// daytime spawn when the spawn position can see the sky. Water does not
+	// block sky visibility, so this also rejects open-water daytime spawns.
+	if (level->isDay() && level->canSeeSky(xt, yt, zt)) return false;
 	for (int dx = -4; dx <= 4; dx++)
 		for (int dz = -4; dz <= 4; dz++)
 			for (int dy = -2; dy <= 1; dy++)
@@ -105,6 +109,24 @@ bool Drowned::isSunSensitive()
 int Drowned::decreaseAirSupply(int currentSupply)
 {
 	return currentSupply;		// breathes underwater
+}
+
+void Drowned::dropDeathLoot(bool wasKilledByPlayer, int playerBonusLevel)
+{
+	Mob::dropDeathLoot(wasKilledByPlayer, playerBonusLevel);
+	// neoLegacy - Copper Age (audit fix). Java: drowned drop a copper
+	// ingot 11% of the time (+2% per Looting level, up to 17%) — but
+	// only when killed by a player (or a tamed wolf, which this tree
+	// does not count — same as the base rare-drop path).
+	if (wasKilledByPlayer)
+	{
+		int chance = 11 + 2 * playerBonusLevel;
+		if (chance > 17) chance = 17;
+		if (random->nextFloat() * 100.0f < chance)
+		{
+			spawnAtLocation(Item::copper_ingot_Id, 1);
+		}
+	}
 }
 
 void Drowned::dropRareDeathLoot(int rareLootLevel)
