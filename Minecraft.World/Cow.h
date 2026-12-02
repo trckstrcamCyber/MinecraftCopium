@@ -6,6 +6,8 @@ using namespace std;
 
 class Player;
 class Level;
+class DamageSource;
+class CompoundTag;
 
 class Cow : public Animal
 {
@@ -16,8 +18,14 @@ public:
 public:
 	Cow(Level *level);
 	virtual bool useNewAi();
+	virtual bool hurt(DamageSource *source, float dmg);
+	bool isAngry();
+	void becomeAngry(shared_ptr<LivingEntity> attacker = nullptr);
 
 protected:
+	static const int DATA_ANGRY = 14;
+	bool angryAiInstalled;
+	virtual void defineSynchedData();
 	virtual void registerAttributes();
 	virtual int getAmbientSound();
 	virtual int getHurtSound();
@@ -30,4 +38,6 @@ protected:
 public:
 	virtual bool mobInteract(shared_ptr<Player> player);
 	virtual shared_ptr<AgableMob> getBreedOffspring(shared_ptr<AgableMob> target);
+	virtual void addAdditonalSaveData(CompoundTag *tag);
+	virtual void readAdditionalSaveData(CompoundTag *tag);
 };
