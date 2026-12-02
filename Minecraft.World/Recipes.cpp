@@ -127,7 +127,7 @@ void Recipes::_compileRecipes()
 
 	// neoLegacy - Bone Torch: bone above a stick, available at a normal workbench.
 	addShapedRecipy(new ItemInstance(Tile::boneTorch, 4), //
-		L"ssctg",
+		L"sscicig",
 		L"B", //
 		L"S", //
 		L'B', Item::bone, L'S', Item::stick,
@@ -184,35 +184,35 @@ void Recipes::_compileRecipes()
 
     // neoLegacy - Tiered throwable tridents are forged only at the Complex Table.
     addShapedRecipy(new ItemInstance(Item::trident, 1), //
-        L"ssscicicig",
+        L"ssscicig",
         L"I I", //
         L" I ", //
         L" S ", //
         L'I', Item::iron_ingot, L'S', Item::stick,
         L'T');
     addShapedRecipy(new ItemInstance(Item::copper_trident, 1), //
-        L"ssscicicig",
+        L"ssscicig",
         L"CCC", //
         L" T ", //
         L" C ", //
         L'C', Item::copper_ingot, L'T', Item::trident,
         L'T');
     addShapedRecipy(new ItemInstance(Item::rose_gold_trident, 1), //
-        L"ssscicicig",
+        L"ssscicig",
         L"RRR", //
         L" T ", //
         L" R ", //
         L'R', Item::rose_gold_ingot, L'T', Item::copper_trident,
         L'T');
     addShapedRecipy(new ItemInstance(Item::diamond_trident, 1), //
-        L"ssscicicig",
+        L"ssscicig",
         L"DDD", //
         L" T ", //
         L" D ", //
         L'D', Item::diamond, L'T', Item::rose_gold_trident,
         L'T');
     addShapedRecipy(new ItemInstance(Item::netherite_trident, 1), //
-        L"ssscicicig",
+        L"ssscicig",
         L" N ", //
         L" T ", //
         L" N ", //
@@ -221,7 +221,7 @@ void Recipes::_compileRecipes()
 
     // neoLegacy - Super Gel: two Slime Blocks and two Jelly Blocks in a 2x2.
     addShapedRecipy(new ItemInstance(Tile::superGelBlock, 1), //
-        L"ssscicicig",
+        L"ssctctg",
         L"SJ", //
         L"JS", //
         L'S', Tile::slimeBlock, L'J', Tile::jellyBlock,
