@@ -54,6 +54,25 @@ void ArrowRenderer::render(shared_ptr<Entity> _arrow, double x, double y, double
 
     glTranslatef(-4, 0, 0);
 
+    // neoLegacy - draw a simple three-pronged trident for Arrow-backed projectiles.
+    if (arrow->isTrident())
+    {
+        glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LINE_BIT);
+        glDisable(GL_TEXTURE_2D);
+        glColor3f(0.78f, 0.82f, 0.88f);
+        glLineWidth(2.2f);
+        glBegin(GL_LINES);
+        glVertex3f(-9.0f, 0.0f, 0.0f); glVertex3f(5.0f, 0.0f, 0.0f);
+        glVertex3f(5.0f, 0.0f, 0.0f); glVertex3f(9.0f, 0.0f, 0.0f);
+        glVertex3f(5.0f, 0.0f, 0.0f); glVertex3f(8.0f, 3.5f, 0.0f);
+        glVertex3f(5.0f, 0.0f, 0.0f); glVertex3f(8.0f, -3.5f, 0.0f);
+        glEnd();
+        glPopAttrib();
+        glDisable(GL_RESCALE_NORMAL);
+        glPopMatrix();
+        return;
+    }
+
 //    glNormal3f(ss, 0, 0);		// 4J - changed to use tesselator
     t->begin();
 	t->normal(1,0,0);
