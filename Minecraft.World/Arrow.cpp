@@ -364,7 +364,7 @@ void Arrow::tick()
 
 					if (!level->isClientSide)
 					{
-						mob->setArrowCount(mob->getArrowCount() + 1);
+						if (!isTrident()) mob->setArrowCount(mob->getArrowCount() + 1);
 						applyArrowEffects(mob);
 					}
 					if (knockback > 0)
