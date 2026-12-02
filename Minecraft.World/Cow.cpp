@@ -3,6 +3,7 @@
 #include "net.minecraft.world.entity.ai.attributes.h"
 #include "net.minecraft.world.entity.ai.navigation.h"
 #include "net.minecraft.world.entity.ai.goal.h"
+#include "NearestAttackableTargetGoal.h"
 #include "net.minecraft.world.level.tile.h"
 #include "net.minecraft.world.phys.h"
 #include "net.minecraft.world.level.h"
@@ -57,6 +58,7 @@ void Cow::becomeAngry(shared_ptr<LivingEntity> attacker)
 	if (!angryAiInstalled)
 	{
 		goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.25f, true));
+		targetSelector.addGoal(1, new NearestAttackableTargetGoal(this, typeid(Player), 0, true));
 		angryAiInstalled = true;
 	}
 	getAttribute(SharedMonsterAttributes::MAX_HEALTH)->setBaseValue(24.0f);
