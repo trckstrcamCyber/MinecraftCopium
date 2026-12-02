@@ -3,6 +3,16 @@
 #include "../Minecraft.World/net.minecraft.world.entity.projectile.h"
 #include "../Minecraft.World/Mth.h"
 
+// NOTE (Dec 2 correction): do NOT define GL_LINES locally here. It already
+// arrives via stdafx.h -> Windows64/4JLibs/inc/4J_Render.h, where it is a
+// const int equal to C4JRender::PRIMITIVE_TYPE_LINE_LIST (= 4). Two traps:
+// (1) #ifndef GL_LINES cannot see a const int, so a guarded #define would
+// always fire and hijack the name; (2) real-GL GL_LINES == 0x0001 would be
+// TRIANGLE_STRIP (1) in this codebase's ePrimitiveType, not LINE_LIST (4),
+// and Tesselator::end() passes the mode straight to DrawVertices — the
+// trident would compile but render as a triangle strip, not lines.
+// LevelRenderer.cpp:2469 and Gui.cpp:2225,2289 already use GL_LINES bare
+// in this same build, so it resolves in this TU too.
 ResourceLocation ArrowRenderer::ARROW_LOCATION = ResourceLocation(TN_ITEM_ARROWS);
 ResourceLocation ArrowRenderer::SPECTRAL_ARROW_LOCATION = ResourceLocation(TN_ITEM_SPECTRAL_ARROW);
 ResourceLocation ArrowRenderer::TIPPED_ARROW_LOCATION = ResourceLocation(TN_ITEM_TIPPED_ARROW);
@@ -55,19 +65,17 @@ void ArrowRenderer::render(shared_ptr<Entity> _arrow, double x, double y, double
     glTranslatef(-4, 0, 0);
 
     // neoLegacy - draw a simple three-pronged trident for Arrow-backed projectiles.
+    // (Tesselator, not immediate-mode GL — this codebase renders via D3D11 and
+    // stubs.h has no glBegin/glEnd/glVertex3f/glPushAttrib/glPopAttrib.)
     if (arrow->isTrident())
     {
-        glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_LINE_BIT);
-        glDisable(GL_TEXTURE_2D);
-        glColor3f(0.78f, 0.82f, 0.88f);
-        glLineWidth(2.2f);
-        glBegin(GL_LINES);
-        glVertex3f(-9.0f, 0.0f, 0.0f); glVertex3f(5.0f, 0.0f, 0.0f);
-        glVertex3f(5.0f, 0.0f, 0.0f); glVertex3f(9.0f, 0.0f, 0.0f);
-        glVertex3f(5.0f, 0.0f, 0.0f); glVertex3f(8.0f, 3.5f, 0.0f);
-        glVertex3f(5.0f, 0.0f, 0.0f); glVertex3f(8.0f, -3.5f, 0.0f);
-        glEnd();
-        glPopAttrib();
+        t->begin(GL_LINES);
+        t->color(0.78f, 0.82f, 0.88f);
+        t->vertex(-9.0f, 0.0f, 0.0f); t->vertex(5.0f, 0.0f, 0.0f);
+        t->vertex(5.0f, 0.0f, 0.0f); t->vertex(9.0f, 0.0f, 0.0f);
+        t->vertex(5.0f, 0.0f, 0.0f); t->vertex(8.0f, 3.5f, 0.0f);
+        t->vertex(5.0f, 0.0f, 0.0f); t->vertex(8.0f, -3.5f, 0.0f);
+        t->end();
         glDisable(GL_RESCALE_NORMAL);
         glPopMatrix();
         return;
