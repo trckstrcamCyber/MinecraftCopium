@@ -57,7 +57,7 @@ void Cow::becomeAngry(shared_ptr<LivingEntity> attacker)
 	entityData->set(DATA_ANGRY, true);
 	if (!angryAiInstalled)
 	{
-		goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.25f, true));
+		goalSelector.addGoal(0, new MeleeAttackGoal(this, 1.25f, true));
 		targetSelector.addGoal(1, new NearestAttackableTargetGoal(this, typeid(Player), 0, true));
 		angryAiInstalled = true;
 	}
