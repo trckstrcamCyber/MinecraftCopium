@@ -125,12 +125,12 @@ void Recipes::_compileRecipes()
 		L'#', Tile::wood,
 		L'S');
 
-	// neoLegacy - Bone Torch: bone above a stick, available at a normal workbench.
+	// neoLegacy - Bone Torch: coal above a bone, available at a normal workbench.
 	addShapedRecipy(new ItemInstance(Tile::boneTorch, 4), //
 		L"sscicig",
+		L"C", //
 		L"B", //
-		L"S", //
-		L'B', Item::bone, L'S', Item::stick,
+		L'C', Item::coal, L'B', Item::bone,
 		L'S');
 
 
@@ -182,13 +182,22 @@ void Recipes::_compileRecipes()
         L'N', Item::netherite_stick,
         L'T');
 
-    // neoLegacy - Tiered throwable tridents are forged only at the Complex Table.
+    // neoLegacy - Normal Trident: the base trident, forged at the Complex Table
+    // from prismarine shards and platinum chunks. Every tiered trident upgrades from it.
+    addShapedRecipy(new ItemInstance(Item::normal_trident, 1), //
+        L"ssscicig",
+        L" P ", //
+        L"PLP", //
+        L" L ", //
+        L'P', Item::prismarine_shard, L'L', Item::platinum_chunk,
+        L'T');
+    // neoLegacy - Iron Trident: upgrade the normal trident with iron ingots.
     addShapedRecipy(new ItemInstance(Item::trident, 1), //
         L"ssscicig",
-        L"I I", //
+        L"III", //
+        L" T ", //
         L" I ", //
-        L" S ", //
-        L'I', Item::iron_ingot, L'S', Item::stick,
+        L'I', Item::iron_ingot, L'T', Item::normal_trident,
         L'T');
     addShapedRecipy(new ItemInstance(Item::copper_trident, 1), //
         L"ssscicig",
@@ -211,21 +220,18 @@ void Recipes::_compileRecipes()
         L" D ", //
         L'D', Item::diamond, L'T', Item::rose_gold_trident,
         L'T');
-    addShapedRecipy(new ItemInstance(Item::netherite_trident, 1), //
-        L"ssscicig",
-        L" N ", //
-        L" T ", //
-        L" N ", //
-        L'N', Item::netherite_ingot, L'T', Item::diamond_trident,
-        L'T');
+    // neoLegacy - Netherite Trident: NOT a Complex Table recipe. Like the other
+    // netherite tools it is forged in the Grindstone from the diamond trident
+    // plus a netherite ingot (see GrindstoneMenu::getNetheriteUpgradeItem).
 
     // neoLegacy - Super Gel: two Slime Blocks and two Jelly Blocks in a 2x2.
+    // Group M (Mechanism / machines tab), not Tool.
     addShapedRecipy(new ItemInstance(Tile::superGelBlock, 1), //
         L"ssctctg",
         L"SJ", //
         L"JS", //
         L'S', Tile::slimeBlock, L'J', Tile::jellyBlock,
-        L'T');
+        L'M');
 
 
 	addShapedRecipy(new ItemInstance(Tile::enchantTable, 1), //

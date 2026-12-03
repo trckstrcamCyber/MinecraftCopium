@@ -155,7 +155,9 @@ public:
 		eBaseItemType_bowl,
 		eBaseItemType_boat,	// neoLegacy - all boats share one crafting slot (scroll vertically between the wood types)
 		eBaseItemType_sign,	// neoLegacy - same for signs
-		eBaseItemType_bed	// neoLegacy - Fancy Beds: the 16 colored bed recipes + straw share one crafting slot (scroll vertically between them)
+		eBaseItemType_bed,	// neoLegacy - Fancy Beds: the 16 colored bed recipes + straw share one crafting slot (scroll vertically between them)
+		eBaseItemType_trident,	// neoLegacy - tiered tridents get their own Complex Table subsection
+		eBaseItemType_bullet	// neoLegacy - bullets (9mm / 5.56) get their own Complex Table subsection
 	}
 	eBaseItemType;
 
@@ -268,6 +270,7 @@ public:
 	static Item *flintlock_gold;
 	static Item *enchantment_encyclopedia;	// neoLegacy - Enchantment Encyclopedia (reads like a signed book)
 	static Item *mace;				// neoLegacy - Mace (MaceItem)
+	static Item *normal_trident;	// neoLegacy - base trident (prismarine + platinum)
 	static Item *trident;
 	static Item *copper_trident;
 	static Item *rose_gold_trident;
@@ -612,6 +615,7 @@ public:
 	static const int rose_gold_trident_Id	= 639;
 	static const int diamond_trident_Id		= 640;
 	static const int netherite_trident_Id	= 641;
+	static const int normal_trident_Id		= 642;	// neoLegacy - base trident
 	static const int cmonster_sword_Id		= 457;	// neoLegacy - CMonster sword
 	static const int mac10_Id				= 465;	// neoLegacy - reserved custom item ID
 	static const int bullet_9mm_Id			= 466;	// neoLegacy - reserved custom item ID

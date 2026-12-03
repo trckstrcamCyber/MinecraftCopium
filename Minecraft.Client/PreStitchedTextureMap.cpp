@@ -775,6 +775,10 @@ void PreStitchedTextureMap::loadUVs()
 		// neoLegacy - Tiered tridents (items.png row 31, cols 1-2 were free).
 		ADD_ICON(31, 1, L"rose_gold_trident");
 		ADD_ICON(31, 2, L"trident");
+		ADD_ICON(24, 5, L"iron_trident");
+		ADD_ICON(24, 6, L"copper_trident");
+		ADD_ICON(24, 7, L"diamond_trident");
+		ADD_ICON(24, 8, L"netherite_trident");
 		// neoLegacy - Netherite tier (2026-11-26): items.png row 27, cols 0-12 (row 27 was entirely free).
 		ADD_ICON(27, 0, L"netherite_scrap");
 		ADD_ICON(27, 1, L"netherite_ingot");

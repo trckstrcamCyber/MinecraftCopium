@@ -105,6 +105,7 @@ Item *Item::cmonster_sword = nullptr;	// neoLegacy - CMonster sword
 Item *Item::cursed_hilt = nullptr;
 Item *Item::mac10 = nullptr;
 Item *Item::mace = nullptr;		// neoLegacy - Mace
+Item *Item::normal_trident = nullptr;	// neoLegacy - base trident
 Item *Item::trident = nullptr;
 Item *Item::copper_trident = nullptr;
 Item *Item::rose_gold_trident = nullptr;
@@ -476,12 +477,14 @@ void Item::staticCtor()
 		->setMaxStackSize(1)->setMaxDamage(650);
 	Item::bullet_9mm = (new Item(bullet_9mm_Id - 256))
 		->setIconName(L"9mm_bullet")->setDescriptionId(IDS_ITEM_9MM_BULLET)->setUseDescriptionId(IDS_DESC_9MM_BULLET)
+		->setBaseItemTypeAndMaterial(eBaseItemType_bullet, eMaterial_iron)
 		->setMaxStackSize(64);
 	Item::m16 = (new Mac10Item(m16_Id - 256, GUN_M16))
 		->setIconName(L"m16")->setDescriptionId(IDS_ITEM_M16)->setUseDescriptionId(IDS_DESC_M16)
 		->setMaxStackSize(1)->setMaxDamage(800);
 	Item::bullet_556 = (new Item(bullet_556_Id - 256))
 		->setIconName(L"556_bullet")->setDescriptionId(IDS_ITEM_556_BULLET)->setUseDescriptionId(IDS_DESC_556_BULLET)
+		->setBaseItemTypeAndMaterial(eBaseItemType_bullet, eMaterial_iron)
 		->setMaxStackSize(64);
 	Item::flintlock_copper = (new Mac10Item(flintlock_copper_Id - 256, GUN_FLINTLOCK_COPPER))
 		->setIconName(L"flintlock_copper")->setDescriptionId(IDS_ITEM_FLINTLOCK_COPPER)->setUseDescriptionId(IDS_DESC_FLINTLOCK_COPPER)
@@ -505,23 +508,28 @@ void Item::staticCtor()
 		->setIconName(L"mace")->setDescriptionId(IDS_ITEM_MACE)->setUseDescriptionId(IDS_DESC_MACE);
 
 	// neoLegacy - tiered throwable tridents. Base and rose gold have dedicated
-	// sprites in the item atlas (row 31, cols 2 and 1); copper, diamond and
-	// netherite still reuse the mace art until their sprites are added.
+	// neoLegacy - Trident icons live in the item atlas: the base trident at
+	// row 31 col 2, rose gold at row 31 col 1, and the iron / copper /
+	// diamond / netherite sprites at row 24 cols 5-8 (TieredTridents art).
+	// All six use eBaseItemType_trident so they form their own Complex Table subsection.
+	Item::normal_trident = (new TridentItem(normal_trident_Id, _Tier::IRON, 7.0f))
+		->setBaseItemTypeAndMaterial(eBaseItemType_trident, eMaterial_iron)
+		->setIconName(L"trident")->setDescriptionId(IDS_ITEM_NORMAL_TRIDENT)->setUseDescriptionId(IDS_DESC_NORMAL_TRIDENT);
 	Item::trident = (new TridentItem(trident_Id, _Tier::IRON, 8.0f))
-		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_iron)
-		->setIconName(L"trident")->setDescriptionId(IDS_ITEM_TRIDENT)->setUseDescriptionId(IDS_DESC_TRIDENT);
+		->setBaseItemTypeAndMaterial(eBaseItemType_trident, eMaterial_iron)
+		->setIconName(L"iron_trident")->setDescriptionId(IDS_ITEM_TRIDENT)->setUseDescriptionId(IDS_DESC_TRIDENT);
 	Item::copper_trident = (new TridentItem(copper_trident_Id, _Tier::COPPER, 7.0f))
-		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_copper)
-		->setIconName(L"mace")->setDescriptionId(IDS_ITEM_COPPER_TRIDENT)->setUseDescriptionId(IDS_DESC_COPPER_TRIDENT);
+		->setBaseItemTypeAndMaterial(eBaseItemType_trident, eMaterial_copper)
+		->setIconName(L"copper_trident")->setDescriptionId(IDS_ITEM_COPPER_TRIDENT)->setUseDescriptionId(IDS_DESC_COPPER_TRIDENT);
 	Item::rose_gold_trident = (new TridentItem(rose_gold_trident_Id, _Tier::ROSE_GOLD, 8.5f))
-		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_rose_gold)
+		->setBaseItemTypeAndMaterial(eBaseItemType_trident, eMaterial_rose_gold)
 		->setIconName(L"rose_gold_trident")->setDescriptionId(IDS_ITEM_ROSE_GOLD_TRIDENT)->setUseDescriptionId(IDS_DESC_ROSE_GOLD_TRIDENT);
 	Item::diamond_trident = (new TridentItem(diamond_trident_Id, _Tier::DIAMOND, 9.5f))
-		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_diamond)
-		->setIconName(L"mace")->setDescriptionId(IDS_ITEM_DIAMOND_TRIDENT)->setUseDescriptionId(IDS_DESC_DIAMOND_TRIDENT);
+		->setBaseItemTypeAndMaterial(eBaseItemType_trident, eMaterial_diamond)
+		->setIconName(L"diamond_trident")->setDescriptionId(IDS_ITEM_DIAMOND_TRIDENT)->setUseDescriptionId(IDS_DESC_DIAMOND_TRIDENT);
 	Item::netherite_trident = (new TridentItem(netherite_trident_Id, _Tier::NETHERITE, 10.5f))
-		->setBaseItemTypeAndMaterial(eBaseItemType_sword, eMaterial_netherite)
-		->setIconName(L"mace")->setDescriptionId(IDS_ITEM_NETHERITE_TRIDENT)->setUseDescriptionId(IDS_DESC_NETHERITE_TRIDENT);
+		->setBaseItemTypeAndMaterial(eBaseItemType_trident, eMaterial_netherite)
+		->setIconName(L"netherite_trident")->setDescriptionId(IDS_ITEM_NETHERITE_TRIDENT)->setUseDescriptionId(IDS_DESC_NETHERITE_TRIDENT);
 
 	// neoLegacy - Jelly Ball: sticky snack dropped by the Jelly Slime. Fills you up like a cookie (2 hunger, poor saturation).
 	// Icon: items.png row 31, col 12.

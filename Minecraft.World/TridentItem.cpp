@@ -24,13 +24,16 @@ void TridentItem::releaseUsing(shared_ptr<ItemInstance> itemInstance, Level *lev
 	const int drawTicks = getUseDuration(itemInstance) - durationLeft;
 	if (drawTicks < MIN_DRAW_TICKS) return;
 	if (itemInstance->getDamageValue() + 1 >= itemInstance->getMaxDamage()) return;
-	if (level->isClientSide) return;
 
 	float power = drawTicks / 20.0f;
 	power = ((power * power) + power * 2.0f) / 3.0f;
 	if (power < 0.1f) return;
 	if (power > 1.0f) power = 1.0f;
 
+	// neoLegacy - throw fix (2026-12-02): match BowItem. The old code returned
+	// early on level->isClientSide, which made the throw silently do nothing.
+	// Only the entity spawn (and the hand-slot clear) are server-side now;
+	// the sound and the durability hit happen on both sides, like the bow.
 	itemInstance->hurtAndBreak(1, player);
 	shared_ptr<Arrow> projectile = std::make_shared<Arrow>(level, player, power * 2.0f);
 	projectile->setTridentItem(tridentItemId, itemInstance->getDamageValue());
@@ -40,8 +43,11 @@ void TridentItem::releaseUsing(shared_ptr<ItemInstance> itemInstance, Level *lev
 	projectile->pickup = player->abilities.instabuild
 		? Arrow::PICKUP_CREATIVE_ONLY : Arrow::PICKUP_ALLOWED;
 
-	level->addEntity(projectile);
 	level->playSound(player->x, player->y, player->z, eSoundType_ITEM_TRIDENT_THROW, 1.0f, 1.0f);
-	if (!player->abilities.instabuild)
-		player->inventory->setItem(player->inventory->selected, nullptr);
+	if (!level->isClientSide)
+	{
+		level->addEntity(projectile);
+		if (!player->abilities.instabuild)
+			player->inventory->setItem(player->inventory->selected, nullptr);
+	}
 }
