@@ -1522,6 +1522,11 @@ void PreStitchedTextureMap::loadUVs()
 		ADD_ICON(36, 10, L"acacia_shelf_back")
 		ADD_ICON(36, 11, L"dark_oak_shelf_back")
 		ADD_ICON(36, 12, L"bamboo_shelf_back")
+		// neoLegacy - Bone Torch + Super Gel Block textures (2026-12-02).
+		// Bone torch art from the mob_additions jar (block texture);
+		// Super Gel art from "Super Gel Block.png" in the Additions folder.
+		ADD_ICON(36, 13, L"bone_torch")
+		ADD_ICON(36, 14, L"super_gel_block")
 		// Row 37 (cols 0-6): powered shelf fronts (per wood) — Java 1.21.9
 		// powered mode (Phase 7). Same 16x16 layout as the front icons
 		// (row 35, cols 5-11); the divider bars are recolored redstone-red.

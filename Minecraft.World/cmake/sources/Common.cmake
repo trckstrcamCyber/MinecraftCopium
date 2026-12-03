@@ -2271,6 +2271,8 @@ set(_MINECRAFT_WORLD_COMMON_NET_MINECRAFT_WORLD_LEVEL_TILE
   "${CMAKE_CURRENT_SOURCE_DIR}/HellfireTrophyTile.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/SlimeTile.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/SlimeTile.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/SuperGelTile.cpp"	# neoLegacy - Super Gel Block (super bounce, 2026-12-02)
+  "${CMAKE_CURRENT_SOURCE_DIR}/SuperGelTile.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/SmoothStoneBrickTile.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/SmoothStoneBrickTile.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/SnowTile.cpp"

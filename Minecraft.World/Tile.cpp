@@ -54,6 +54,7 @@
 #include "CalciteWallTile.h"
 #include "ComplexTableTile.h"	// neoLegacy - Complex Table
 #include "JellyBlockTile.h"	// neoLegacy - Jelly Block
+#include "SuperGelTile.h"	// neoLegacy - Super Gel Block (super bounce, 2026-12-02)
 #include "BlackStoneWallTile.h"
 #include "Facing.h"
 
@@ -674,7 +675,7 @@ void Tile::staticCtor()
 	Tile::boneTorch = (new TorchTile(bone_torch_Id))
 		->setBaseItemTypeAndMaterial(Item::eBaseItemType_torch, Item::eMaterial_wood)
 		->setDestroyTime(0.0f)->setLightEmission(15 / 16.0f)->setSoundType(Tile::SOUND_WOOD)
-		->setIconName(L"torch_on")->setDescriptionId(IDS_TILE_BONE_TORCH)
+		->setIconName(L"bone_torch")->setDescriptionId(IDS_TILE_BONE_TORCH)
 		->setUseDescriptionId(IDS_DESC_BONE_TORCH)->disableMipmap();
 
 	Tile::fire = static_cast<FireTile *>(((new FireTile(51))->setDestroyTime(0.0f)->setLightEmission(1.0f)->setSoundType(Tile::SOUND_WOOD))->setIconName(L"fire")->setDescriptionId(IDS_TILE_FIRE)->setNotCollectStatistics()->setUseDescriptionId(-1));
@@ -1029,11 +1030,12 @@ void Tile::staticCtor()
         ->setDescriptionId(IDS_TILE_JELLY_BLOCK)
         ->setUseDescriptionId(IDS_DESC_JELLY_BLOCK);
 
-    // neoLegacy - Super Gel inherits SlimeTile's bounce response and reuses Jelly Block art.
-    Tile::superGelBlock = (new SlimeTile(super_gel_block_Id))
+    // neoLegacy - Super Gel is a SuperGelTile (a SlimeTile that bounces 1.5x
+    // harder) with its own texture from the Additions folder.
+    Tile::superGelBlock = (new SuperGelTile(super_gel_block_Id))
         ->setBaseItemTypeAndMaterial(Item::eBaseItemType_block, Item::eMaterial_slime)
         ->setSoundType(Tile::SOUND_SLIME)
-        ->setIconName(L"jelly_block")
+        ->setIconName(L"super_gel_block")
         ->setDescriptionId(IDS_TILE_SUPER_GEL_BLOCK)
         ->setUseDescriptionId(IDS_DESC_SUPER_GEL_BLOCK);
 
