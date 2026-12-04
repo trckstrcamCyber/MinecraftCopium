@@ -9,6 +9,8 @@
 //     breathes underwater,
 //   * drops rotten flesh, a copper ingot (11%, +2% per Looting level, Java),
 //     and, rarely, a gold ingot,
+//   * ~6.25% spawn holding the normal trident and throw it at a target at
+//     range (the trident is consumed on the throw and can be picked up).
 //   * drawn with a second "outer layer" skin (DrownedRenderer).
 class Drowned : public Zombie
 {
@@ -18,6 +20,7 @@ public:
 
 private:
 	int waterSearchCooldown;
+	int tridentThrowCooldown;
 
 public:
 	Drowned(Level *level);
@@ -26,6 +29,7 @@ public:
 	virtual bool canSpawn();
 
 protected:
+	virtual void populateDefaultEquipmentSlots();
 	virtual int getAmbientSound();
 	virtual int getHurtSound();
 	virtual int getDeathSound();
