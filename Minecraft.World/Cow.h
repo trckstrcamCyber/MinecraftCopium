@@ -14,9 +14,6 @@ class Cow : public Animal
 public:
 	eINSTANCEOF GetType() { return eTYPE_COW; }
 	static Entity *create(Level *level) { return new Cow(level); }
-	// Spawn-egg factory for the Angry Cow (EntityIO id 139): a cow that is
-	// secretly angry from birth, so it turns hostile the first time it is hit.
-	static Entity *createAngry(Level *level);
 
 public:
 	Cow(Level *level);
@@ -24,6 +21,7 @@ public:
 	virtual bool hurt(DamageSource *source, float dmg);
 	bool isAngry();
 	void becomeAngry(shared_ptr<LivingEntity> attacker = nullptr);
+	virtual bool doHurtTarget(shared_ptr<Entity> target);
 
 protected:
 	static const int DATA_ANGRY = 14;

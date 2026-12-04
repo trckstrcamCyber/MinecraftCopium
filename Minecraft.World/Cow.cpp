@@ -45,16 +45,6 @@ Cow::Cow(Level *level) : Animal( level )
 	goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 }
 
-// Spawn-egg factory for the Angry Cow (EntityIO id 139): a cow that is
-// secretly angry from birth, so it turns hostile the first time it is hit.
-// (createAngry is a Cow member, so it can set the protected flag.)
-Entity *Cow::createAngry(Level *level)
-{
-	Cow *cow = new Cow(level);
-	cow->secretlyAngry = true;
-	return cow;
-}
-
 void Cow::defineSynchedData()
 {
 	Animal::defineSynchedData();
@@ -81,6 +71,25 @@ void Cow::becomeAngry(shared_ptr<LivingEntity> attacker)
 	getAttributes()->registerAttribute(SharedMonsterAttributes::ATTACK_DAMAGE)->setBaseValue(6.0f);
 	setHealth(min(getHealth() + 6.0f, getMaxHealth()));
 	if (attacker != nullptr) setTarget(attacker);
+}
+
+// neoLegacy - Angry Cow fix (Dec 4): the base LivingEntity::doHurtTarget
+// deals NO damage (it only sets the last-hurt mob and returns false); only
+// Monster overrides it. A cow is an Animal, so the angry cow walked up to
+// its target and never hurt it. This mirrors Monster::doHurtTarget (damage
+// from the ATTACK_DAMAGE attribute, set to 6.0 in becomeAngry) without the
+// enchantment bonuses, which a cow never has. The DamageSource is deleted
+// after the hit (see the Sorcerer leak-fix note in Monster.cpp).
+bool Cow::doHurtTarget(shared_ptr<Entity> target)
+{
+	float dmg = 6.0f;
+	auto *attackDmg = getAttribute(SharedMonsterAttributes::ATTACK_DAMAGE);
+	if (attackDmg != nullptr) dmg = static_cast<float>(attackDmg->getValue());
+
+	DamageSource *ds = DamageSource::mobAttack(dynamic_pointer_cast<LivingEntity>(shared_from_this()));
+	bool wasHurt = target->hurt(ds, dmg);
+	delete ds;
+	return wasHurt;
 }
 
 bool Cow::hurt(DamageSource *source, float dmg)
