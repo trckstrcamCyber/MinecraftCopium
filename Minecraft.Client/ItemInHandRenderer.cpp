@@ -884,6 +884,28 @@ void ItemInHandRenderer::render(float a)
                 glRotatef(50, 0, 1, 0);
                 glRotatef(45 + 290, 0, 0, 1);
             }
+			else if (anim == UseAnim_trident)
+			{
+				// neoLegacy - Java's TRIDENT use animation, adapted to the flat item sprite: as the throw charges the trident is
+				// raised and drawn back toward the camera, with the small settle wobble Java adds once the pull passes 0.1.
+				// VERIFY: tuned from the Java numbers (translate z 0.2, scale z 1.2 at full pull) without seeing it in game -
+				// adjust the three TRIDENT_HOLD_* constants to taste.
+				const float TRIDENT_HOLD_FULL_PULL_TICKS = 10.0f;	// TridentItem::MIN_DRAW_TICKS: the throw is armed after 10 ticks
+				const float TRIDENT_HOLD_LIFT = 0.25f;				// how far it rises at full pull
+				const float TRIDENT_HOLD_TILT = -20.0f;				// extra tilt back (degrees) at full pull
+				float timeHeld = (item->getUseDuration() - (player->getUseItemDuration() - a + 1));
+				float pull = timeHeld / TRIDENT_HOLD_FULL_PULL_TICKS;
+				if (pull > 1.0f) pull = 1.0f;
+				if (pull < 0.0f) pull = 0.0f;
+				if (pull > 0.1f)
+				{
+					float settle = Mth::sin((timeHeld - 0.1f) * 1.3f) * (pull - 0.1f);
+					glTranslatef(0, settle * 0.004f * 10.0f, 0);	// Java: translate(0, f * 0.004, 0), scaled for this renderer's units
+				}
+				glTranslatef(0, pull * TRIDENT_HOLD_LIFT, pull * 0.2f);
+				glRotatef(pull * TRIDENT_HOLD_TILT, 0, 0, 1);
+				glScalef(1, 1, 1.0f + pull * 0.2f);
+			}
         }
 
 

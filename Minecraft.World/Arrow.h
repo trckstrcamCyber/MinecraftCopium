@@ -57,6 +57,11 @@ private:
 	int lootingLevel;				// Looting of the crossbow that shot it; -1 = not set, so the shooter's held item decides as for any arrow
 	vector<int> piercedEntities;	// ids of the mobs a piercing arrow has already hit
 
+	// neoLegacy - tridents (Arrow-backed). Server side only.
+	bool tridentDealtDamage;		// like Java's ThrownTrident.dealtDamage: it hit something, bounced off, and cannot hit anything else
+	int tridentSlot;				// inventory slot it was thrown from, -1 = unknown
+	shared_ptr<ItemInstance> thrownItem;	// the thrown stack (enchantments, name, damage), null = rebuild from the item id + damage
+
 private:
 	int life;
 	int flightTime;
@@ -108,6 +113,11 @@ public:
 	static bool isArrowItem(int itemId);
 	void setCustomEffect(int effectId, int duration, int amplifier);
 	void setTridentItem(int itemId, int damage);
+	// neoLegacy - Better Tridents: the slot a thrown trident came from (-1 = unknown) and a copy of the thrown stack, so the
+	// trident comes back with its enchantments / name / durability and returns to the slot it left. Server side only, nothing is synched.
+	void setTridentSlot(int slot) { tridentSlot = slot; }
+	int getTridentSlot() { return tridentSlot; }
+	void setThrownItem(shared_ptr<ItemInstance> item) { thrownItem = item; }
 	bool isTrident();
 	int getTridentItemId();
 	int getTridentDamage();

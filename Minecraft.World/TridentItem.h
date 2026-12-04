@@ -15,4 +15,7 @@ public:
 
 	virtual void releaseUsing(shared_ptr<ItemInstance> itemInstance, Level *level, shared_ptr<Player> player, int durationLeft);
 	virtual UseAnim getUseAnimation(shared_ptr<ItemInstance> itemInstance);
+
+	// neoLegacy - Better Tridents: prismarine shards repair a trident in the anvil, on top of the tier's own repair item.
+	virtual bool isValidRepairItem(shared_ptr<ItemInstance> source, shared_ptr<ItemInstance> repairItem);
 };

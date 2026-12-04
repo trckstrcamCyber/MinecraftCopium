@@ -569,6 +569,9 @@ const WCHAR *ConsoleSoundEngine::wchSoundNames[eSoundType_MAX]=
 	L"item.trident.return",		//eSoundType_ITEM_TRIDENT_RETURN,
 	L"item.trident.thunder",		//eSoundType_ITEM_TRIDENT_THUNDER,
 	L"item.trident.ground_impact",	//eSoundType_ITEM_TRIDENT_GROUND_IMPACT,
+
+	// neoLegacy - Super Gel Block (see SoundTypes.h)
+	L"block.super_gel.bounce",	//eSoundType_BLOCK_SUPER_GEL_BOUNCE,
 };
 
 

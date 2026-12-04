@@ -126,12 +126,13 @@ void Recipes::_compileRecipes()
 		L'S');
 
 	// neoLegacy - Bone Torch: coal above a bone, available at a normal workbench.
+	// Group 'T' (Tool tab) like the vanilla torch recipes below - it was 'S' (Structures tab), which put it away from the other torches.
 	addShapedRecipy(new ItemInstance(Tile::boneTorch, 4), //
 		L"sscicig",
 		L"C", //
 		L"B", //
 		L'C', Item::coal, L'B', Item::bone,
-		L'S');
+		L'T');
 
 
 	pToolRecipies->addRecipes(this);
@@ -2425,6 +2426,7 @@ bool Recipes::isComplexOnly(Recipy *r)
 		|| result->id == Tile::iron_chain_Id	// neoLegacy - Iron additions (2026-11-22): Complex-Table-only like the copper chain
 		|| result->id == Tile::iron_lantern_Id	// neoLegacy - Iron additions (2026-11-22): Complex-Table-only like the copper lantern
 		|| result->id == Tile::copper_torch_Id
+		|| result->id == Item::normal_trident_Id	// neoLegacy - the base trident is forged at the Complex Table only (it was missing from this list)
 		|| result->id == Tile::copper_button_Id
 		|| result->id == Tile::lightning_rod_Id
 		// neoLegacy - Copper Age: shelves are Complex-Table-only

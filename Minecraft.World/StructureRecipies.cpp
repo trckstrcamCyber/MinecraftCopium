@@ -570,7 +570,7 @@ for (int i = 0; i < 16; i++)
 		L'N', Item::copper_nugget,
 		L'X', new ItemInstance(Item::coal, 1, CoalItem::CHAR_COAL),
 		L'#', Item::stick,
-		L'S');
+		L'T');	// neoLegacy - group 'T' so it sits in the same tab/slot as the vanilla and bone torches
 
 	r->addShapedRecipy(new ItemInstance(Tile::copperTorch, 4), //
 		L"sssciczcig",
@@ -581,7 +581,7 @@ for (int i = 0; i < 16; i++)
 		L'N', Item::copper_nugget,
 		L'X', new ItemInstance(Item::coal, 1, CoalItem::STONE_COAL),
 		L'#', Item::stick,
-		L'S');
+		L'T');
 
 	// Copper lantern: 8 copper nuggets around a copper torch -> 1 (jar1201).
 	r->addShapedRecipy(new ItemInstance(Tile::copperLantern, 1), //

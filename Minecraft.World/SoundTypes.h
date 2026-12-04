@@ -589,6 +589,9 @@ enum eSOUND_TYPE
 	eSoundType_ITEM_TRIDENT_THUNDER,		// thunder1-2
 	eSoundType_ITEM_TRIDENT_GROUND_IMPACT,	// ground_impact1-4
 
+	// neoLegacy - Super Gel Block (file: Windows64Media/Sound/Minecraft/block/super_gel/bounce.ogg, the jumping castle's bounce.ogg)
+	eSoundType_BLOCK_SUPER_GEL_BOUNCE,
+
 	eSoundType_MAX
 };
 

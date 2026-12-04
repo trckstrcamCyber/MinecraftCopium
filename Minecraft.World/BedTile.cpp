@@ -206,6 +206,25 @@ bool BedTile::use(Level *level, int x, int y, int z, shared_ptr<Player> player, 
 		}
 	}
 
+	// neoLegacy - modern beds: right-clicking a bed in the daytime sets the respawn point without sleeping, like Java Edition.
+	// (x, y, z) is the head piece here, the same position startSleepInBed saves when you wake up. The reach test is the one
+	// Player::startSleepInBed uses. A straw bed never moves the respawn point, so it keeps its old behaviour.
+	if (level->isDay() && !player->isSleeping() && player->isAlive()
+		&& level->dimension->isNaturalDimension()
+		&& BedTileEntity::getVariantAt(level, x, y, z) != BedTileEntity::VARIANT_STRAW
+		&& fabs(player->x - x) <= 3 && fabs(player->y - y) <= 2 && fabs(player->z - z) <= 3)
+	{
+		Pos *current = player->getRespawnPosition();
+		const bool changed = current == nullptr || current->x != x || current->y != y || current->z != z;
+		Pos newSpawn(x, y, z);
+		player->setRespawnPosition(&newSpawn, false);
+		if (changed)
+		{
+			player->sendMessage(L"Respawn point set");
+		}
+		return true;
+	}
+
 	Player::BedSleepingResult result = player->startSleepInBed(x, y, z);
 	if (result == Player::OK)
 	{

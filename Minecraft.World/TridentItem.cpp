@@ -14,7 +14,14 @@ TridentItem::TridentItem(int id, const Tier *tier, float thrownDamage)
 
 UseAnim TridentItem::getUseAnimation(shared_ptr<ItemInstance> itemInstance)
 {
-	return UseAnim_bow;
+	// neoLegacy - was UseAnim_bow (the bow pose); the dedicated trident animation raises the arm like Java does.
+	return UseAnim_trident;
+}
+
+bool TridentItem::isValidRepairItem(shared_ptr<ItemInstance> source, shared_ptr<ItemInstance> repairItem)
+{
+	if (repairItem != nullptr && repairItem->id == Item::prismarine_shard_Id) return true;
+	return WeaponItem::isValidRepairItem(source, repairItem);
 }
 
 void TridentItem::releaseUsing(shared_ptr<ItemInstance> itemInstance, Level *level, shared_ptr<Player> player, int durationLeft)
@@ -37,6 +44,10 @@ void TridentItem::releaseUsing(shared_ptr<ItemInstance> itemInstance, Level *lev
 	itemInstance->hurtAndBreak(1, player);
 	shared_ptr<Arrow> projectile = std::make_shared<Arrow>(level, player, power * 2.0f);
 	projectile->setTridentItem(tridentItemId, itemInstance->getDamageValue());
+	// neoLegacy - Better Tridents: remember the stack (enchantments, name) and the slot it leaves, so the trident
+	// comes back as it was and returns to the same slot when it is picked up again.
+	projectile->setThrownItem(itemInstance->copy());
+	projectile->setTridentSlot(player->inventory->selected);
 	// Arrow's damage is speed * baseDamage; at full charge its speed is 3.0.
 	projectile->setBaseDamage(thrownDamage / 3.0f);
 	projectile->setKnockback(1);

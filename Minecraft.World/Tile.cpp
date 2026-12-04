@@ -1030,10 +1030,12 @@ void Tile::staticCtor()
         ->setDescriptionId(IDS_TILE_JELLY_BLOCK)
         ->setUseDescriptionId(IDS_DESC_JELLY_BLOCK);
 
-    // neoLegacy - Super Gel is a SuperGelTile (a SlimeTile that bounces 1.5x
-    // harder) with its own texture from the Additions folder.
+    // neoLegacy - Super Gel is a SuperGelTile: a jumping-castle block (MrCrayfish's Jumping Castle
+    // Mod - bounce height follows the height you fell from, no fall damage, hardness 0.25) with
+    // its own texture from the Additions folder.
     Tile::superGelBlock = (new SuperGelTile(super_gel_block_Id))
         ->setBaseItemTypeAndMaterial(Item::eBaseItemType_block, Item::eMaterial_slime)
+        ->setDestroyTime(0.25f)
         ->setSoundType(Tile::SOUND_SLIME)
         ->setIconName(L"super_gel_block")
         ->setDescriptionId(IDS_TILE_SUPER_GEL_BLOCK)
