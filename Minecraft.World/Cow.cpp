@@ -45,6 +45,16 @@ Cow::Cow(Level *level) : Animal( level )
 	goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 }
 
+// Spawn-egg factory for the Angry Cow (EntityIO id 139): a cow that is
+// secretly angry from birth, so it turns hostile the first time it is hit.
+// (createAngry is a Cow member, so it can set the protected flag.)
+Entity *Cow::createAngry(Level *level)
+{
+	Cow *cow = new Cow(level);
+	cow->secretlyAngry = true;
+	return cow;
+}
+
 void Cow::defineSynchedData()
 {
 	Animal::defineSynchedData();
