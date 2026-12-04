@@ -845,6 +845,7 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM_AUX(Item::spawn_egg_Id, 90); // Pig
 		ITEM_AUX(Item::spawn_egg_Id, 91); // Sheep
 		ITEM_AUX(Item::spawn_egg_Id, 92); // Cow
+		ITEM_AUX(Item::spawn_egg_Id, 139); // Angry Cow
 		ITEM_AUX(Item::spawn_egg_Id, 93); // Chicken
 		ITEM_AUX(Item::spawn_egg_Id, 94); // Squid
 		ITEM_AUX(Item::spawn_egg_Id, 95); // Wolf

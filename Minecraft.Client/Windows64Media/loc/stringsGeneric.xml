@@ -1835,6 +1835,10 @@
 		<value>Cow</value>
 	</data>
 
+	<data name="IDS_ANGRY_COW">
+		<value>Angry Cow</value>
+	</data>
+
 	<data name="IDS_DESC_COW">
 		<value>Drops leather when killed. Can also be milked with a bucket.</value>
 	</data>

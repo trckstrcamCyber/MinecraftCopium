@@ -2425,7 +2425,6 @@ bool Recipes::isComplexOnly(Recipy *r)
 		|| result->id == Tile::copper_lantern_Id
 		|| result->id == Tile::iron_chain_Id	// neoLegacy - Iron additions (2026-11-22): Complex-Table-only like the copper chain
 		|| result->id == Tile::iron_lantern_Id	// neoLegacy - Iron additions (2026-11-22): Complex-Table-only like the copper lantern
-		|| result->id == Tile::copper_torch_Id
 		|| result->id == Item::normal_trident_Id	// neoLegacy - the base trident is forged at the Complex Table only (it was missing from this list)
 		|| result->id == Tile::copper_button_Id
 		|| result->id == Tile::lightning_rod_Id
