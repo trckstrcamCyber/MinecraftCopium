@@ -125,6 +125,16 @@ void Recipes::_compileRecipes()
 		L'#', Tile::wood,
 		L'S');
 
+	// neoLegacy - Bone Torch: coal above a bone, available at a normal workbench.
+	// Group 'T' (Tool tab) like the vanilla torch recipes below - it was 'S' (Structures tab), which put it away from the other torches.
+	addShapedRecipy(new ItemInstance(Tile::boneTorch, 4), //
+		L"sscicig",
+		L"C", //
+		L"B", //
+		L'C', Item::coal, L'B', Item::bone,
+		L'T');
+
+
 	pToolRecipies->addRecipes(this);
 	pFoodRecipies->addRecipes(this);
 	pStructureRecipies->addRecipes(this);
@@ -172,6 +182,58 @@ void Recipes::_compileRecipes()
         L'R', Item::rose_gold_ingot,
         L'N', Item::netherite_stick,
         L'T');
+
+    // neoLegacy - Normal Trident: the base trident, forged at the Complex Table
+    // from prismarine shards and platinum chunks. Every tiered trident upgrades from it.
+    addShapedRecipy(new ItemInstance(Item::normal_trident, 1), //
+        L"ssscicig",
+        L" P ", //
+        L"PLP", //
+        L" L ", //
+        L'P', Item::prismarine_shard, L'L', Item::platinum_chunk,
+        L'T');
+    // neoLegacy - Iron Trident: upgrade the normal trident with iron ingots.
+    addShapedRecipy(new ItemInstance(Item::trident, 1), //
+        L"ssscicig",
+        L"III", //
+        L" T ", //
+        L" I ", //
+        L'I', Item::iron_ingot, L'T', Item::normal_trident,
+        L'T');
+    addShapedRecipy(new ItemInstance(Item::copper_trident, 1), //
+        L"ssscicig",
+        L"CCC", //
+        L" T ", //
+        L" C ", //
+        L'C', Item::copper_ingot, L'T', Item::trident,
+        L'T');
+    addShapedRecipy(new ItemInstance(Item::rose_gold_trident, 1), //
+        L"ssscicig",
+        L"RRR", //
+        L" T ", //
+        L" R ", //
+        L'R', Item::rose_gold_ingot, L'T', Item::copper_trident,
+        L'T');
+    addShapedRecipy(new ItemInstance(Item::diamond_trident, 1), //
+        L"ssscicig",
+        L"DDD", //
+        L" T ", //
+        L" D ", //
+        L'D', Item::diamond, L'T', Item::rose_gold_trident,
+        L'T');
+    // neoLegacy - Netherite Trident: NOT a Complex Table recipe. Like the other
+    // netherite tools it is forged in the Grindstone from the diamond trident
+    // plus a netherite ingot (see GrindstoneMenu::getNetheriteUpgradeItem).
+
+    // neoLegacy - Super Gel: two Slime Blocks and two Jelly Blocks in a 2x2.
+    // Group M (Mechanism / machines tab), not Tool.
+    addShapedRecipy(new ItemInstance(Tile::superGelBlock, 1), //
+        L"ssctctg",
+        L"SJ", //
+        L"JS", //
+        L'S', Tile::slimeBlock, L'J', Tile::jellyBlock,
+        L'M');
+
 
 	addShapedRecipy(new ItemInstance(Tile::enchantTable, 1), //
 		L"sssctcicig",
@@ -2317,6 +2379,12 @@ bool Recipes::isComplexOnly(Recipy *r)
 		|| result->id == Item::flintlock_iron_Id
 		|| result->id == Item::flintlock_gold_Id
 		|| result->id == Item::mace_Id			// neoLegacy - Mace
+		|| result->id == Item::trident_Id
+		|| result->id == Item::copper_trident_Id
+		|| result->id == Item::rose_gold_trident_Id
+		|| result->id == Item::diamond_trident_Id
+		|| result->id == Item::netherite_trident_Id
+		|| result->id == Tile::super_gel_block_Id	// neoLegacy - Super Gel
 		|| result->id == Item::jdemon_sword_Id	// HellFire: JDemon's Edge is Complex-Table-only
 		|| result->id == Item::ice_ball_Id		// neoLegacy - Ice Ball <-> Ice
 		|| result->id == Tile::ice_Id
@@ -2357,7 +2425,7 @@ bool Recipes::isComplexOnly(Recipy *r)
 		|| result->id == Tile::copper_lantern_Id
 		|| result->id == Tile::iron_chain_Id	// neoLegacy - Iron additions (2026-11-22): Complex-Table-only like the copper chain
 		|| result->id == Tile::iron_lantern_Id	// neoLegacy - Iron additions (2026-11-22): Complex-Table-only like the copper lantern
-		|| result->id == Tile::copper_torch_Id
+		|| result->id == Item::normal_trident_Id	// neoLegacy - the base trident is forged at the Complex Table only (it was missing from this list)
 		|| result->id == Tile::copper_button_Id
 		|| result->id == Tile::lightning_rod_Id
 		// neoLegacy - Copper Age: shelves are Complex-Table-only

@@ -412,6 +412,16 @@ typedef enum _TEXTURE_NAME
 	TN_MOB_HORSE_ARMOR_COPPER,
 	TN_MOB_HELLFIRE_WILDFIRE,
 	TN_MOB_HELLFIRE_SOULFIRE,
+	TN_MOB_COW_ANGRY,	// neoLegacy - Angry cow (secretly-angry cows render cow_angry.png)
+
+	// neoLegacy - thrown trident entity textures (32x32, Java trident layout), one per tier. ArrowRenderer picks by the
+	// trident's item id. Files: res/1_2_2/mob/trident/<name>.png. Appended at the end so no existing TN_ value shifts.
+	TN_MOB_TRIDENT,			// normal (base) trident
+	TN_MOB_TRIDENT_IRON,
+	TN_MOB_TRIDENT_COPPER,
+	TN_MOB_TRIDENT_ROSE_GOLD,
+	TN_MOB_TRIDENT_DIAMOND,
+	TN_MOB_TRIDENT_NETHERITE,
 
 	TN_COUNT,
 	

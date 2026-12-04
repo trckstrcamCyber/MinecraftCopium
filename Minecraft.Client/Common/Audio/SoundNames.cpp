@@ -561,6 +561,17 @@ const WCHAR *ConsoleSoundEngine::wchSoundNames[eSoundType_MAX]=
 	L"mob.goat.pre_ram",		//eSoundType_MOB_GOAT_PRE_RAM,
 	L"mob.goat.horn_break",	//eSoundType_MOB_GOAT_HORN_BREAK,
 	L"item.goat_horn.call",	//eSoundType_ITEM_GOAT_HORN_CALL,
+
+	// neoLegacy - trident (see SoundTypes.h)
+	L"item.trident.throw",		//eSoundType_ITEM_TRIDENT_THROW,
+	L"item.trident.riptide",		//eSoundType_ITEM_TRIDENT_RIPTIDE,
+	L"item.trident.pierce",		//eSoundType_ITEM_TRIDENT_PIERCE,
+	L"item.trident.return",		//eSoundType_ITEM_TRIDENT_RETURN,
+	L"item.trident.thunder",		//eSoundType_ITEM_TRIDENT_THUNDER,
+	L"item.trident.ground_impact",	//eSoundType_ITEM_TRIDENT_GROUND_IMPACT,
+
+	// neoLegacy - Super Gel Block (see SoundTypes.h)
+	L"block.super_gel.bounce",	//eSoundType_BLOCK_SUPER_GEL_BOUNCE,
 };
 
 

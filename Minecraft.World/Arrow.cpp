@@ -58,6 +58,9 @@ void Arrow::_init()
 	pierceLevel = 0;
 	torchArrow = false;
 	lootingLevel = -1;
+	tridentDealtDamage = false;
+	tridentSlot = -1;
+	thrownItem = nullptr;
 }
 
 
@@ -139,6 +142,8 @@ void Arrow::defineSynchedData()
 	entityData->define(ID_FLAGS, static_cast<byte>(0));
 	entityData->define(ID_ARROW_TYPE, static_cast<byte>(TYPE_NORMAL));
 	entityData->define(ID_POTION, 0);
+	entityData->define(ID_TRIDENT_ITEM, 0);
+	entityData->define(ID_TRIDENT_DAMAGE, 0);
 }
 
 
@@ -260,7 +265,8 @@ void Arrow::tick()
 		else 
 		{
 			life++;
-			if (life == 20 * 60) remove();
+			// neoLegacy - like Java, a trident the player can pick up never despawns
+			if (life == 20 * 60 && !(isTrident() && pickup == PICKUP_ALLOWED)) remove();
 			return;
 		}
 	} 
@@ -286,6 +292,8 @@ void Arrow::tick()
 	for ( auto& e : *objects )
 	{
 		if (!e->isPickable() || (e == owner && flightTime < 5)) continue;
+		// neoLegacy - a trident that already hit something flies on without hitting anything else (Java dealtDamage)
+		if (tridentDealtDamage) continue;
 		// neoLegacy - a piercing arrow never hits the same mob twice
 		if (!piercedEntities.empty() && std::find(piercedEntities.begin(), piercedEntities.end(), e->entityId) != piercedEntities.end()) continue;
 
@@ -361,7 +369,7 @@ void Arrow::tick()
 
 					if (!level->isClientSide)
 					{
-						mob->setArrowCount(mob->getArrowCount() + 1);
+						if (!isTrident()) mob->setArrowCount(mob->getArrowCount() + 1);
 						applyArrowEffects(mob);
 					}
 					if (knockback > 0)
@@ -396,12 +404,28 @@ void Arrow::tick()
 						);
 				}
 
-				playSound( eSoundType_RANDOM_BOW_HIT, 1.0f, 1.2f / (random->nextFloat() * 0.2f + 0.9f));
+				if (isTrident())
+					playSound(eSoundType_ITEM_TRIDENT_PIERCE, 1.0f, 1.2f / (random->nextFloat() * 0.2f + 0.9f));
+				else
+					playSound( eSoundType_RANDOM_BOW_HIT, 1.0f, 1.2f / (random->nextFloat() * 0.2f + 0.9f));
 				if (res->entity->GetType() != eTYPE_ENDERDRAGON)
 				{
-					// neoLegacy - Piercing: the arrow flies on through pierceLevel extra mobs before it stops
-					piercedEntities.push_back(res->entity->entityId);
-					if (pierceLevel <= 0 || static_cast<int>(piercedEntities.size()) > pierceLevel) remove();
+					if (isTrident())
+					{
+						// neoLegacy - Java trident (ThrownTrident.onHitEntity): it damages the first thing it hits, then
+						// bounces off with its velocity scaled by (-0.01, -0.1, -0.01), cannot hit anything else, and falls
+						// to the ground where the player can pick it up.
+						tridentDealtDamage = true;
+						xd *= -0.01;
+						yd *= -0.1;
+						zd *= -0.01;
+					}
+					else
+					{
+						// neoLegacy - Piercing: the arrow flies on through pierceLevel extra mobs before it stops
+						piercedEntities.push_back(res->entity->entityId);
+						if (pierceLevel <= 0 || static_cast<int>(piercedEntities.size()) > pierceLevel) remove();
+					}
 				}
 
 				// neoLegacy Added - Explosive
@@ -450,7 +474,10 @@ void Arrow::tick()
 				z -= (zd / dd) * 0.05f;
 			}
 
-			playSound(eSoundType_RANDOM_BOW_HIT, 1.0f, 1.2f / (random->nextFloat() * 0.2f + 0.9f));
+			if (isTrident())
+				playSound(eSoundType_ITEM_TRIDENT_GROUND_IMPACT, 1.0f, 1.2f / (random->nextFloat() * 0.2f + 0.9f));
+			else
+				playSound(eSoundType_RANDOM_BOW_HIT, 1.0f, 1.2f / (random->nextFloat() * 0.2f + 0.9f));
 			inGround = true;
 			shakeTime = 7;
 			setCritArrow(false);
@@ -535,6 +562,13 @@ void Arrow::addAdditonalSaveData(CompoundTag *tag)
 	tag->putDouble(L"damage", baseDamage);
 	tag->putByte(L"ArrowType", static_cast<byte>(getArrowType()));
 	tag->putInt(L"Potion", getPotionValue());
+	if (isTrident())
+	{
+		tag->putInt(L"TridentItem", getTridentItemId());
+		tag->putInt(L"TridentDamage", getTridentDamage());
+		tag->putInt(L"TridentSlot", tridentSlot);
+		if (thrownItem != nullptr) tag->putCompound(L"ThrownItem", thrownItem->save(new CompoundTag()));
+	}
 	if (customEffectId >= 0)
 	{
 		tag->putInt(L"CustomEffect", customEffectId);
@@ -564,6 +598,9 @@ void Arrow::readAdditionalSaveData(CompoundTag *tag)
 		setArrowType(tag->getByte(L"ArrowType"), tag->getInt(L"Potion"));
 		if (tag->contains(L"CustomEffect")) setCustomEffect(tag->getInt(L"CustomEffect"), tag->getInt(L"CustomEffectDuration"), tag->getInt(L"CustomEffectAmplifier"));
 	}
+	if (tag->contains(L"TridentItem")) setTridentItem(tag->getInt(L"TridentItem"), tag->getInt(L"TridentDamage"));
+	if (tag->contains(L"TridentSlot")) tridentSlot = tag->getInt(L"TridentSlot");
+	if (tag->contains(L"ThrownItem")) thrownItem = ItemInstance::fromTag(tag->getCompound(L"ThrownItem"));
 
 	if (tag->contains(L"pierce")) pierceLevel = static_cast<int>(tag->getByte(L"pierce"));
 	if (tag->contains(L"torch")) torchArrow = tag->getByte(L"torch") == 1;
@@ -587,7 +624,18 @@ void Arrow::playerTouch(shared_ptr<Player> player)
 
 	if (pickup == PICKUP_ALLOWED)
 	{
-		if (!player->inventory->add(getPickupItem()))
+		shared_ptr<ItemInstance> pickupItem = getPickupItem();
+		bool added = false;
+
+		// neoLegacy - Better Tridents: a thrown trident goes back into the slot it was thrown from, when that slot is empty.
+		if (isTrident() && tridentSlot >= 0 && static_cast<unsigned int>(tridentSlot) < player->inventory->getContainerSize()
+			&& player->inventory->getItem(static_cast<unsigned int>(tridentSlot)) == nullptr)
+		{
+			player->inventory->setItem(static_cast<unsigned int>(tridentSlot), pickupItem);
+			added = true;
+		}
+
+		if (!added && !player->inventory->add(pickupItem))
 		{
 			bRemove = false;
 		}
@@ -686,8 +734,24 @@ void Arrow::setFromItem(shared_ptr<ItemInstance> item)
 	}
 }
 
+void Arrow::setTridentItem(int itemId, int damage)
+{
+	entityData->set(ID_TRIDENT_ITEM, itemId);
+	entityData->set(ID_TRIDENT_DAMAGE, damage);
+}
+
+bool Arrow::isTrident() { return entityData->getInteger(ID_TRIDENT_ITEM) > 0; }
+int Arrow::getTridentItemId() { return entityData->getInteger(ID_TRIDENT_ITEM); }
+int Arrow::getTridentDamage() { return entityData->getInteger(ID_TRIDENT_DAMAGE); }
+
 shared_ptr<ItemInstance> Arrow::getPickupItem()
 {
+	if (isTrident())
+	{
+		// neoLegacy - hand back the thrown stack itself (enchantments, name, damage) when it is known
+		if (thrownItem != nullptr) return thrownItem->copy();
+		return std::make_shared<ItemInstance>(getTridentItemId(), 1, getTridentDamage());
+	}
 	switch (getArrowType())
 	{
 	case TYPE_SPECTRAL:

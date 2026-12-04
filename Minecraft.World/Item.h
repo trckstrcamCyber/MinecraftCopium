@@ -155,7 +155,9 @@ public:
 		eBaseItemType_bowl,
 		eBaseItemType_boat,	// neoLegacy - all boats share one crafting slot (scroll vertically between the wood types)
 		eBaseItemType_sign,	// neoLegacy - same for signs
-		eBaseItemType_bed	// neoLegacy - Fancy Beds: the 16 colored bed recipes + straw share one crafting slot (scroll vertically between them)
+		eBaseItemType_bed,	// neoLegacy - Fancy Beds: the 16 colored bed recipes + straw share one crafting slot (scroll vertically between them)
+		eBaseItemType_trident,	// neoLegacy - tiered tridents get their own Complex Table subsection
+		eBaseItemType_bullet	// neoLegacy - bullets (9mm / 5.56) get their own Complex Table subsection
 	}
 	eBaseItemType;
 
@@ -268,6 +270,12 @@ public:
 	static Item *flintlock_gold;
 	static Item *enchantment_encyclopedia;	// neoLegacy - Enchantment Encyclopedia (reads like a signed book)
 	static Item *mace;				// neoLegacy - Mace (MaceItem)
+	static Item *normal_trident;	// neoLegacy - base trident (prismarine + platinum)
+	static Item *trident;
+	static Item *copper_trident;
+	static Item *rose_gold_trident;
+	static Item *diamond_trident;
+	static Item *netherite_trident;
 	static Item *jelly_ball;		// neoLegacy - Jelly Ball (food dropped by the Jelly Slime)
 	static Item *ice_ball;		// neoLegacy - Ice Ball (Frostbite drop, brews Potions of Freezing)
 	static Item *ice_wand;		// neoLegacy - Ice Wand (Iceologer drop)
@@ -601,6 +609,13 @@ public:
 	static const int jdemon_fragment_Id		= 634;	// HellFire boss guaranteed drop
 	static const int cinder_sigil_Id			= 635;	// Pyreheart Sanctum progression
 	static const int hellfire_trophy_Id		= 636;	// HellFire boss trophy
+	// neoLegacy - tiered tridents (Complex Table only)
+	static const int trident_Id				= 637;
+	static const int copper_trident_Id		= 638;
+	static const int rose_gold_trident_Id	= 639;
+	static const int diamond_trident_Id		= 640;
+	static const int netherite_trident_Id	= 641;
+	static const int normal_trident_Id		= 642;	// neoLegacy - base trident
 	static const int cmonster_sword_Id		= 457;	// neoLegacy - CMonster sword
 	static const int mac10_Id				= 465;	// neoLegacy - reserved custom item ID
 	static const int bullet_9mm_Id			= 466;	// neoLegacy - reserved custom item ID

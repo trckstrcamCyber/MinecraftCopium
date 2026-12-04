@@ -220,6 +220,7 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM_AUX(Tile::prismarine_Id,	PrismarineTile::TYPE_DARK)
 		ITEM(Tile::slime_Id)
 		ITEM(Tile::jelly_block_Id)	// neoLegacy - Jelly Block
+		ITEM(Tile::super_gel_block_Id)	// neoLegacy - Super Gel Block
 		ITEM(Tile::fence_Id)
 
 		// TU25
@@ -505,6 +506,7 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Tile::waterlily_Id)
 		ITEM(Tile::torch_Id)
 		ITEM(Tile::copper_torch_Id)	// neoLegacy - Copper Age (Phase 3)
+		ITEM(Tile::bone_torch_Id)	// neoLegacy - Bone Torch
 		ITEM(Tile::copper_lantern_Id)	// neoLegacy - Copper Age (Phase 3)
 		ITEM_AUX(Tile::copper_lantern_Id, 1)	// neoLegacy - Copper Age variants (2026-11-23)
 		ITEM_AUX(Tile::copper_lantern_Id, 2)
@@ -843,6 +845,7 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM_AUX(Item::spawn_egg_Id, 90); // Pig
 		ITEM_AUX(Item::spawn_egg_Id, 91); // Sheep
 		ITEM_AUX(Item::spawn_egg_Id, 92); // Cow
+		ITEM_AUX(Item::spawn_egg_Id, 139); // Angry Cow
 		ITEM_AUX(Item::spawn_egg_Id, 93); // Chicken
 		ITEM_AUX(Item::spawn_egg_Id, 94); // Squid
 		ITEM_AUX(Item::spawn_egg_Id, 95); // Wolf
@@ -1059,6 +1062,12 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Item::netherite_pickaxe_Id)
 		ITEM(Item::netherite_axe_Id)
 		ITEM(Item::netherite_hoe_Id)
+		ITEM(Item::normal_trident_Id)	// neoLegacy - Normal trident (base for the tiered tridents)
+		ITEM(Item::trident_Id)		// neoLegacy - Tiered tridents (Complex Table only)
+		ITEM(Item::copper_trident_Id)
+		ITEM(Item::rose_gold_trident_Id)
+		ITEM(Item::diamond_trident_Id)
+		ITEM(Item::netherite_trident_Id)
 		ITEM(Item::mac10_Id)		// neoLegacy - MAC-10
 		ITEM(Item::m16_Id)			// neoLegacy - M16
 		ITEM(Item::flintlock_copper_Id)	// neoLegacy - Flintlock Pistols

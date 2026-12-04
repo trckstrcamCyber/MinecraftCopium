@@ -263,6 +263,13 @@ void PlayerRenderer::render(shared_ptr<Entity> _mob, double x, double y, double 
 			{
 				armorParts1->bowAndArrow = armorParts2->bowAndArrow = resModel->bowAndArrow = true;
 			}
+			else if (anim == UseAnim_trident)
+			{
+				// neoLegacy - Java's THROW_SPEAR pose: rightArm.xRot = rightArm.xRot * 0.5 - PI, yRot = 0 (arm straight up).
+				// HumanoidModel::setupAnim already does arm0->xRot = arm0->xRot * 0.5 - HALF_PI * 0.2 * holdingRightHand and then
+				// zeroes arm0->yRot, so holdingRightHand = 10 gives exactly that (10 * 0.2 * HALF_PI = PI).
+				armorParts1->holdingRightHand = armorParts2->holdingRightHand = resModel->holdingRightHand = 10;
+			}
 		}
 	}
 	// 4J added, for 3rd person view of eating

@@ -3,12 +3,15 @@
 #include "net.minecraft.world.entity.ai.attributes.h"
 #include "net.minecraft.world.entity.ai.navigation.h"
 #include "net.minecraft.world.entity.ai.goal.h"
+#include "NearestAttackableTargetGoal.h"
 #include "net.minecraft.world.level.tile.h"
 #include "net.minecraft.world.phys.h"
 #include "net.minecraft.world.level.h"
 #include "net.minecraft.world.item.h"
+#include "net.minecraft.world.entity.h"
 #include "net.minecraft.world.entity.player.h"
 #include "net.minecraft.world.entity.monster.h"
+#include "net.minecraft.world.damagesource.h"
 #include "net.minecraft.stats.h"
 #include "Cow.h"
 #include "../Minecraft.Client/Textures.h"
@@ -18,6 +21,11 @@
 
 Cow::Cow(Level *level) : Animal( level )
 {
+	angryAiInstalled = false;
+	// 1-in-150 cows are secretly angry from birth; only those turn hostile
+	// when hit (see hurt()). Rolled here so spawned/bred/summoned cows all
+	// get it; readAdditionalSaveData overwrites it with the saved value on load.
+	secretlyAngry = (random->nextInt(150) == 0);
 	// 4J Stu - This function call had to be moved here from the Entity ctor to ensure that
 	// the derived version of the function is called
 	this->defineSynchedData();
@@ -35,6 +43,72 @@ Cow::Cow(Level *level) : Animal( level )
 	goalSelector.addGoal(5, new RandomStrollGoal(this, 1.0f));
 	goalSelector.addGoal(6, new LookAtPlayerGoal(this, typeid(Player), 6));
 	goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+}
+
+// Spawn-egg factory for the Angry Cow (EntityIO id 139): a cow that is
+// secretly angry from birth, so it turns hostile the first time it is hit.
+// (createAngry is a Cow member, so it can set the protected flag.)
+Entity *Cow::createAngry(Level *level)
+{
+	Cow *cow = new Cow(level);
+	cow->secretlyAngry = true;
+	return cow;
+}
+
+void Cow::defineSynchedData()
+{
+	Animal::defineSynchedData();
+	entityData->define(DATA_ANGRY, false);
+}
+
+bool Cow::isAngry()
+{
+	return (entityData->getByte(DATA_ANGRY) & 1) != 0;
+}
+
+void Cow::becomeAngry(shared_ptr<LivingEntity> attacker)
+{
+	if (isAngry()) return;
+	entityData->set(DATA_ANGRY, true);
+	if (!angryAiInstalled)
+	{
+		goalSelector.addGoal(0, new MeleeAttackGoal(this, 1.25f, true));
+		targetSelector.addGoal(1, new NearestAttackableTargetGoal(this, typeid(Player), 0, true));
+		angryAiInstalled = true;
+	}
+	getAttribute(SharedMonsterAttributes::MAX_HEALTH)->setBaseValue(24.0f);
+	getAttribute(SharedMonsterAttributes::MOVEMENT_SPEED)->setBaseValue(0.34f);
+	getAttributes()->registerAttribute(SharedMonsterAttributes::ATTACK_DAMAGE)->setBaseValue(6.0f);
+	setHealth(min(getHealth() + 6.0f, getMaxHealth()));
+	if (attacker != nullptr) setTarget(attacker);
+}
+
+bool Cow::hurt(DamageSource *source, float dmg)
+{
+	bool damaged = Animal::hurt(source, dmg);
+	if (damaged && !level->isClientSide && !isAngry() && secretlyAngry)
+	{
+		shared_ptr<LivingEntity> attacker = source == nullptr
+			? nullptr : dynamic_pointer_cast<LivingEntity>(source->getEntity());
+		becomeAngry(attacker);
+	}
+	return damaged;
+}
+
+void Cow::addAdditonalSaveData(CompoundTag *tag)
+{
+	Animal::addAdditonalSaveData(tag);
+	tag->putBoolean(L"AngryCow", isAngry());
+	tag->putBoolean(L"SecretlyAngryCow", secretlyAngry);
+}
+
+void Cow::readAdditionalSaveData(CompoundTag *tag)
+{
+	Animal::readAdditionalSaveData(tag);
+	if (tag->contains(L"AngryCow") && tag->getBoolean(L"AngryCow"))
+		becomeAngry();
+	if (tag->contains(L"SecretlyAngryCow"))
+		secretlyAngry = tag->getBoolean(L"SecretlyAngryCow");
 }
 
 bool Cow::useNewAi()

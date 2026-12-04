@@ -432,6 +432,13 @@ const wchar_t *Textures::preLoaded[TN_COUNT] =
 	L"mob/horse/armor/horse_armor_copper",
 	L"mob/hellfire/wildfire",
 	L"mob/hellfire/soulfire",
+	L"mob/cow_angry",
+	L"mob/trident/trident",			// TN_MOB_TRIDENT
+	L"mob/trident/iron_trident",		// TN_MOB_TRIDENT_IRON
+	L"mob/trident/copper_trident",		// TN_MOB_TRIDENT_COPPER
+	L"mob/trident/rose_gold_trident",	// TN_MOB_TRIDENT_ROSE_GOLD
+	L"mob/trident/diamond_trident",		// TN_MOB_TRIDENT_DIAMOND
+	L"mob/trident/netherite_trident",	// TN_MOB_TRIDENT_NETHERITE
 };
 
 Textures::Textures(TexturePackRepository *skins, Options *options)

@@ -772,6 +772,13 @@ void PreStitchedTextureMap::loadUVs()
 		ADD_ICON(31, 14, L"ice_wand");
 		ADD_ICON(31, 15, L"crossbow_standby");
 		ADD_ICON(31, 0, L"spyglass");
+		// neoLegacy - Tiered tridents (items.png row 31, cols 1-2 were free).
+		ADD_ICON(31, 1, L"rose_gold_trident");
+		ADD_ICON(31, 2, L"trident");
+		ADD_ICON(24, 5, L"iron_trident");
+		ADD_ICON(24, 6, L"copper_trident");
+		ADD_ICON(24, 7, L"diamond_trident");
+		ADD_ICON(24, 8, L"netherite_trident");
 		// neoLegacy - Netherite tier (2026-11-26): items.png row 27, cols 0-12 (row 27 was entirely free).
 		ADD_ICON(27, 0, L"netherite_scrap");
 		ADD_ICON(27, 1, L"netherite_ingot");
@@ -1515,6 +1522,11 @@ void PreStitchedTextureMap::loadUVs()
 		ADD_ICON(36, 10, L"acacia_shelf_back")
 		ADD_ICON(36, 11, L"dark_oak_shelf_back")
 		ADD_ICON(36, 12, L"bamboo_shelf_back")
+		// neoLegacy - Bone Torch + Super Gel Block textures (2026-12-02).
+		// Bone torch art from the mob_additions jar (block texture);
+		// Super Gel art from "Super Gel Block.png" in the Additions folder.
+		ADD_ICON(36, 13, L"bone_torch")
+		ADD_ICON(36, 14, L"super_gel_block")
 		// Row 37 (cols 0-6): powered shelf fronts (per wood) — Java 1.21.9
 		// powered mode (Phase 7). Same 16x16 layout as the front icons
 		// (row 35, cols 5-11); the divider bars are recolored redstone-red.
