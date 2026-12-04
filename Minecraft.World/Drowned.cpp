@@ -94,7 +94,8 @@ void Drowned::aiStep()
 		// (4-15 blocks) with line of sight, in water or on land. The throw
 		// mirrors TridentItem::use (an Arrow carrying the trident stack) and
 		// the Skeleton's aimed shot. The trident is consumed (the hand is
-		// cleared) and the thrown trident can be picked up by the player.
+		// cleared) and the thrown trident can NOT be picked up (PICKUP_DISALLOWED)
+		// so Drowned don't become a free-trident farm.
 		if (tridentThrowCooldown > 0) tridentThrowCooldown--;
 		if (target != nullptr && tridentThrowCooldown <= 0)
 		{
@@ -109,7 +110,7 @@ void Drowned::aiStep()
 					projectile->setThrownItem(std::make_shared<ItemInstance>(Item::normal_trident));
 					projectile->setBaseDamage(7.0f / 3.0f);
 					projectile->setKnockback(1);
-					projectile->pickup = Arrow::PICKUP_ALLOWED;
+					projectile->pickup = Arrow::PICKUP_DISALLOWED;
 					level->playSound(x, y, z, eSoundType_ITEM_TRIDENT_THROW, 1.0f, 1.0f);
 					level->addEntity(projectile);
 					setEquippedSlot(SLOT_WEAPON, nullptr);
