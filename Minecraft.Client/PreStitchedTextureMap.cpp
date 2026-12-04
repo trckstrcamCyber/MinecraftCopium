@@ -1592,5 +1592,27 @@ void PreStitchedTextureMap::loadUVs()
 		ADD_ICON(41, 8, L"pyreheart_altar")
 		ADD_ICON(41, 9, L"soul_anchor")
 
+		// neoLegacy - Connected glass CTM tiles (Dec 4): the 16 edge-mask
+		// tiles from the Clean Connected Glass pack (OptiFine method=ctm
+		// reduced to one tile per way neighbours can connect). Row 42,
+		// col = mask (top=8, bottom=4, left=2, right=1). GlassTile picks
+		// one per face from the neighbours so touching glass reads as one sheet.
+		ADD_ICON(42,		0,	L"glass_ctm_0")
+		ADD_ICON(42,		1,	L"glass_ctm_1")
+		ADD_ICON(42,		2,	L"glass_ctm_2")
+		ADD_ICON(42,		3,	L"glass_ctm_3")
+		ADD_ICON(42,		4,	L"glass_ctm_4")
+		ADD_ICON(42,		5,	L"glass_ctm_5")
+		ADD_ICON(42,		6,	L"glass_ctm_6")
+		ADD_ICON(42,		7,	L"glass_ctm_7")
+		ADD_ICON(42,		8,	L"glass_ctm_8")
+		ADD_ICON(42,		9,	L"glass_ctm_9")
+		ADD_ICON(42,		10,	L"glass_ctm_10")
+		ADD_ICON(42,		11,	L"glass_ctm_11")
+		ADD_ICON(42,		12,	L"glass_ctm_12")
+		ADD_ICON(42,		13,	L"glass_ctm_13")
+		ADD_ICON(42,		14,	L"glass_ctm_14")
+		ADD_ICON(42,		15,	L"glass_ctm_15")
+
 	}
 }
