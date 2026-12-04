@@ -14,6 +14,7 @@
 #include "Arrow.h"
 #include "ItemInstance.h"
 #include "SoundTypes.h"
+#include "net.minecraft.world.entity.ai.sensing.h"
 #include "Drowned.h"
 
 Drowned::Drowned(Level *level) : Zombie(level)
