@@ -2,6 +2,7 @@
 #include <string>
 #include "GlassTile.h"
 #include "Facing.h"
+#include "IconRegister.h"
 
 GlassTile::GlassTile(int id, Material *material, bool allowSame) : HalfTransparentTile(id, L"glass", material, allowSame)
 {

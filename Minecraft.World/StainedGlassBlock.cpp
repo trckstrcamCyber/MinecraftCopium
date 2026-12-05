@@ -2,6 +2,7 @@
 #include "net.minecraft.world.item.h"
 #include "net.minecraft.world.h"
 #include "StainedGlassBlock.h"
+#include "IconRegister.h"
 
 Icon *StainedGlassBlock::ICONS[StainedGlassBlock::ICONS_LENGTH];
 Icon *StainedGlassBlock::CTM_ICONS[StainedGlassBlock::ICONS_LENGTH][16];
