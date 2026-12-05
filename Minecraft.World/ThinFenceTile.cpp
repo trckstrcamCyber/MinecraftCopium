@@ -1,5 +1,7 @@
 #include "stdafx.h"
+#include <string>
 #include "ThinFenceTile.h"
+#include "IconRegister.h"
 #include "net.minecraft.world.level.h"
 #include "net.minecraft.world.h"
 
@@ -10,6 +12,7 @@ ThinFenceTile::ThinFenceTile(int id, const wstring &tex, const wstring &edgeTex,
 	edgeTexture = edgeTex;
 	this->dropsResources = dropsResources;
 	this->texture = tex;
+	for (int i = 0; i < 16; i++) ctmIcons[i] = nullptr;
 }
 
 int ThinFenceTile::getResource(int data, Random *random, int playerBonusLevel)
@@ -108,4 +111,42 @@ void ThinFenceTile::registerIcons(IconRegister *iconRegister)
 {
 	icon = iconRegister->registerIcon(texture);
 	iconSide = iconRegister->registerIcon(edgeTexture);
+	// neoLegacy - Connected glass panes (Dec 4): reuse the clear-glass
+	// CTM icons (terrain row 42, one tile per edge mask). Only for glass
+	// panes; iron bars / fences (metal) keep the plain texture.
+	if (material == Material::glass)
+	{
+		for (int i = 0; i < 16; i++)
+		{
+			ctmIcons[i] = iconRegister->registerIcon(std::wstring(L"glass_ctm_") + std::to_wstring(i));
+		}
+	}
+}
+
+Icon *ThinFenceTile::getTexture(LevelSource *level, int x, int y, int z, int face)
+{
+	// neoLegacy - Connected glass panes (Dec 4): pick the CTM tile for
+	// this pane from its glass neighbours, so a wall of panes reads as
+	// one sheet. Mask bits: top=8 (above), bottom=4 (below), left=2
+	// (north or west), right=1 (south or east); 1 = connected / no
+	// border. A neighbour counts only if it is the same clear pane or a
+	// clear glass block (solid blocks do not remove the border).
+	if (material != Material::glass) return Tile::getTexture(level, x, y, z, face);
+	int mask = 0;
+	int t;
+	t = level->getTile(x, y + 1, z);
+	if (t == id || t == Tile::glass_Id) mask |= 8;
+	t = level->getTile(x, y - 1, z);
+	if (t == id || t == Tile::glass_Id) mask |= 4;
+	t = level->getTile(x, y, z - 1);
+	if (t == id || t == Tile::glass_Id) mask |= 2;
+	t = level->getTile(x - 1, y, z);
+	if (t == id || t == Tile::glass_Id) mask |= 2;
+	t = level->getTile(x, y, z + 1);
+	if (t == id || t == Tile::glass_Id) mask |= 1;
+	t = level->getTile(x + 1, y, z);
+	if (t == id || t == Tile::glass_Id) mask |= 1;
+	Icon *ctm = ctmIcons[mask];
+	if (ctm != nullptr) return ctm;
+	return Tile::getTexture(level, x, y, z, face);
 }

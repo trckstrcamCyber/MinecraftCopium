@@ -9,6 +9,7 @@ private:
 	bool dropsResources;
 	wstring texture;
 	Icon *iconSide;
+	Icon *ctmIcons[16];
 
 public:
 	ThinFenceTile(int id, const wstring &tex, const wstring &edgeTex, Material *material, bool dropsResources);
@@ -29,4 +30,5 @@ protected:
 
 public:
 	virtual void registerIcons(IconRegister *iconRegister);
+	virtual Icon *getTexture(LevelSource *level, int x, int y, int z, int face);
 };

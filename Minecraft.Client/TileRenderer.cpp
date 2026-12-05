@@ -4060,7 +4060,12 @@ bool TileRenderer::tesselateThinPaneInWorld(Tile *tt, int x, int y, int z)
 	else
 	{
 		int data = level->getData(x, y, z);
-		tex = getTexture(tt, 0, data);
+		// neoLegacy - Connected glass panes (Dec 4): use the level-aware
+		// getTexture so ThinFenceTile / StainedGlassPaneBlock can return
+		// the CTM tile for this pane's neighbours instead of the plain
+		// texture. (The plain getTexture(tt, 0, data) never sees the
+		// level, so a tile-class override alone does nothing for panes.)
+		tex = getTexture(tt, level, x, y, z, 0);
 		edgeTex = (stained) ? static_cast<StainedGlassPaneBlock *>(tt)->getEdgeTexture(data) : static_cast<ThinFenceTile *>(tt)->getEdgeTexture();
 	}
 

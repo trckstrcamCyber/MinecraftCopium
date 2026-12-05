@@ -23,6 +23,7 @@ Drowned::Drowned(Level *level) : Zombie(level)
 	// to path through water and add swimming in aiStep().
 	waterSearchCooldown = 0;
 	tridentThrowCooldown = 0;
+	tridentThrown = false;
 }
 
 void Drowned::populateDefaultEquipmentSlots()
@@ -97,7 +98,11 @@ void Drowned::aiStep()
 		// cleared) and the thrown trident can NOT be picked up (PICKUP_DISALLOWED)
 		// so Drowned don't become a free-trident farm.
 		if (tridentThrowCooldown > 0) tridentThrowCooldown--;
-		if (target != nullptr && tridentThrowCooldown <= 0)
+		// neoLegacy - Drowned throw once (Dec 4): the hand-clear alone
+		// did not stop repeat throws (the Drowned kept throwing after
+		// the first), so gate on a flag as well. One trident per Drowned,
+		// like Java; it melees after the throw.
+		if (target != nullptr && tridentThrowCooldown <= 0 && !tridentThrown)
 		{
 			shared_ptr<ItemInstance> held = getCarriedItem();
 			if (held != nullptr && held->id == Item::normal_trident_Id)
@@ -114,6 +119,7 @@ void Drowned::aiStep()
 					level->playSound(x, y, z, eSoundType_ITEM_TRIDENT_THROW, 1.0f, 1.0f);
 					level->addEntity(projectile);
 					setEquippedSlot(SLOT_WEAPON, nullptr);
+					tridentThrown = true;
 					tridentThrowCooldown = 40;
 				}
 			}

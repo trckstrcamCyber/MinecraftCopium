@@ -21,6 +21,7 @@ public:
 private:
 	int waterSearchCooldown;
 	int tridentThrowCooldown;
+	bool tridentThrown;
 
 public:
 	Drowned(Level *level);
