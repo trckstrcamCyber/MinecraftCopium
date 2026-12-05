@@ -10,7 +10,8 @@
 //   * drops rotten flesh, a copper ingot (11%, +2% per Looting level, Java),
 //     and, rarely, a gold ingot,
 //   * ~6.25% spawn holding the normal trident and throw it at a target at
-//     range (the trident is consumed on the throw and can be picked up).
+//     range (Java: unlimited ammo, one throw ~every 1.5s at up to 20 blocks,
+//     9 damage on Normal; the thrown trident can NOT be picked up).
 //   * drawn with a second "outer layer" skin (DrownedRenderer).
 class Drowned : public Zombie
 {
@@ -21,7 +22,6 @@ public:
 private:
 	int waterSearchCooldown;
 	int tridentThrowCooldown;
-	bool tridentThrown;
 
 public:
 	Drowned(Level *level);

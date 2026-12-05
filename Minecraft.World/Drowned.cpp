@@ -23,7 +23,6 @@ Drowned::Drowned(Level *level) : Zombie(level)
 	// to path through water and add swimming in aiStep().
 	waterSearchCooldown = 0;
 	tridentThrowCooldown = 0;
-	tridentThrown = false;
 }
 
 void Drowned::populateDefaultEquipmentSlots()
@@ -90,37 +89,34 @@ void Drowned::aiStep()
 			}
 		}
 
-		// neoLegacy - Drowned trident throw (Dec 4): a Drowned holding the
-		// normal trident throws it at its target when the target is at range
-		// (4-15 blocks) with line of sight, in water or on land. The throw
-		// mirrors TridentItem::use (an Arrow carrying the trident stack) and
-		// the Skeleton's aimed shot. The trident is consumed (the hand is
-		// cleared) and the thrown trident can NOT be picked up (PICKUP_DISALLOWED)
-		// so Drowned don't become a free-trident farm.
+		// neoLegacy - Drowned trident throw (Dec 4, Java-faithful): a
+		// Drowned holding the normal trident throws it at its target when
+		// the target is within 20 blocks with line of sight, in water or
+		// on land, about once every 1.5s (30 ticks), 9 damage on Normal.
+		// Java gives Drowned UNLIMITED ammo: the trident is NOT consumed
+		// (the hand is not cleared, no one-throw flag) and the thrown
+		// trident can NOT be picked up (PICKUP_DISALLOWED) so Drowned
+		// don't become a free-trident farm.
 		if (tridentThrowCooldown > 0) tridentThrowCooldown--;
-		// neoLegacy - Drowned throw once (Dec 4): the hand-clear alone
-		// did not stop repeat throws (the Drowned kept throwing after
-		// the first), so gate on a flag as well. One trident per Drowned,
-		// like Java; it melees after the throw.
-		if (target != nullptr && tridentThrowCooldown <= 0 && !tridentThrown)
+		if (target != nullptr && tridentThrowCooldown <= 0)
 		{
 			shared_ptr<ItemInstance> held = getCarriedItem();
 			if (held != nullptr && held->id == Item::normal_trident_Id)
 			{
 				double distSqr = distanceToSqr(target);
-				if (distSqr > 16.0 && distSqr < 225.0 && getSensing()->canSee(target))
+				if (distSqr < 400.0 && getSensing()->canSee(target))
 				{
 					shared_ptr<Arrow> projectile = std::make_shared<Arrow>(level, dynamic_pointer_cast<LivingEntity>(shared_from_this()), target, 1.6f, 14 - (level->difficulty * 4));
 					projectile->setTridentItem(Item::normal_trident_Id, 0);
 					projectile->setThrownItem(std::make_shared<ItemInstance>(Item::normal_trident));
-					projectile->setBaseDamage(7.0f / 3.0f);
+					// Arrow damage is speed * baseDamage; this Arrow's speed
+					// is 1.6, so baseDamage = 9 / 1.6 for 9 damage on Normal.
+					projectile->setBaseDamage(9.0f / 1.6f);
 					projectile->setKnockback(1);
 					projectile->pickup = Arrow::PICKUP_DISALLOWED;
 					level->playSound(x, y, z, eSoundType_ITEM_TRIDENT_THROW, 1.0f, 1.0f);
 					level->addEntity(projectile);
-					setEquippedSlot(SLOT_WEAPON, nullptr);
-					tridentThrown = true;
-					tridentThrowCooldown = 40;
+					tridentThrowCooldown = 30;
 				}
 			}
 		}
