@@ -230,7 +230,10 @@ int PathFinder::isFree(Entity *entity, int x, int y, int z, Node *size, bool avo
 					return TYPE_BLOCKED;
 				}
 
-				Tile *tile = Tile::tiles[tileId];
+				// neoLegacy - flying-crash hardening (Dec 5): getTile() can return an unregistered/corrupt
+				// ext id (same class as the LevelChunk::getTileEntity crash); Tile::tiles[] has only
+				// TILE_NUM_COUNT (4096) entries, so index it only after a bounds check.
+				Tile *tile = (tileId > 0 && tileId < Tile::TILE_NUM_COUNT) ? Tile::tiles[tileId] : nullptr;
 
 				// 4J Stu - Use new getTileRenderShape passing in the tileId we have already got
 				if (entity->level->getTileRenderShape(tileId) == Tile::SHAPE_RAIL)

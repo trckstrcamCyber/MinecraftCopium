@@ -1385,9 +1385,13 @@ shared_ptr<TileEntity> LevelChunk::getTileEntity(int x, int y, int z)
 		if(level->m_bDisableAddNewTileEntities) return nullptr;
 
 		int t = getTile(x, y, z);
-		Tile *tile = Tile::tiles[t];
+		// neoLegacy - flying-crash fix (Dec 5): getTile() can return an unregistered/corrupt ext id
+		// (e.g. 18393, from a chunk streamed in while flying); Tile::tiles[] has only TILE_NUM_COUNT
+		// (4096) entries, so index it only after a bounds check or the read faults. Same pattern as
+		// the worker-crash fix already in setTileEntity.
+		Tile *tile = (t > 0 && t < Tile::TILE_NUM_COUNT) ? Tile::tiles[t] : nullptr;
 		if (tile == nullptr) return nullptr; // tu31 tutorial world fix
-		if (t <= 0 || !tile->isEntityTile()) return nullptr;
+		if (!tile->isEntityTile()) return nullptr;
 
 		// 4J-PB changed from this in 1.7.3
 		//EntityTile *et = (EntityTile *) Tile::tiles[t];
