@@ -143,6 +143,7 @@ enum EUIScene
 #endif
 
 	eUIScene_GrindstoneMenu,
+	eUIScene_ImbuingMenu,
 
 	eUIScene_COUNT,
 };

@@ -130,6 +130,7 @@ public:
 	virtual bool startEnchanting(int x, int y, int z, const wstring &name);					// 4J added bool return
 	virtual bool startRepairing(int x, int y, int z);
 	virtual bool startGrindstoneRepairing(int x, int y, int z);		// neoLegacy added
+	virtual bool startImbuing(int x, int y, int z);		// neoLegacy - Imbuing Table
 	virtual bool startComplexCrafting(int x, int y, int z);			// neoLegacy - Complex Table
 	virtual bool startArcadeGame(int x, int y, int z, int gameType) override;
 	ArcadeGameSession &getArcadeGameSession() { return m_arcadeGame; }

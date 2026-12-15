@@ -39,6 +39,8 @@ set(_MINECRAFT_SERVER_COMMON_ROOT
   "${_MS_SRC}/../Minecraft.Client/WanderingTraderRenderer.cpp"
   "${_MS_SRC}/../Minecraft.Client/Common/UI/IUIScene_GrindstoneMenu.cpp"
   "${_MS_SRC}/../Minecraft.Client/Common/UI/UIScene_GrindstoneMenu.cpp"
+  "${_MS_SRC}/../Minecraft.Client/Common/UI/IUIScene_ImbuingMenu.cpp"
+  "${_MS_SRC}/../Minecraft.Client/Common/UI/UIScene_ImbuingMenu.cpp"
   "${_MS_SRC}/../Minecraft.Client/AbstractTexturePack.cpp"
   "${_MS_SRC}/../Minecraft.Client/AchievementPopup.cpp"
   "${_MS_SRC}/../Minecraft.Client/AchievementScreen.cpp"

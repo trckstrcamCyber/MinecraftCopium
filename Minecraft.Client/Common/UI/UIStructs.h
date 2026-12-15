@@ -164,6 +164,19 @@ typedef struct _GrindstoneScreenInput
 }
 GrindstoneScreenInput;
 
+// Imbuing Table
+typedef struct _ImbuingScreenInput
+{
+	shared_ptr<Inventory> inventory;
+	Level *level;
+	int x;
+	int y;
+	int z;
+	int iPad;
+	bool bSplitscreen;
+}
+ImbuingScreenInput;
+
 // Hopper
 typedef struct _HopperScreenInput
 {

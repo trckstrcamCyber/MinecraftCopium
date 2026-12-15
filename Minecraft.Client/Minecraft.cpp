@@ -1522,6 +1522,7 @@ void Minecraft::run_middle()
 								ui.IsSceneInStack(i, eUIScene_TradingMenu) ||
 								ui.IsSceneInStack(i, eUIScene_AnvilMenu) ||
 								ui.IsSceneInStack(i, eUIScene_GrindstoneMenu) ||
+								ui.IsSceneInStack(i, eUIScene_ImbuingMenu) ||
 								ui.IsSceneInStack(i, eUIScene_HopperMenu) ||
 								ui.IsSceneInStack(i, eUIScene_BeaconMenu) ||
 								ui.IsSceneInStack(i, eUIScene_InventoryMenu) ||

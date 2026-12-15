@@ -133,6 +133,14 @@ protected:
 		eSectionGrindstoneItem2,
 		eSectionGrindstoneResult,
 		eSectionGrindstoneMax,
+
+		eSectionImbuingUsing,
+		eSectionImbuingInventory,
+		eSectionImbuingItem,
+		eSectionImbuingBook,
+		eSectionImbuingGem,
+		eSectionImbuingResult,
+		eSectionImbuingMax,
 	};
 
 	AbstractContainerMenu* m_menu;

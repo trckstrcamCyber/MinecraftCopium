@@ -17,6 +17,7 @@
 #include "../Minecraft.World/net.minecraft.world.damagesource.h"
 #include "../Minecraft.World/net.minecraft.world.inventory.h"
 #include "../Minecraft.World/GrindstoneMenu.h"
+#include "../Minecraft.World/ImbuingMenu.h"	// neoLegacy - Imbuing Table
 #include "../Minecraft.World/ComplexCraftingMenu.h"	// neoLegacy - Complex Table
 #include "../Minecraft.World/net.minecraft.world.level.h"
 #include "../Minecraft.World/net.minecraft.world.level.storage.h"
@@ -1406,6 +1407,31 @@ bool ServerPlayer::startGrindstoneRepairing(int x, int y, int z)
 	else
 	{
 		app.DebugPrintf("ServerPlayer tried to open grindstone container when one was already open\n");
+	}
+
+	return true;
+}
+
+// neoLegacy - Imbuing Table. Mirrors startGrindstoneRepairing above.
+// No FourKitBridge::FireInventoryOpen, exactly as the grindstone: FourKitBridge
+// passes the native type through to managed code, which does not know type 20
+// (nor 18). Add the hook once FourKit knows the type.
+// Size 9 mirrors grindstone/complex/anvil-style menus: exact ClientConnection
+// only reads packet->size for chests and horse inventories, never for these.
+bool ServerPlayer::startImbuing(int x, int y, int z)
+{
+	if(containerMenu == inventoryMenu)
+	{
+		nextContainerCounter();
+		containerMenu = new ImbuingMenu(inventory, level, x, y, z);
+		containerMenu->containerId = containerCounter;
+		containerMenu->addSlotListener(this);
+		connection->send(std::make_shared<ContainerOpenPacket>(containerCounter, ContainerOpenPacket::IMBUING, L"", 9, false));
+		refreshContainer(containerMenu);
+	}
+	else
+	{
+		app.DebugPrintf("ServerPlayer tried to open imbuing container when one was already open\n");
 	}
 
 	return true;

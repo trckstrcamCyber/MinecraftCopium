@@ -26,6 +26,7 @@ public:
 	static const int MINECART_HOPPER = 17; // 4J Added
 	static const int GRINDSTONE = 18; // neoLegacy Added
 	static const int COMPLEX_WORKBENCH = 19; // neoLegacy Added - Complex Table (client must know, or it opens a plain crafting UI)
+	static const int IMBUING = 20; // neoLegacy Added - Imbuing Table
 
 	int containerId;
 	int type;

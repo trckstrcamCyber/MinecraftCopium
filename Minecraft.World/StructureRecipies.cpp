@@ -389,6 +389,20 @@ for (int i = 0; i < 16; i++)
 		L'P', Tile::wood,
 		L'S');
 
+	// neoLegacy - Imbuing Table (Illager Invasion mod recipe, Cameron's Option 1
+	// 2026-12-15; copper, not the pre-copper iron stand-in). Complex-Table-only via
+	// Recipes::isComplexOnly. Bare Tile::copperBlock matches any weathering aux
+	// (precedent in this file). Types L"sssctciczcicig" = 14 codes:
+	// s s s | c t (# copper Tile*) | c i (P paper) | c z (O dark-oak ItemInstance*)
+	// | c i (S primal essence) | c i (E XP bottle) | g (group S).
+	r->addShapedRecipy(new ItemInstance(Tile::imbuingTable, 1), //
+		L"sssctciczcicig",
+		L"#P#", //
+		L"OSO", //
+		L"#E#", //
+		L'#', Tile::copperBlock, L'P', Item::paper, L'O', new ItemInstance(Tile::log2, 1, TreeTile2::DARK_TRUNK), L'S', Item::primal_essence, L'E', Item::experience_bottle,
+		L'S');
+
 	// =================================================================
 	// neoLegacy - Copper Age (Phase 3). Copper + rose-gold blocks.
 	// All patterns are the jar1201 / jar1165 (rosegold) recipes, verified

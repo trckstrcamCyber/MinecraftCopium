@@ -1508,6 +1508,11 @@ bool Player::startGrindstoneRepairing(int x, int y, int z)
 	return true;
 }
 
+bool Player::startImbuing(int x, int y, int z)
+{
+	return true;
+}
+
 bool Player::startCrafting(int x, int y, int z)
 {
 	return true;

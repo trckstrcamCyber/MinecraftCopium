@@ -105,6 +105,7 @@ public:
 	virtual bool startEnchanting(int x, int y, int z, const wstring &name);					// 4J added bool return
 	virtual bool startRepairing(int x, int y, int z);					// 4J added bool return
 	virtual bool startGrindstoneRepairing(int x, int y, int z);		// neoLegacy added
+	virtual bool startImbuing(int x, int y, int z);		// neoLegacy - Imbuing Table
 	virtual bool startComplexCrafting(int x, int y, int z);			// neoLegacy - Complex Table
 	virtual bool openContainer(shared_ptr<Container> container);		// 4J added bool return
 	virtual bool openHopper(shared_ptr<HopperTileEntity> container);

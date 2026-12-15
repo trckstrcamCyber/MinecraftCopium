@@ -56,6 +56,7 @@ class ChorusPlantTile;
 class ChorusFlowerTile;
 class LuckyBlockTile;
 class GrindstoneTile;
+class ImbuingTableTile;
 class ObserverTile;
 class ArcadeMachineTile;
 class DrillTile;
@@ -646,6 +647,9 @@ public:
     // neoLegacy - Jelly Block (honey-block behaviour, see JellyBlockTile.h). Uses a free vanilla-range id: extended ids (2304+) have crashed before.
     static const int jelly_block_Id = 210;
 
+    // neoLegacy - Imbuing Table (Illager Invasion). 211 free at a4d50981 in the exact cache (210 jelly, 212 frosted ice; no word-211 in cached code/XML - cache is not the whole repo).
+    static const int imbuing_table_Id = 211;
+
     // structure_void    217
 	// 
 	//
@@ -972,6 +976,7 @@ public:
     static Tile* jellyBlock;	// neoLegacy - Jelly Block
     static Tile* boneTorch;	// neoLegacy - Bone Torch
     static Tile* superGelBlock;	// neoLegacy - Super Gel Block
+    static ImbuingTableTile* imbuingTable;	// neoLegacy - Imbuing Table
 
 
 	static TallGrass2* double_plant;

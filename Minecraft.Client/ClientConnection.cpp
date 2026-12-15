@@ -3345,6 +3345,22 @@ void ClientConnection::handleContainerOpen(shared_ptr<ContainerOpenPacket> packe
 			}
 		}
 		break;
+	case ContainerOpenPacket::IMBUING:	// neoLegacy - Imbuing Table
+		{
+			// ContainerOpenPacket has no block coordinates, so (like GRINDSTONE
+			// above) the client menu is built at the player's position.
+			// ImbuingMenu::stillValid returns true client-side; the server
+			// menu holds the real table coordinates and does the real check.
+			if(player->startImbuing(Mth::floor(player->x), Mth::floor(player->y), Mth::floor(player->z)))
+			{
+				player->containerMenu->containerId = packet->containerId;
+			}
+			else
+			{
+				failed = true;
+			}
+		}
+		break;
 	case ContainerOpenPacket::HORSE:
 		{
 			shared_ptr<EntityHorse> entity = dynamic_pointer_cast<EntityHorse>( getEntity(packet->entityId) );

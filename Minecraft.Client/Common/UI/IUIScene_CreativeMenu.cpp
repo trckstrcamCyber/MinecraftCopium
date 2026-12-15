@@ -775,6 +775,7 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Item::brewing_stand_Id)
 		ITEM(Tile::enchanting_table_Id)
         ITEM(Tile::grindstone_Id)
+        ITEM(Tile::imbuing_table_Id)	// neoLegacy - Imbuing Table
 		ITEM(Tile::beacon_Id)
 		ITEM(Tile::end_portal_frame_Id)
 		ITEM(Tile::jukebox_Id)

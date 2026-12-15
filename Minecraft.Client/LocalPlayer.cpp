@@ -936,6 +936,13 @@ bool LocalPlayer::startGrindstoneRepairing(int x, int y, int z)
 	return success;
 }
 
+bool LocalPlayer::startImbuing(int x, int y, int z)
+{
+	bool success = app.LoadImbuingMenu(GetXboxPad(), inventory, level, x, y, z );
+	if( success ) ui.PlayUISFX(eSFX_Press);
+	return success;
+}
+
 bool LocalPlayer::openFurnace(shared_ptr<FurnaceTileEntity> furnace)
 {
 	bool success = app.LoadFurnaceMenu(GetXboxPad(),inventory, furnace);

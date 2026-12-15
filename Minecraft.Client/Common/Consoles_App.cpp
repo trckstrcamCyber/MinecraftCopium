@@ -813,6 +813,25 @@ bool CMinecraftApp::LoadGrindstoneMenu(int iPad,shared_ptr<Inventory> inventory,
 	return success;
 }
 
+bool CMinecraftApp::LoadImbuingMenu(int iPad,shared_ptr<Inventory> inventory, Level *level, int x, int y, int z)
+{
+	bool success = true;
+
+	ImbuingScreenInput *initData = new ImbuingScreenInput();
+	initData->inventory = inventory;
+	initData->level = level;
+	initData->x = x;
+	initData->y = y;
+	initData->z = z;
+	initData->iPad = iPad;
+	if(app.GetLocalPlayerCount()>1) initData->bSplitscreen=true;
+	else initData->bSplitscreen=false;
+
+	success = ui.NavigateToScene(iPad,eUIScene_ImbuingMenu, initData);
+
+	return success;
+}
+
 bool CMinecraftApp::LoadTradingMenu(int iPad, shared_ptr<Inventory> inventory, shared_ptr<Merchant> trader, Level *level, const wstring &name)
 {
 	bool success = true;

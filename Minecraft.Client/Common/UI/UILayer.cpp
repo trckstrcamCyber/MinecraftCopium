@@ -267,6 +267,9 @@ bool UILayer::NavigateToScene(int iPad, EUIScene scene, void *initData)
 	case eUIScene_GrindstoneMenu:
 		newScene = new UIScene_GrindstoneMenu(iPad, initData, this);
 		break;
+	case eUIScene_ImbuingMenu:
+		newScene = new UIScene_ImbuingMenu(iPad, initData, this);
+		break;
 	case eUIScene_HopperMenu:
 		newScene = new UIScene_HopperMenu(iPad, initData, this);
 		break;
@@ -790,6 +793,7 @@ bool UILayer::updateFocusState(bool allowedFocus /* = false */)
 		case eUIScene_BeaconMenu:
 		case eUIScene_AnvilMenu:
 		case eUIScene_GrindstoneMenu:
+		case eUIScene_ImbuingMenu:
 			m_bContainerMenuDisplayed=true;
 
 			// Intentional fall-through

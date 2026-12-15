@@ -2401,6 +2401,7 @@ bool Recipes::isComplexOnly(Recipy *r)
 		// copper recipes below (registered in the shared list, gated here).
 		|| result->id == Item::platinum_sheet_Id
 		|| result->id == Item::hallowed_gem_Id
+		|| result->id == Tile::imbuing_table_Id	// neoLegacy - Imbuing Table (Complex-only)
 		|| result->id == Item::horn_of_sight_Id
 		// neoLegacy - Copper Age (Phase 3). Every Phase 3 recipe result is
 		// Complex-Table-only. Tiles (2305 raw copper block + 2306-2319 +

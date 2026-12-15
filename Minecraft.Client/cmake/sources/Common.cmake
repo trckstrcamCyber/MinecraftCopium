@@ -285,6 +285,8 @@ set(_MINECRAFT_CLIENT_COMMON_COMMON_UI_ALL_PLATFORMS
   "${BASE_DIR}/UI/IUIScene_AnvilMenu.h"
   "${BASE_DIR}UI/IUIScene_GrindstoneMenu.cpp"
   "${BASE_DIR}/UI/IUIScene_GrindstoneMenu.h"
+  "${BASE_DIR}/UI/IUIScene_ImbuingMenu.cpp"
+  "${BASE_DIR}/UI/IUIScene_ImbuingMenu.h"
   "${BASE_DIR}/UI/IUIScene_BeaconMenu.cpp"
   "${BASE_DIR}/UI/IUIScene_BeaconMenu.h"
   "${BASE_DIR}/UI/IUIScene_BrewingMenu.cpp"

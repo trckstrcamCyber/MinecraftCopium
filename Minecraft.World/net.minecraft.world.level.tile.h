@@ -4,6 +4,7 @@
 #include "AirTile.h"
 #include "AnvilTile.h"
 #include "GrindstoneTile.h"
+#include "ImbuingTableTile.h"
 #include "BarrierTile.h"
 #include "BaseEntityTile.h"
 #include "BasePressurePlateTile.h"

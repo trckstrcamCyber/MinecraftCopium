@@ -32,4 +32,7 @@
 #include "GrindstoneContainer.h"
 #include "GrindstoneResultSlot.h"
 #include "GrindstoneMenu.h"
+#include "ImbuingContainer.h"
+#include "ImbuingResultSlot.h"
+#include "ImbuingMenu.h"
 #include "RepairResultSlot.h"

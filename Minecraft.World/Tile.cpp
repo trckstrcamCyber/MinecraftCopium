@@ -28,6 +28,7 @@
 #include "BambooShootTile.h"
 #include "LuckyBlockTile.h"
 #include "GrindstoneTile.h"
+#include "ImbuingTableTile.h"	// neoLegacy - Imbuing Table
 #include "ConcreteTile.h"
 #include "ConcretePowderTile.h"
 #include "ObserverTile.h"
@@ -393,6 +394,7 @@ Tile *Tile::stairs_blackstone = nullptr;
 Tile *Tile::blackstoneWall = nullptr;
 Tile *Tile::lucky_block = nullptr;
 GrindstoneTile *Tile::grindstone = nullptr;
+ImbuingTableTile *Tile::imbuingTable = nullptr;	// neoLegacy - Imbuing Table
 Tile *Tile::concrete_powder = nullptr;
 Tile *Tile::concrete = nullptr;
 ObserverTile *Tile::observer = nullptr;
@@ -973,6 +975,24 @@ void Tile::staticCtor()
         ->setDescriptionId(IDS_TILE_GRINDSTONE)
         ->sendTileData()
         ->setUseDescriptionId(IDS_DESC_STONE);
+
+    // neoLegacy - Imbuing Table: full cube, enchanting-table textures tinted violet
+    // (no atlas cell, no tile entity). Explicit device/stone type so it lists with the
+    // other job-site blocks. Two statements like the grindstone: the setters return
+    // Tile*, so a chained assignment to ImbuingTableTile* would not type-check.
+    // No setIconName: registerIcons() registers the borrowed icons. The default
+    // TileItem loop at the end of staticCtor covers id 211.
+    Tile::imbuingTable = new ImbuingTableTile(imbuing_table_Id);
+    Tile::imbuingTable
+        ->setBaseItemTypeAndMaterial(
+            Item::eBaseItemType_device,
+            Item::eMaterial_stone)
+        ->setDestroyTime(2.0f)
+        ->setExplodeable(6.0f)
+        ->setSoundType(Tile::SOUND_STONE)
+        ->setDescriptionId(IDS_TILE_IMBUING_TABLE)
+        ->sendTileData()
+        ->setUseDescriptionId(IDS_DESC_IMBUING_TABLE);
 
     // ID 225 is intentionally reserved for the upcoming observer.
     // Concrete powder = 226, concrete = 227.
