@@ -1346,6 +1346,10 @@ void PreStitchedTextureMap::loadUVs()
 	    ADD_ICON(27, 1,  L"grindstone_pivot");
 	    ADD_ICON(27, 2,  L"grindstone_side");
 	    ADD_ICON(27, 3,  L"grindstone_round");
+	    ADD_ICON(59, 0,  L"imbuing_table_top");
+	    ADD_ICON(59, 1,  L"imbuing_table_front");
+	    ADD_ICON(59, 2,  L"imbuing_table_side");
+	    ADD_ICON(59, 3,  L"imbuing_table_bottom");
 	    ADD_ICON(21, 8, L"dark_oak_log");
 	    ADD_ICON(27, 4,  L"observer_top");
 	    ADD_ICON(27, 5,  L"observer_side");

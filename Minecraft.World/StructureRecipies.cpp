@@ -394,14 +394,19 @@ for (int i = 0; i < 16; i++)
 	// Recipes::isComplexOnly. Bare Tile::copperBlock matches any weathering aux
 	// (precedent in this file). Types L"sssctciczcicig" = 14 codes:
 	// s s s | c t (# copper Tile*) | c i (P paper) | c z (O dark-oak ItemInstance*)
-	// | c i (S primal essence) | c i (E XP bottle) | g (group S).
+	// | c i (S primal essence) | c i (E XP bottle) | g (group M).
+	// Group 'M' = Mechanisms tab (Recipes.cpp: L'M' -> eGroupType_Mechanism;
+	// the crafting UI filters on Recipy::getGroup(), so no file move is needed --
+	// redstone lamp/beacon above are group M in this same file). The ingredient
+	// key L'S' (Primal Essence) is unrelated and stays. Complex-only gate in
+	// Recipes::isComplexOnly is by result id and is unaffected.
 	r->addShapedRecipy(new ItemInstance(Tile::imbuingTable, 1), //
 		L"sssctciczcicig",
 		L"#P#", //
 		L"OSO", //
 		L"#E#", //
 		L'#', Tile::copperBlock, L'P', Item::paper, L'O', new ItemInstance(Tile::log2, 1, TreeTile2::DARK_TRUNK), L'S', Item::primal_essence, L'E', Item::experience_bottle,
-		L'S');
+		L'M');
 
 	// =================================================================
 	// neoLegacy - Copper Age (Phase 3). Copper + rose-gold blocks.

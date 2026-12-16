@@ -7,49 +7,29 @@
 
 // UNCOMPILED (2026-12-15).
 
-static const int TINT = 0xB08CFF;	// one violet for the in-world and the item path
 
 ImbuingTableTile::ImbuingTableTile(int id) : Tile(id, Material::stone)
 {
 	iconTop = nullptr;
 	iconBottom = nullptr;
+	iconFront = nullptr;
 }
 
 Icon *ImbuingTableTile::getTexture(int face, int data)
 {
 	if (face == Facing::UP) return iconTop;
 	if (face == Facing::DOWN) return iconBottom;
+	if (face == Facing::NORTH || face == Facing::WEST) return iconFront;
 	return icon;
 }
 
-// the enchanting table's textures (the same names EnchantmentTableTile registers)
+// Illager Invasion textures (terrain.png row 59, cols 0-3)
 void ImbuingTableTile::registerIcons(IconRegister *iconRegister)
 {
-	icon = iconRegister->registerIcon(L"enchantment_side");
-	iconTop = iconRegister->registerIcon(L"enchantment_top");
-	iconBottom = iconRegister->registerIcon(L"enchantment_bottom");
-}
-
-// Exact Tile.cpp: every getColor overload returns 0xffffff independently
-// (the 4J data overload does NOT delegate), so tint all of them.
-int ImbuingTableTile::getColor() const
-{
-	return TINT;
-}
-
-int ImbuingTableTile::getColor(LevelSource *level, int x, int y, int z)
-{
-	return TINT;
-}
-
-int ImbuingTableTile::getColor(LevelSource *level, int x, int y, int z, int data)
-{
-	return TINT;
-}
-
-int ImbuingTableTile::getColor(int auxData)
-{
-	return TINT;
+	icon = iconRegister->registerIcon(L"imbuing_table_side");
+	iconTop = iconRegister->registerIcon(L"imbuing_table_top");
+	iconBottom = iconRegister->registerIcon(L"imbuing_table_bottom");
+	iconFront = iconRegister->registerIcon(L"imbuing_table_front");
 }
 
 bool ImbuingTableTile::TestUse()
