@@ -29,6 +29,7 @@
 #include "LuckyBlockTile.h"
 #include "GrindstoneTile.h"
 #include "ImbuingTableTile.h"	// neoLegacy - Imbuing Table
+#include "MagicFireTile.h"	// neoLegacy - Magic Fire
 #include "ConcreteTile.h"
 #include "ConcretePowderTile.h"
 #include "ObserverTile.h"
@@ -395,6 +396,7 @@ Tile *Tile::blackstoneWall = nullptr;
 Tile *Tile::lucky_block = nullptr;
 GrindstoneTile *Tile::grindstone = nullptr;
 ImbuingTableTile *Tile::imbuingTable = nullptr;	// neoLegacy - Imbuing Table
+MagicFireTile *Tile::magicFire = nullptr;	// neoLegacy - Magic Fire
 Tile *Tile::concrete_powder = nullptr;
 Tile *Tile::concrete = nullptr;
 ObserverTile *Tile::observer = nullptr;
@@ -994,6 +996,20 @@ void Tile::staticCtor()
         ->sendTileData()
         ->setUseDescriptionId(IDS_DESC_IMBUING_TABLE);
 
+    // neoLegacy - Magic Fire: separate tile, NOT FireTile (no spread, burn-up,
+    // age or portal lighting). Light 10 is a public-docs inference from the
+    // mod copying soul-fire properties; 10/16 is this tree's convention
+    // (lit redstone ore). No icon name: registerIcons() registers both layers.
+    // No block item in the mod, so the default TileItem loop below excludes it.
+    Tile::magicFire = new MagicFireTile(magic_fire_Id);
+    Tile::magicFire
+        ->setDestroyTime(0.0f)
+        ->setLightEmission(10 / 16.0f)
+        ->setSoundType(Tile::SOUND_WOOD)
+        ->setDescriptionId(IDS_TILE_MAGIC_FIRE)
+        ->setNotCollectStatistics()
+        ->setUseDescriptionId(-1);
+
     // ID 225 is intentionally reserved for the upcoming observer.
     // Concrete powder = 226, concrete = 227.
 
@@ -1315,7 +1331,7 @@ void Tile::staticCtor()
 		{
 			if( Item::items[i] == nullptr)
 			{
-                if (i != cookie_miner_powered_Id && i != flappy_craft_powered_Id && i != mine_snake_powered_Id && i != bamboo_Id && i != bamboo_shoot_Id && i != copper_bulb_lit_Id)
+                if (i != cookie_miner_powered_Id && i != flappy_craft_powered_Id && i != mine_snake_powered_Id && i != bamboo_Id && i != bamboo_shoot_Id && i != copper_bulb_lit_Id && i != magic_fire_Id)
                 {
                     Item::items[i] = new TileItem(i - 256);
                 }

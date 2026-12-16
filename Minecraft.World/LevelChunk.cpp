@@ -1079,7 +1079,7 @@ bool LevelChunk::setTileAndData(int x, int y, int z, int _tile, int _data)
 			// otherwise we'll place fire on the client and if it isn't a suitable location then we have to wait a few frames before the server
 			// updates us to say it wasn't right. In the meantime, the client will have done some local lighting etc. and we can end up
 			// with errors when the update from the server comes in.
-			if( _tile == Tile::fire_Id )
+			if( _tile == Tile::fire_Id || _tile == Tile::magic_fire_Id )	// neoLegacy - same client lighting guard for Magic Fire (its mayPlace is support-only)
 			{
 				if(!Tile::tiles[_tile]->mayPlace(level, xOffs, y, zOffs ))
 				{

@@ -18,6 +18,7 @@ class RepeaterTile;
 class ComparatorTile;
 class DiodeTile;
 class FireTile;
+class MagicFireTile;
 class StemTile;
 class StairTile;
 class CocoaTile;
@@ -141,6 +142,7 @@ private:
 	bool tesselateTripwireSourceInWorld(Tile *tt, int x, int y, int z);
 	bool tesselateTripwireInWorld(Tile *tt, int x, int y, int z);
 	bool tesselateFireInWorld( FireTile* tt, int x, int y, int z );
+	bool tesselateMagicFireInWorld( MagicFireTile* tt, int x, int y, int z );
 	bool tesselateDustInWorld( Tile* tt, int x, int y, int z );
 	bool tesselateRailInWorld( RailTile* tt, int x, int y, int z );
 	bool tesselateLadderInWorld( Tile* tt, int x, int y, int z );

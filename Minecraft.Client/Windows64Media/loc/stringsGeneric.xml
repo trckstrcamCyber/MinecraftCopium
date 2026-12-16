@@ -11738,4 +11738,7 @@
 	<data name="IDS_DESC_SUPER_GEL_BLOCK"><value>A springy block formed from slime and jelly.</value></data>
 	<data name="IDS_TILE_IMBUING_TABLE"><value>Imbuing Table</value></data>
 	<data name="IDS_DESC_IMBUING_TABLE"><value>Raises an enchantment past its normal maximum, using an enchanted book and a Hallowed Gem.</value></data>
+	<data name="IDS_TILE_MAGIC_FIRE"><value>Magic Fire</value></data>
+	<data name="IDS_ITEM_MAGICAL_FIRE_CHARGE"><value>Magical Fire Charge</value></data>
+	<data name="IDS_DESC_MAGICAL_FIRE_CHARGE"><value>Sets a block alight with magic fire that harms all but illagers.</value></data>
 </root>

@@ -24,16 +24,36 @@
 
 namespace
 {
-	// Conjure flames (Java: ConjureFlamesGoal): needs a target. 3 magic damage, and a fire where it stands (or in an empty block next to that).
+	// Conjure flames (mod ConjureFlamesGoal + SetMagicFireUtil): needs a target.
+	// If the block below the target is air, short grass, a fern or tall grass the
+	// util does nothing; otherwise every such block in the centre plus its six
+	// face neighbours becomes Magic Fire (unsupported ones die at once through
+	// MagicFireTile::onPlace, the legacy updateShape). Then 3 magic damage.
+	// The mod has NO mob-griefing check here, so neither does this (the old
+	// vanilla-fire substitute had one; flagged in the staging notes).
 	class ConjureFlamesGoal : public SpellcasterUseSpellGoal
 	{
 		Sorcerer *sorcerer;
 
-		static bool tryFire(Level *level, int x, int y, int z)
+		static bool isAirOrGrass(Level *level, int x, int y, int z)
 		{
-			if (!level->isEmptyTile(x, y, z) || !Tile::fire->mayPlace(level, x, y, z)) return false;
-			level->setTileAndUpdate(x, y, z, Tile::fire_Id);
-			return true;
+			int t = level->getTile(x, y, z);
+			if (t == 0 || t == Tile::tallgrass_Id) return true;	// short grass and ferns share tallgrass_Id
+			if (t != Tile::double_plant_Id) return false;
+			// Tall grass only, not lilac, large fern, rose bush or peony: the
+			// variant lives on the lower half.
+			int data = level->getData(x, y, z);
+			if ((data & TallGrass2::UPPER_BIT) != 0)
+			{
+				if (level->getTile(x, y - 1, z) != Tile::double_plant_Id) return false;
+				data = level->getData(x, y - 1, z);
+			}
+			return (data & ~TallGrass2::UPPER_BIT) == TallGrass2::TALL_GRASS;
+		}
+
+		static void tryMagicFire(Level *level, int x, int y, int z)
+		{
+			if (isAirOrGrass(level, x, y, z)) level->setTileAndUpdate(x, y, z, Tile::magic_fire_Id);
 		}
 
 	public:
@@ -46,18 +66,35 @@ namespace
 			if (target == nullptr) return;
 
 			Level *level = sorcerer->level;
-			if (level->getGameRules()->getBoolean(GameRules::RULE_MOBGRIEFING))
+			int x = Mth::floor(target->x), y = Mth::floor(target->y), z = Mth::floor(target->z);
+			if (!isAirOrGrass(level, x, y - 1, z))
 			{
-				int x = Mth::floor(target->x), y = Mth::floor(target->y), z = Mth::floor(target->z);
-				if (!tryFire(level, x, y, z)
-					&& !tryFire(level, x + 1, y, z) && !tryFire(level, x - 1, y, z)
-					&& !tryFire(level, x, y, z + 1) && !tryFire(level, x, y, z - 1)
-					&& !tryFire(level, x, y + 1, z)) { /* nowhere to burn */ }
+				tryMagicFire(level, x, y, z);
+				tryMagicFire(level, x + 1, y, z);
+				tryMagicFire(level, x - 1, y, z);
+				tryMagicFire(level, x, y, z + 1);
+				tryMagicFire(level, x, y, z - 1);
+				tryMagicFire(level, x, y + 1, z);
+				tryMagicFire(level, x, y - 1, z);
 			}
 			shared_ptr<Entity> self = sorcerer->shared_from_this();
 			DamageSource *ds = DamageSource::indirectMagic(self, self);
 			target->hurt(ds, 3.0f);
 			delete ds;
+
+			// The mod throws 30 magic_flame particles at the target; there is no
+			// such particle type here, so witchMagic stands in. Level::addParticle
+			// only reaches level listeners, so whether clients see these from the
+			// server is unverified (staging notes).
+			Random *random = sorcerer->getRandom();
+			for (int i = 0; i < 30; i++)
+			{
+				level->addParticle(eParticleType_witchMagic,
+					target->x + (random->nextDouble() - 0.5) * 0.6,
+					target->y + 1.0 + (random->nextDouble() - 0.5),
+					target->z + (random->nextDouble() - 0.5) * 0.6,
+					0, 0.08, 0);
+			}
 		}
 		virtual int getCastWarmupTime() { return 60; }
 		virtual int getCastingTime() { return 60; }

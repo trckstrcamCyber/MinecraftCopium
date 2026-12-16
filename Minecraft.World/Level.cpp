@@ -2900,7 +2900,7 @@ bool Level::extinguishFire(shared_ptr<Player> player, int x, int y, int z, int f
 	if (face == 4) x--;
 	if (face == 5) x++;
 
-	if (getTile(x, y, z) == Tile::fire_Id)
+	if (getTile(x, y, z) == Tile::fire_Id || getTile(x, y, z) == Tile::magic_fire_Id)	// neoLegacy - Magic Fire punches out like fire
 	{
 		levelEvent(player, LevelEvent::SOUND_FIZZ, x, y, z, 0);
 		removeTile(x, y, z);

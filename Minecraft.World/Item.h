@@ -289,6 +289,7 @@ public:
 	static Item *unusual_dust;
 	static Item *illusionary_dust;
 	static Item *lost_candle;
+	static Item *magical_fire_charge;	// neoLegacy - Magic Fire (Creative-only, as in the mod)
 	static Item *primal_essence;
 	static Item *hallowed_gem;			// neoLegacy - Illager Invasion items (recipes)
 	static Item *horn_of_sight;
@@ -616,6 +617,7 @@ public:
 	static const int diamond_trident_Id		= 640;
 	static const int netherite_trident_Id	= 641;
 	static const int normal_trident_Id		= 642;	// neoLegacy - base trident
+	static const int magical_fire_charge_Id	= 643;	// neoLegacy - next after 642 in the exact cache (whole-repo sweep owed)
 	static const int cmonster_sword_Id		= 457;	// neoLegacy - CMonster sword
 	static const int mac10_Id				= 465;	// neoLegacy - reserved custom item ID
 	static const int bullet_9mm_Id			= 466;	// neoLegacy - reserved custom item ID

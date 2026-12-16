@@ -4,6 +4,7 @@
 #include "PlatinumHatchetItem.h"
 #include "IllusionaryDustItem.h"
 #include "LostCandleItem.h"
+#include "MagicalFireChargeItem.h"
 #include "HornOfSightItem.h"
 #include "GoatHornItem.h"
 #include "CrossbowItem.h"
@@ -124,6 +125,7 @@ Item *Item::platinum_hatchet = nullptr;
 Item *Item::unusual_dust = nullptr;
 Item *Item::illusionary_dust = nullptr;
 Item *Item::lost_candle = nullptr;
+Item *Item::magical_fire_charge = nullptr;
 Item *Item::primal_essence = nullptr;
 Item *Item::hallowed_gem = nullptr;	// neoLegacy - Illager Invasion items (recipes)
 Item *Item::horn_of_sight = nullptr;
@@ -569,6 +571,9 @@ void Item::staticCtor()
 		->setIconName(L"illusionary_dust")->setBaseItemTypeAndMaterial(eBaseItemType_treasure,	eMaterial_magic)->setDescriptionId(IDS_ITEM_ILLUSIONARY_DUST)->setUseDescriptionId(IDS_DESC_ILLUSIONARY_DUST);
 	Item::lost_candle = (new LostCandleItem(lost_candle_Id - 256))
 		->setIconName(L"lost_candle")->setBaseItemTypeAndMaterial(eBaseItemType_treasure,	eMaterial_magic)->setDescriptionId(IDS_ITEM_LOST_CANDLE)->setUseDescriptionId(IDS_DESC_LOST_CANDLE);
+	// neoLegacy - Magical Fire Charge: Creative-only in the mod (no recipe, loot, trade or dispenser behaviour). Torch/setfire like the vanilla fire charge. Original purple icon, items.png row 17 col 14.
+	Item::magical_fire_charge = (new MagicalFireChargeItem(magical_fire_charge_Id - 256))
+		->setIconName(L"magical_fire_charge")->setBaseItemTypeAndMaterial(eBaseItemType_torch,	eMaterial_setfire)->setDescriptionId(IDS_ITEM_MAGICAL_FIRE_CHARGE)->setUseDescriptionId(IDS_DESC_MAGICAL_FIRE_CHARGE);
 	Item::primal_essence = (new Item(primal_essence_Id - 256))
 		->setIconName(L"primal_essence")->setBaseItemTypeAndMaterial(eBaseItemType_treasure,	eMaterial_magic)->setDescriptionId(IDS_ITEM_PRIMAL_ESSENCE)->setUseDescriptionId(IDS_DESC_PRIMAL_ESSENCE);
 	// neoLegacy - Illager Invasion recipe items, mirroring the

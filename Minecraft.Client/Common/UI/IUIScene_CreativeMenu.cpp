@@ -1230,6 +1230,7 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Item::unusual_dust_Id)
 		ITEM(Item::illusionary_dust_Id)
 		ITEM(Item::lost_candle_Id)
+		ITEM(Item::magical_fire_charge_Id)	// neoLegacy - after the Lost Candle, as in the mod tab; Creative-only, Magic Fire itself has no item
 		ITEM(Item::goat_horn_Id)
 
 		// Brewing (TODO)

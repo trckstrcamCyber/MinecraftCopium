@@ -57,6 +57,7 @@ class ChorusFlowerTile;
 class LuckyBlockTile;
 class GrindstoneTile;
 class ImbuingTableTile;
+class MagicFireTile;
 class ObserverTile;
 class ArcadeMachineTile;
 class DrillTile;
@@ -256,7 +257,8 @@ public:
 	static const int SHAPE_END_ROD = 50;
 	static const int SHAPE_CHORUS_PLANT = 51;
 	static const int SHAPE_CHORUS_FLOWER = 52;
-	static const int SHAPE_COUNT = 53;
+	static const int SHAPE_MAGIC_FIRE = 53;	// neoLegacy - Magic Fire (unconditional fire planes, not FireTile)
+	static const int SHAPE_COUNT = 54;
 
 	static  Tile **tiles;
 
@@ -650,6 +652,9 @@ public:
     // neoLegacy - Imbuing Table (Illager Invasion). 211 free at a4d50981 in the exact cache (210 jelly, 212 frosted ice; no word-211 in cached code/XML - cache is not the whole repo).
     static const int imbuing_table_Id = 211;
 
+    // neoLegacy - Magic Fire (Illager Invasion). 209 free in the exact cache at bbf330c1 (cache is not the whole repo; repo-wide bare-number sweep still owed). Low 8-bit id on purpose: mob-placed, scheduled-tick fire avoids the ext-tile side table.
+    static const int magic_fire_Id = 209;
+
     // structure_void    217
 	// 
 	//
@@ -977,6 +982,7 @@ public:
     static Tile* boneTorch;	// neoLegacy - Bone Torch
     static Tile* superGelBlock;	// neoLegacy - Super Gel Block
     static ImbuingTableTile* imbuingTable;	// neoLegacy - Imbuing Table
+    static MagicFireTile* magicFire;	// neoLegacy - Magic Fire (no block item)
 
 
 	static TallGrass2* double_plant;

@@ -472,6 +472,7 @@ void PreStitchedTextureMap::loadUVs()
 		ADD_ICON(17,	11,	L"horn_of_sight")
 		ADD_ICON(17,	12,	L"amethyst_shard")
 		ADD_ICON(17,	13,	L"goat_horn")
+		ADD_ICON(17,	14,	L"magical_fire_charge")	// neoLegacy - original purple icon
 		// neoLegacy - Copper Age (Phase 1): copper ingot / nugget / raw copper, row 18 of the extended item atlas.
 		ADD_ICON(18,	0,	L"copper_ingot")
 		ADD_ICON(18,	1,	L"copper_nugget")
@@ -1350,6 +1351,8 @@ void PreStitchedTextureMap::loadUVs()
 	    ADD_ICON(59, 1,  L"imbuing_table_front");
 	    ADD_ICON(59, 2,  L"imbuing_table_side");
 	    ADD_ICON(59, 3,  L"imbuing_table_bottom");
+    ADD_ICON(59, 4,  L"magic_fire_0");	// neoLegacy - Magic Fire (animated strip in textures/blocks)
+    ADD_ICON(59, 5,  L"magic_fire_1");
 	    ADD_ICON(21, 8, L"dark_oak_log");
 	    ADD_ICON(27, 4,  L"observer_top");
 	    ADD_ICON(27, 5,  L"observer_side");

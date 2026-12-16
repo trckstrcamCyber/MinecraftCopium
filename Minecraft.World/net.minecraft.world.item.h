@@ -66,6 +66,7 @@
 
 // TU9
 #include "FireChargeItem.h"
+#include "MagicalFireChargeItem.h"
 #include "ItemFrame.h"
 #include "SpawnEggItem.h"
 #include "MultiTextureTileItem.h"

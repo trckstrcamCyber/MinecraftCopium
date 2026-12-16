@@ -44,6 +44,7 @@
 #include "FenceGateTile.h"
 #include "FenceTile.h"
 #include "FireTile.h"
+#include "MagicFireTile.h"
 #include "FlowerPotTile.h"
 #include "FurnaceTile.h"
 #include "GlassTile.h"
