@@ -12,6 +12,7 @@ class PerlinNoise;
 class RandomScatteredLargeFeature;
 class PillagerOutpostFeature;
 class IllagerStructureFeature;
+class FirecallerHutFeature;
 class OceanMonumentFeature;
 
 class RandomLevelSource : public ChunkSource
@@ -72,6 +73,7 @@ private:
 	RandomScatteredLargeFeature *scatteredFeature;
 	PillagerOutpostFeature *outpostFeature;	// neoLegacy
 	IllagerStructureFeature *illagerStructureFeature;	// neoLegacy - Sorcerer Hut, Illusioner Tower, Illager Fort
+	FirecallerHutFeature *firecallerHutFeature;	// neoLegacy - Firecaller Hut (mesa)
 	LargeFeature *canyonFeature;
 	OceanMonumentFeature *oceanMonument;
 private:

@@ -21,4 +21,5 @@
 #include "RandomScatteredLargeFeature.h"
 #include "PillagerOutpostFeature.h"
 #include "IllagerStructureFeature.h"
+#include "FirecallerHutFeature.h"
 #include "ScatteredFeaturePieces.h"

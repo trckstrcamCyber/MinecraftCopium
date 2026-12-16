@@ -14,6 +14,7 @@ public:
 	static const wstring OUTPOST;		// neoLegacy - for /locate
 	static const wstring ILLAGER_STRUCTURE;	// neoLegacy - for /locate: the nearest Sorcerer Hut, Illusioner Tower or Illager Fort
 	static const wstring PYREHEART_SANCTUM;	// neoLegacy - for /locate
+	static const wstring FIRECALLER_HUT;	// neoLegacy - for /locate firecaller
 
 	// neoLegacy - /locate: how many chunks StructureFeature::searchForGeneratedFeature
 	// spirals outward before giving up. 64 chunks (1024 blocks) comfortably covers

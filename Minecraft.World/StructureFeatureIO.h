@@ -18,6 +18,7 @@ enum EStructureStart
 	eStructureStart_EndCity,
 	eStructureStart_IllagerStructureStart,	// neoLegacy
 	eStructureStart_PyreheartSanctum,	// HellFire boss structure
+	eStructureStart_FirecallerHut,	// neoLegacy - appended, never renumber
 };
 
 enum EStructurePiece
@@ -103,6 +104,7 @@ enum EStructurePiece
 	// Illager Invasion structures (Sorcerer Hut, Illusioner Tower, Illager Fort)
 	eStructurePiece_IllagerStructurePiece,
 	eStructurePiece_PyreheartSanctumPiece,
+	eStructurePiece_FirecallerHutPiece,	// neoLegacy - appended, never renumber
 };
 
 class StructureFeatureIO

@@ -2505,7 +2505,7 @@ if (cmd == L"tp" || cmd == L"teleport")
 		if (structureArg.empty())
 		{
 			warn(L"Usage: /locate <structure>");
-			warn(L"Available: village, stronghold, mineshaft, monument, temple, outpost, illager, pyreheart");
+			warn(L"Available: village, stronghold, mineshaft, monument, temple, outpost, illager, firecaller, pyreheart");
 			return;
 		}
 
@@ -2546,6 +2546,11 @@ if (cmd == L"tp" || cmd == L"teleport")
 			featureKey = LargeFeature::ILLAGER_STRUCTURE;
 			displayName = L"Illager Structure (hut, tower or fort)";
 		}
+		else if (structureArg == L"firecaller" || structureArg == L"firecallerhut")
+		{
+			featureKey = LargeFeature::FIRECALLER_HUT;
+			displayName = L"Firecaller Hut";
+		}
 		else if (structureArg == L"pyreheart" || structureArg == L"pyreheartsanctum")
 		{
 			featureKey = LargeFeature::PYREHEART_SANCTUM;
@@ -2554,7 +2559,7 @@ if (cmd == L"tp" || cmd == L"teleport")
 		else
 		{
 			warn(L"Unknown structure: " + structureArg);
-			warn(L"Available: village, stronghold, mineshaft, monument, temple, outpost, illager, pyreheart");
+			warn(L"Available: village, stronghold, mineshaft, monument, temple, outpost, illager, firecaller, pyreheart");
 			return;
 		}
 

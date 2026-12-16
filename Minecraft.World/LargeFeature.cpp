@@ -10,6 +10,7 @@ const wstring LargeFeature::TEMPLE = L"Temple";		// neoLegacy - matches RandomSc
 const wstring LargeFeature::OUTPOST = L"Outpost";		// neoLegacy - matches PillagerOutpostFeature::getFeatureName()
 const wstring LargeFeature::ILLAGER_STRUCTURE = L"IllagerStructure";	// neoLegacy - matches IllagerStructureFeature::getFeatureName()
 const wstring LargeFeature::PYREHEART_SANCTUM = L"PyreheartSanctum";	// neoLegacy - for /locate; matches PyreheartSanctumFeature::getFeatureName() and HellRandomLevelSource::findNearestMapFeature
+const wstring LargeFeature::FIRECALLER_HUT = L"FirecallerHut";	// neoLegacy - matches FirecallerHutFeature::getFeatureName()
 
 LargeFeature::LargeFeature()
 {

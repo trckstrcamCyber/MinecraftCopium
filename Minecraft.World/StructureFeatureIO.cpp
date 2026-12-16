@@ -35,6 +35,7 @@ void StructureFeatureIO::staticCtor()
 	setStartId(eStructureStart_EndCity, EndCityFeature::EndCityStart::Create, L"EndCity");
 	setStartId(eStructureStart_IllagerStructureStart, IllagerStructureFeature::IllagerStart::Create, L"IllagerStructure");
 	setStartId(eStructureStart_PyreheartSanctum, PyreheartSanctumFeature::SanctumStart::Create, L"PyreheartSanctum");
+	setStartId(eStructureStart_FirecallerHut, FirecallerHutFeature::HutStart::Create, L"FirecallerHut");
 	setPieceId(eStructurePiece_PyreheartSanctumPiece, PyreheartSanctumFeature::SanctumPiece::Create, L"PyreheartSanctumPiece");
 	setPieceId(eStructurePiece_EndCityPiece, EndCityPieces::EndCityPiece::Create, L"ECP");
 
@@ -46,6 +47,7 @@ void StructureFeatureIO::staticCtor()
 	ScatteredFeaturePieces::loadStatic();
 	PillagerOutpostFeature::loadStatic();
 	IllagerStructureFeature::loadStatic();
+	FirecallerHutFeature::loadStatic();
 }
 
 wstring StructureFeatureIO::getEncodeId(StructureStart *start)

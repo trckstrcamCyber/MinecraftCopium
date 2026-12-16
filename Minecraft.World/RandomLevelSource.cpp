@@ -45,6 +45,8 @@ RandomLevelSource::RandomLevelSource(Level *level, int64_t seed, bool generateSt
 	outpostFeature->setVillageFeature(villageFeature);
 	illagerStructureFeature = new IllagerStructureFeature();
 	illagerStructureFeature->setVillageFeature(villageFeature);
+	firecallerHutFeature = new FirecallerHutFeature();
+	firecallerHutFeature->setVillageFeature(villageFeature);
 	canyonFeature = new CanyonFeature();
 	oceanMonument = new OceanMonumentFeature();
 
@@ -86,6 +88,7 @@ RandomLevelSource::~RandomLevelSource()
 	delete scatteredFeature;
 	delete outpostFeature;
 	delete illagerStructureFeature;
+	delete firecallerHutFeature;
 	delete canyonFeature;
 	delete oceanMonument;
 
@@ -445,6 +448,7 @@ LevelChunk *RandomLevelSource::getChunk(int xOffs, int zOffs)
 		scatteredFeature->apply(this, level, xOffs, zOffs, blocks);
 		outpostFeature->apply(this, level, xOffs, zOffs, blocks);
 		illagerStructureFeature->apply(this, level, xOffs, zOffs, blocks);
+		firecallerHutFeature->apply(this, level, xOffs, zOffs, blocks);
 		oceanMonument->apply(this, level, xOffs, zOffs, blocks);
 	}
 
@@ -750,6 +754,7 @@ void RandomLevelSource::postProcess(ChunkSource *parent, int xt, int zt)
 		scatteredFeature->postProcess(level, random, xt, zt);
 		outpostFeature->postProcess(level, random, xt, zt);
 		illagerStructureFeature->postProcess(level, random, xt, zt);
+		firecallerHutFeature->postProcess(level, random, xt, zt);
 		oceanMonument->postProcess(level, pprandom, xt, zt);
 	}
 	PIXEndNamedEvent();
@@ -945,6 +950,10 @@ TilePos *RandomLevelSource::findNearestMapFeature(Level *level, const wstring& f
 	{
 		return illagerStructureFeature->searchForGeneratedFeature(level, x, y, z, LargeFeature::LOCATE_SEARCH_RADIUS_CHUNKS);
 	}
+	if (LargeFeature::FIRECALLER_HUT == featureName && firecallerHutFeature != nullptr)
+	{
+		return firecallerHutFeature->searchForGeneratedFeature(level, x, y, z, LargeFeature::LOCATE_SEARCH_RADIUS_CHUNKS);
+	}
 	return nullptr;
 }
 
@@ -958,5 +967,6 @@ void RandomLevelSource::recreateLogicStructuresForChunk(int chunkX, int chunkZ)
 		scatteredFeature->apply(this, level, chunkX, chunkZ, byteArray());
 		outpostFeature->apply(this, level, chunkX, chunkZ, byteArray());
 		illagerStructureFeature->apply(this, level, chunkX, chunkZ, byteArray());
+		firecallerHutFeature->apply(this, level, chunkX, chunkZ, byteArray());
 	}
 }

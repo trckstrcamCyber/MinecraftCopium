@@ -15,6 +15,7 @@ class MineShaftFeature;
 class RandomScatteredLargeFeature;
 class PillagerOutpostFeature;
 class IllagerStructureFeature;
+class FirecallerHutFeature;
 class OceanMonumentFeature;
 
 class CustomLevelSource : public ChunkSource
@@ -39,6 +40,7 @@ private:
 	RandomScatteredLargeFeature *scatteredFeature;
 	PillagerOutpostFeature *outpostFeature;	// neoLegacy
 	IllagerStructureFeature *illagerStructureFeature;	// neoLegacy - Sorcerer Hut, Illusioner Tower, Illager Fort
+	FirecallerHutFeature *firecallerHutFeature;	// neoLegacy - Firecaller Hut (mesa)
     OceanMonumentFeature* oceanMonument;
  	LargeFeature *canyonFeature;
 	Level *level;

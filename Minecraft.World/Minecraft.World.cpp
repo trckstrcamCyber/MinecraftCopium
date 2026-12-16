@@ -78,6 +78,7 @@ void MinecraftWorld_RunStaticCtors()
 			RandomScatteredLargeFeature::staticCtor();
 			PillagerOutpostFeature::staticCtor();
 			IllagerStructureFeature::staticCtor();
+			FirecallerHutFeature::staticCtor();
 		}
 	}
 	EnderMan::staticCtor();
