@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "net.minecraft.world.level.h"
 #include "net.minecraft.world.entity.h"
+#include "net.minecraft.world.damagesource.h"
 #include "net.minecraft.world.h"
 #include "IconRegister.h"
 #include "Illager.h"
@@ -115,7 +116,10 @@ bool MagicFireTile::canInstantlyTick()
 
 // 3 in-fire damage to everything except illagers, and no lasting burn: this
 // tile is not in Level::containsFireTile, so nothing ignites the entity.
-// Entity::burn is the tree's own inFire hurt with the fire-immune check.
+// Entity::burn is protected, so this inlines its exact body through the
+// public isFireImmune()/hurt() pair: fire-immune entities take nothing,
+// everyone else takes DamageSource::inFire. hurt() is virtual, so subclass
+// damage handling still runs.
 // The Illager base class is the legacy stand-in for the mod's illager-friends
 // tag: the Surrendered (a Vex), the Ravager and the Witch are not Illagers,
 // so they burn, as in the mod.
@@ -123,7 +127,7 @@ void MagicFireTile::entityInside(Level *level, int x, int y, int z, shared_ptr<E
 {
 	if (level->isClientSide || entity == nullptr) return;
 	if (dynamic_cast<Illager *>(entity.get()) != nullptr) return;
-	entity->burn(3);
+	if (!entity->isFireImmune()) entity->hurt(DamageSource::inFire, 3);
 }
 
 void MagicFireTile::animateTick(Level *level, int x, int y, int z, Random *random)
