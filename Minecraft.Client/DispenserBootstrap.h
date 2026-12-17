@@ -25,5 +25,6 @@ public:
 		DispenserTile::REGISTRY.add(Item::flint_and_steel, new FlintAndSteelDispenseBehavior());
 		DispenserTile::REGISTRY.add(Item::dye, new DyeDispenseBehavior());
 		DispenserTile::REGISTRY.add(Item::items[Tile::tnt_Id], new TntDispenseBehavior());
+		DispenserTile::REGISTRY.add(Item::items[Tile::shulker_box_Id], new ShulkerBoxDispenseBehavior());
 	}
 };

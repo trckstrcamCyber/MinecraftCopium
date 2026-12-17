@@ -422,6 +422,7 @@ typedef enum _TEXTURE_NAME
 	TN_MOB_TRIDENT_ROSE_GOLD,
 	TN_MOB_TRIDENT_DIAMOND,
 	TN_MOB_TRIDENT_NETHERITE,
+	TN_MOB_TRIDENT_RIPTIDE,		// neoLegacy - the 64x64 riptide spin effect sheet (res/1_2_2/mob/trident/trident_riptide.png)
 
 	TN_COUNT,
 	

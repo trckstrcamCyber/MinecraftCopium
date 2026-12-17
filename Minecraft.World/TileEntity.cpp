@@ -3,6 +3,7 @@
 #include "net.minecraft.world.level.h"
 #include "net.minecraft.world.level.tile.h"
 #include "net.minecraft.world.level.tile.entity.h"
+#include "ShulkerBoxTileEntity.h"
 #include "TileEntity.h"
 #include "PistonPieceEntity.h"
 #include "ObserverTileEntity.h"
@@ -46,6 +47,7 @@ void TileEntity::staticCtor()
 	TileEntity::setId(CopperGolemStatueBlockEntity::create, eTYPE_COPPERGOLEMSTATUETILEENTITY, L"CopperGolemStatue");	// neoLegacy - Copper Age (Phase 5)
 	TileEntity::setId(ShelfTileEntity::create, eTYPE_SHELFTILEENTITY, L"Shelf");	// neoLegacy - Copper Age (Phase 6)
 	TileEntity::setId(CopperOxidationTileEntity::create, eTYPE_COPPEROXIDATIONTILEENTITY, L"CopperOxidation");	// neoLegacy - Copper Age (oxidation workaround, 2026-11-20)
+	TileEntity::setId(ShulkerBoxTileEntity::create, eTYPE_SHULKERBOXTILEENTITY, L"ShulkerBox");	// neoLegacy
 	TileEntity::setId(TheEndGatewayTileEntity::create, eTYPE_THEENDGATEWAYTILEENTITY, L"EndGateway");
 	TileEntity::setId(HellfireTrophyTileEntity::create, eTYPE_HELLFIRETROPHYTILEENTITY, L"HellfireTrophy");	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
 }

@@ -7,6 +7,18 @@
 #include "../Minecraft.Client/Minecraft.h"
 #include "../Minecraft.Client/LocalPlayer.h"
 #include "ContainerMenu.h"
+#include "ShulkerBoxTileEntity.h"
+
+namespace
+{
+	// neoLegacy - a slot inside a Shulker Box never takes another Shulker Box
+	class ShulkerBoxSlot : public Slot
+	{
+	public:
+		ShulkerBoxSlot(shared_ptr<Container> container, int slot, int x, int y) : Slot(container, slot, x, y) {}
+		bool mayPlace(shared_ptr<ItemInstance> item) override { return item == nullptr || item->id != Tile::shulker_box_Id; }
+	};
+}
 
 ContainerMenu::ContainerMenu(shared_ptr<Container> inventory, shared_ptr<Container> container) : AbstractContainerMenu()
 {
@@ -20,7 +32,10 @@ ContainerMenu::ContainerMenu(shared_ptr<Container> inventory, shared_ptr<Contain
 	{
 		for (int x = 0; x < 9; x++)
 		{
-			addSlot(new Slot(container, x + y * 9, 8 + x * 18, 18 + y * 18));
+			if (dynamic_pointer_cast<ShulkerBoxTileEntity>(container) != nullptr)
+				addSlot(new ShulkerBoxSlot(container, x + y * 9, 8 + x * 18, 18 + y * 18));
+			else
+				addSlot(new Slot(container, x + y * 9, 8 + x * 18, 18 + y * 18));
 		}
 	}
 
@@ -61,6 +76,9 @@ shared_ptr<ItemInstance> ContainerMenu::quickMoveStack(shared_ptr<Player> player
 		}
 		else
 		{
+			// neoLegacy - shift click must respect the no-box-in-box rule too
+			if (stack->id == Tile::shulker_box_Id && dynamic_pointer_cast<ShulkerBoxTileEntity>(container) != nullptr)
+				return nullptr;
 			if(!moveItemStackTo(stack, 0, containerRows * 9, false))
 			{
 				// 4J Stu - Brought forward from 1.2

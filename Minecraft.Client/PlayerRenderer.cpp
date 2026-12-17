@@ -20,6 +20,37 @@
 #include "SkeletonHeadModel.h"
 #include "Textures.h"
 
+// neoLegacy - Riptide spin effect (Java SpinAttackEffectLayer): two boxes of the 64x64 riptide sheet spinning around the player.
+static ResourceLocation RIPTIDE_LOCATION = ResourceLocation(TN_MOB_TRIDENT_RIPTIDE);
+
+// A box on a 64x64 sheet, the standard Minecraft layout (the same one the thrown trident uses). Culling is off while players render.
+static void riptideFace(Tesselator *t, float nx, float ny, float nz, const float c[4][3], float u1, float v1, float u2, float v2)
+{
+	const float inv = 1.0f / 64.0f;
+	t->begin();
+	t->normal(nx, ny, nz);
+	t->vertexUV(c[0][0], c[0][1], c[0][2], u2 * inv, v1 * inv);
+	t->vertexUV(c[1][0], c[1][1], c[1][2], u1 * inv, v1 * inv);
+	t->vertexUV(c[2][0], c[2][1], c[2][2], u1 * inv, v2 * inv);
+	t->vertexUV(c[3][0], c[3][1], c[3][2], u2 * inv, v2 * inv);
+	t->end();
+}
+
+static void riptideBox(Tesselator *t, float x0, float y0, float z0, float w, float h, float d, float tu, float tv)
+{
+	const float x1 = x0 + w, y1 = y0 + h, z1 = z0 + d;
+	const float f4 = tu, f5 = tu + d, f6 = tu + d + w, f7 = tu + d + w + w, f8 = tu + d + w + d, f9 = tu + d + w + d + w;
+	const float f10 = tv, f11 = tv + d, f12 = tv + d + h;
+	const float v0[3] = { x0, y0, z0 }, v1[3] = { x1, y0, z0 }, v2[3] = { x1, y1, z0 }, v3[3] = { x0, y1, z0 };
+	const float v4[3] = { x0, y0, z1 }, v5[3] = { x1, y0, z1 }, v6[3] = { x1, y1, z1 }, v7[3] = { x0, y1, z1 };
+	{ const float c[4][3] = { { v5[0], v5[1], v5[2] }, { v1[0], v1[1], v1[2] }, { v2[0], v2[1], v2[2] }, { v6[0], v6[1], v6[2] } }; riptideFace(t,  1, 0, 0, c, f6, f11, f8, f12); }
+	{ const float c[4][3] = { { v0[0], v0[1], v0[2] }, { v4[0], v4[1], v4[2] }, { v7[0], v7[1], v7[2] }, { v3[0], v3[1], v3[2] } }; riptideFace(t, -1, 0, 0, c, f4, f11, f5, f12); }
+	{ const float c[4][3] = { { v5[0], v5[1], v5[2] }, { v4[0], v4[1], v4[2] }, { v0[0], v0[1], v0[2] }, { v1[0], v1[1], v1[2] } }; riptideFace(t, 0, -1, 0, c, f5, f10, f6, f11); }
+	{ const float c[4][3] = { { v2[0], v2[1], v2[2] }, { v3[0], v3[1], v3[2] }, { v7[0], v7[1], v7[2] }, { v6[0], v6[1], v6[2] } }; riptideFace(t, 0,  1, 0, c, f6, f10, f7, f11); }
+	{ const float c[4][3] = { { v1[0], v1[1], v1[2] }, { v0[0], v0[1], v0[2] }, { v3[0], v3[1], v3[2] }, { v2[0], v2[1], v2[2] } }; riptideFace(t, 0, 0, -1, c, f5, f11, f6, f12); }
+	{ const float c[4][3] = { { v4[0], v4[1], v4[2] }, { v5[0], v5[1], v5[2] }, { v6[0], v6[1], v6[2] }, { v7[0], v7[1], v7[2] } }; riptideFace(t, 0, 0,  1, c, f8, f11, f9, f12); }
+}
+
 ResourceLocation PlayerRenderer::SKELETON_LOCATION = ResourceLocation(TN_MOB_SKELETON);
 ResourceLocation PlayerRenderer::WITHER_SKELETON_LOCATION = ResourceLocation(TN_MOB_WITHER_SKELETON);
 ResourceLocation PlayerRenderer::ZOMBIE_LOCATION = ResourceLocation(TN_MOB_ZOMBIE);
@@ -396,6 +427,27 @@ void PlayerRenderer::additionalRendering(shared_ptr<LivingEntity> _mob, float a)
 
 	// 4J - dynamic cast required because we aren't using templates/generics in our version
 	shared_ptr<Player> mob = dynamic_pointer_cast<Player>(_mob);
+
+	// neoLegacy - Riptide: the two spinning shells around the player (Java SpinAttackEffectLayer). Same space as Java's layers:
+	// we are inside setupRotations + the model flip here. VERIFY the size and offsets in game.
+	if (mob->isAutoSpinAttack() && !EntityRenderDispatcher::instance->isInventoryRender)
+	{
+		bindTexture(&RIPTIDE_LOCATION);
+		Tesselator *rt = Tesselator::getInstance();
+		const float age = static_cast<float>(mob->tickCount) + a;
+		for (int i = 0; i < 2; i++)
+		{
+			const float shift = -3.2f + 9.6f * (i + 1);
+			glPushMatrix();
+			glRotatef(age * -(45.0f + i * 5.0f), 0.0f, 1.0f, 0.0f);
+			const float shell = 0.75f;
+			glScalef(shell, shell, shell);
+			glTranslatef(0.0f, -0.2f + 0.6f * i, 0.0f);
+			glScalef(1.0f / 16.0f, 1.0f / 16.0f, 1.0f / 16.0f);
+			riptideBox(rt, -8.0f, -16.0f + shift, -8.0f, 16.0f, 32.0f, 16.0f, 0.0f, 0.0f);
+			glPopMatrix();
+		}
+	}
 
 	shared_ptr<ItemInstance> headGear = mob->inventory->getArmor(3);
 	if (headGear != nullptr)
@@ -897,6 +949,13 @@ void PlayerRenderer::setupRotations(shared_ptr<LivingEntity> _mob, float bob, fl
 		glRotatef(mob->getSleepRotation(), 0, 1, 0);
 		glRotatef(getFlipDegrees(mob), 0, 0, 1);
 		glRotatef(270, 0, 1, 0);
+	}
+	else if (mob->isAutoSpinAttack() && !EntityRenderDispatcher::instance->isInventoryRender)
+	{
+		// neoLegacy - Riptide (Java PlayerRenderer.setupRotations): lie along the look direction and spin
+		LivingEntityRenderer::setupRotations(mob, bob, bodyRot, a);
+		glRotatef(-90.0f - mob->xRot, 1.0f, 0.0f, 0.0f);
+		glRotatef((static_cast<float>(mob->tickCount) + a) * -75.0f, 0.0f, 1.0f, 0.0f);
 	}
 	else if (mob->isElytraFlying() && !EntityRenderDispatcher::instance->isInventoryRender)
 	{

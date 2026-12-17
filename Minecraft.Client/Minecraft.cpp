@@ -2877,6 +2877,7 @@ void Minecraft::tick(bool bFirst, bool bUpdateTextures)
 							*piUse = (Tile::chest->getContainer(level,x,y,z) != nullptr) ? IDS_TOOLTIPS_OPEN : -1;
 							break;
 
+						case Tile::shulker_box_Id:	// neoLegacy
 						case Tile::ender_chest_Id:
 						case Tile::chest_trap_Id:
 						case Tile::dropper_Id:

@@ -60,6 +60,16 @@ void Recipes::_init()
 
 void Recipes::_compileRecipes()
 {
+	// neoLegacy - Shulker Box: shell / chest / shell gives the purple box (data 10)
+	addShapedRecipy(new ItemInstance(Tile::shulker_box_Id, 1, 10),
+		L"sssctcig",
+		L"#",
+		L"C",
+		L"#",
+		L'C', static_cast<Tile *>(Tile::chest),
+		L'#', Item::shulker_shell,
+		L'D');
+
 	// neoLegacy - plain banners: 6 wool of one color + 1 stick. Wool aux is
 	// standard (0 = white); banner aux is dye order, so banner aux = 15 - wool aux.
 	for (int i = 0; i < 16; i++) {

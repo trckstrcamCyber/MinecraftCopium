@@ -17,6 +17,8 @@
 #include "net.minecraft.world.item.alchemy.h"
 #include "MobEffectInstance.h"
 #include "ExplosiveEnchantment.h"
+#include "TridentEnchantments.h"
+#include "LightningBolt.h"
 
 // 4J : WESTY : Added for other award, kill creeper with arrow.
 #include "net.minecraft.world.entity.monster.h"
@@ -59,6 +61,7 @@ void Arrow::_init()
 	torchArrow = false;
 	lootingLevel = -1;
 	tridentDealtDamage = false;
+	tridentReturnTicks = 0;
 	tridentSlot = -1;
 	thrownItem = nullptr;
 }
@@ -144,6 +147,8 @@ void Arrow::defineSynchedData()
 	entityData->define(ID_POTION, 0);
 	entityData->define(ID_TRIDENT_ITEM, 0);
 	entityData->define(ID_TRIDENT_DAMAGE, 0);
+	entityData->define(ID_TRIDENT_LOYALTY, static_cast<byte>(0));
+	entityData->define(ID_TRIDENT_RETURNING, static_cast<byte>(0));
 }
 
 
@@ -227,6 +232,24 @@ void Arrow::tick()
 		double sd = sqrt(xd * xd + zd * zd);
 		yRotO = yRot = static_cast<float>(atan2(xd, zd) * 180 / PI);
 		xRotO = xRot = static_cast<float>(atan2(yd, sd) * 180 / PI);
+	}
+
+	// neoLegacy - Loyalty (Java ThrownTrident.tick, plus Better Tridents' void return and Bedrock's lava return): once a loyal trident
+	// has hit something, sat in a block for 5 ticks, fallen out of the world or dropped into lava, it flies back to its owner.
+	if (isTrident() && getTridentLoyalty() > 0)
+	{
+		if (!level->isClientSide && !isTridentReturning())
+		{
+			if (tridentDealtDamage || (inGround && life > 4) || y < 0.0 || isInLava())
+			{
+				startTridentReturn();
+			}
+		}
+		if (isTridentReturning())
+		{
+			tickTridentReturn();
+			return;
+		}
 	}
 
 
@@ -337,6 +360,13 @@ void Arrow::tick()
 
 			if(isCritArrow()) dmg += random->nextInt(dmg / 2 + 2);
 
+			// neoLegacy - Impaling on a thrown trident: +2.5 per level against a mob in water or rain (Bedrock)
+			if (isTrident() && thrownItem != nullptr)
+			{
+				const int impaling = EnchantmentHelper::getEnchantmentLevel(Enchantment::impaling->id, thrownItem);
+				if (impaling > 0) dmg += static_cast<int>(Mth::ceil(ImpalingEnchantment::getBonus(impaling, res->entity)));
+			}
+
 			DamageSource *damageSource = nullptr;
 			if (owner == nullptr)
 			{
@@ -419,6 +449,29 @@ void Arrow::tick()
 						xd *= -0.01;
 						yd *= -0.1;
 						zd *= -0.01;
+
+						if (!level->isClientSide && thrownItem != nullptr)
+						{
+							// neoLegacy - Channeling: in a thunderstorm, a hit on a mob that is under open sky calls down lightning (Java onHitEntity)
+							if (EnchantmentHelper::getEnchantmentLevel(Enchantment::channeling->id, thrownItem) > 0 && level->isThundering())
+							{
+								const int bx = Mth::floor(res->entity->x);
+								const int by = Mth::floor(res->entity->y);
+								const int bz = Mth::floor(res->entity->z);
+								if (level->canSeeSky(bx, by, bz))
+								{
+									level->addGlobalEntity(std::make_shared<LightningBolt>(level, res->entity->x, res->entity->y, res->entity->z));
+									playSound(eSoundType_ITEM_TRIDENT_THUNDER, 5.0f, 1.0f);
+								}
+							}
+
+							// neoLegacy - Loyalty: a kill sends its drops and XP to the thrower
+							if (getTridentLoyalty() > 0 && owner != nullptr && owner->instanceof(eTYPE_LIVINGENTITY)
+								&& res->entity->instanceof(eTYPE_LIVINGENTITY) && !res->entity->isAlive())
+							{
+								TridentItem::captureLoyalDrops(dynamic_pointer_cast<LivingEntity>(owner), dynamic_pointer_cast<LivingEntity>(res->entity));
+							}
+						}
 					}
 					else
 					{
@@ -618,7 +671,8 @@ void Arrow::readAdditionalSaveData(CompoundTag *tag)
 
 void Arrow::playerTouch(shared_ptr<Player> player)
 {
-	if (level->isClientSide || !inGround || shakeTime > 0) return;
+	// neoLegacy - a trident flying back to its owner can be picked up on the way (Loyalty)
+	if (level->isClientSide || !(inGround || isTridentReturning()) || shakeTime > 0) return;
 
 	bool bRemove = pickup == PICKUP_ALLOWED || (pickup == PICKUP_CREATIVE_ONLY && player->abilities.instabuild);
 
@@ -741,6 +795,71 @@ void Arrow::setTridentItem(int itemId, int damage)
 }
 
 bool Arrow::isTrident() { return entityData->getInteger(ID_TRIDENT_ITEM) > 0; }
+
+// ---- Loyalty ---------------------------------------------------------------------------------------------------------------
+void Arrow::setTridentLoyalty(int level) { entityData->set(ID_TRIDENT_LOYALTY, static_cast<byte>(level)); }
+int Arrow::getTridentLoyalty() { return entityData->getByte(ID_TRIDENT_LOYALTY); }
+bool Arrow::isTridentReturning() { return entityData->getByte(ID_TRIDENT_RETURNING) != 0; }
+void Arrow::setTridentReturning(bool returning) { entityData->set(ID_TRIDENT_RETURNING, static_cast<byte>(returning ? 1 : 0)); }
+
+void Arrow::startTridentReturn()
+{
+	setTridentReturning(true);
+	inGround = false;
+	shakeTime = 0;
+	tridentReturnTicks = 0;
+}
+
+// Java ThrownTrident.tick, loyalty branch: with no physics (it passes through blocks) the trident drifts toward its owner's eyes,
+// speeding up by 0.05 per loyalty level each tick. Both sides run it (the client knows the owner from the add-entity packet).
+void Arrow::tickTridentReturn()
+{
+	shared_ptr<Entity> target = owner;
+
+	// Owner gone, dead, or in another dimension: drop the trident where it is (Java: isAcceptableReturnOwner).
+	// (The owner is not saved with the arrow, so a loyal trident that was in flight across a save also lands here.)
+	if (target == nullptr || !target->isAlive() || target->level != level)
+	{
+		if (!level->isClientSide)
+		{
+			if (pickup == PICKUP_ALLOWED) spawnAtLocation(getPickupItem(), 0.1f);
+			remove();
+		}
+		return;
+	}
+
+	const int loyalty = getTridentLoyalty();
+	const double ex = target->x - x;
+	const double ey = (target->y + target->getHeadHeight()) - y;
+	const double ez = target->z - z;
+	const double dist = sqrt(ex * ex + ey * ey + ez * ez);
+
+	y += ey * 0.015 * loyalty;
+	if (dist > 0.0001)
+	{
+		const double accel = 0.05 * loyalty;
+		xd = xd * 0.95 + ex / dist * accel;
+		yd = yd * 0.95 + ey / dist * accel;
+		zd = zd * 0.95 + ez / dist * accel;
+	}
+	x += xd;
+	y += yd;
+	z += zd;
+	setPos(x, y, z);
+
+	// keep pointing the way it flies
+	const double sd = sqrt(xd * xd + zd * zd);
+	yRotO = yRot;
+	xRotO = xRot;
+	yRot = static_cast<float>(atan2(xd, zd) * 180 / PI);
+	xRot = static_cast<float>(atan2(yd, sd) * 180 / PI);
+
+	if (tridentReturnTicks == 0)
+	{
+		playSound(eSoundType_ITEM_TRIDENT_RETURN, 10.0f, 1.0f);
+	}
+	tridentReturnTicks++;
+}
 int Arrow::getTridentItemId() { return entityData->getInteger(ID_TRIDENT_ITEM); }
 int Arrow::getTridentDamage() { return entityData->getInteger(ID_TRIDENT_DAMAGE); }
 

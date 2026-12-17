@@ -27,6 +27,7 @@ public:
 	static const int GRINDSTONE = 18; // neoLegacy Added
 	static const int COMPLEX_WORKBENCH = 19; // neoLegacy Added - Complex Table (client must know, or it opens a plain crafting UI)
 	static const int IMBUING = 20; // neoLegacy Added - Imbuing Table
+	static const int SHULKER_BOX = 21; // neoLegacy Added - client must know, to forbid boxes inside boxes
 
 	int containerId;
 	int type;

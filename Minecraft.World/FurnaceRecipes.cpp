@@ -87,6 +87,11 @@ FurnaceRecipes::FurnaceRecipes()
         new ItemInstance(Tile::blackstone, 1, BlackStoneTile::CRACKED_POLISHED_BLACKSTONE_BRICKS),
         .1f);
 
+	// neoLegacy - stained clay bakes into the matching glazed terracotta
+	for (int colour = 0; colour < 16; ++colour)
+		addFurnaceRecipy(new ItemInstance(Tile::stained_hardened_clay, 1, colour),
+			new ItemInstance(Tile::glazed_terracotta_Id + colour / 4, 1, colour % 4), .1f);
+
 	// special silk touch related recipes:
 	addFurnaceRecipy(Tile::coal_ore_Id, new ItemInstance(Item::coal), .1f);
 	addFurnaceRecipy(Tile::redstone_ore_Id, new ItemInstance(Item::redstone), .7f);

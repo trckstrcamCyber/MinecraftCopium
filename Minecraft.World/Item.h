@@ -539,6 +539,7 @@ public:
 	static Item *tnt_minecart;
 	static Item *hopper_minecart;
 	static Item *diamond_minecart;	// neoLegacy
+	static Item *shulker_shell;	// neoLegacy
 
 	static Item *iron_horse_armor;
 	static Item *golden_horse_armor;
@@ -879,6 +880,7 @@ public:
 	static const int tnt_minecart_Id = 407;
 	static const int hopper_minecart_Id = 408;
 	static const int diamond_minecart_Id = 450;	// neoLegacy
+	static const int shulker_shell_Id = 510;	// neoLegacy - Shulker Shell
 
 	static const int iron_horse_armor_Id = 417;
 	static const int golden_horse_armor_Id = 418;

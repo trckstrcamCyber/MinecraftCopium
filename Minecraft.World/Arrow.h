@@ -29,6 +29,8 @@ private:
 	static const int ID_POTION = 18;
 	static const int ID_TRIDENT_ITEM = 19;
 	static const int ID_TRIDENT_DAMAGE = 20;
+	static const int ID_TRIDENT_LOYALTY = 21;		// neoLegacy - Loyalty level of the thrown trident (byte), synched so clients fly the return path too
+	static const int ID_TRIDENT_RETURNING = 22;	// neoLegacy - the trident is on its way back to its owner (byte, 0/1)
 
 private:
 	int xTile;
@@ -58,6 +60,10 @@ private:
 	vector<int> piercedEntities;	// ids of the mobs a piercing arrow has already hit
 
 	// neoLegacy - tridents (Arrow-backed). Server side only.
+	int tridentReturnTicks;			// ticks spent flying back (the return sound plays on the first)
+	void setTridentReturning(bool returning);
+	void startTridentReturn();
+	void tickTridentReturn();
 	bool tridentDealtDamage;		// like Java's ThrownTrident.dealtDamage: it hit something, bounced off, and cannot hit anything else
 	int tridentSlot;				// inventory slot it was thrown from, -1 = unknown
 	shared_ptr<ItemInstance> thrownItem;	// the thrown stack (enchantments, name, damage), null = rebuild from the item id + damage
@@ -116,6 +122,10 @@ public:
 	// neoLegacy - Better Tridents: the slot a thrown trident came from (-1 = unknown) and a copy of the thrown stack, so the
 	// trident comes back with its enchantments / name / durability and returns to the slot it left. Server side only, nothing is synched.
 	void setTridentSlot(int slot) { tridentSlot = slot; }
+	// neoLegacy - Loyalty
+	void setTridentLoyalty(int level);
+	int getTridentLoyalty();
+	bool isTridentReturning();
 	int getTridentSlot() { return tridentSlot; }
 	void setThrownItem(shared_ptr<ItemInstance> item) { thrownItem = item; }
 	bool isTrident();

@@ -572,6 +572,12 @@ const WCHAR *ConsoleSoundEngine::wchSoundNames[eSoundType_MAX]=
 
 	// neoLegacy - Super Gel Block (see SoundTypes.h)
 	L"block.super_gel.bounce",	//eSoundType_BLOCK_SUPER_GEL_BOUNCE,
+
+	// neoLegacy - Shulker Box open/close (see SoundTypes.h). Placeholder
+	// aliases to the existing entity shulker audio already in the repo;
+	// no extracted block/shulker_box sounds are included.
+	L"entity.shulker.open",		//eSoundType_BLOCK_SHULKER_BOX_OPEN,
+	L"entity.shulker.close",	//eSoundType_BLOCK_SHULKER_BOX_CLOSE,
 };
 
 

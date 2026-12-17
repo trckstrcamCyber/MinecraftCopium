@@ -456,3 +456,46 @@ shared_ptr<ItemInstance> TntDispenseBehavior::execute(BlockSource *source, share
 	}
 	return dispensed;
 }
+
+
+/* Shulker Box */
+
+// neoLegacy: a dispenser places a shulker box in front of itself instead
+// of dropping it as an item. Colour, stored contents and custom name all
+// travel through the same setPlacedBy path a player placement uses. The
+// box has no facing data in this port (data is the colour), so it always
+// places lid-up. If the target cannot take the box, the item stays in the
+// dispenser and the failure click plays.
+shared_ptr<ItemInstance> ShulkerBoxDispenseBehavior::execute(BlockSource *source, shared_ptr<ItemInstance> dispensed, eOUTCOME &outcome)
+{
+	FacingEnum *facing = DispenserTile::getFacing(source->getData());
+	Level *world = source->getWorld();
+
+	int targetX = source->getBlockX() + facing->getStepX();
+	int targetY = source->getBlockY() + facing->getStepY();
+	int targetZ = source->getBlockZ() + facing->getStepZ();
+	int colour = dispensed->getAuxValue() & 15;
+
+	if (!world->mayPlace(Tile::shulker_box_Id, targetX, targetY, targetZ, false,
+			source->getData() & DispenserTile::FACING_MASK, nullptr, dispensed) ||
+		!world->setTileAndData(targetX, targetY, targetZ, Tile::shulker_box_Id, colour, Tile::UPDATE_ALL))
+	{
+		outcome = LEFT_ITEM;
+		return dispensed;
+	}
+
+	if (world->getTile(targetX, targetY, targetZ) == Tile::shulker_box_Id)
+	{
+		Tile::tiles[Tile::shulker_box_Id]->setPlacedBy(world, targetX, targetY, targetZ, nullptr, dispensed);
+		Tile::tiles[Tile::shulker_box_Id]->finalizePlacement(world, targetX, targetY, targetZ, colour);
+	}
+
+	world->playSound(targetX + 0.5f, targetY + 0.5f, targetZ + 0.5f,
+		Tile::shulkerBox->soundType->getPlaceSound(),
+		(Tile::shulkerBox->soundType->getVolume() + 1) / 2,
+		Tile::shulkerBox->soundType->getPitch() * 0.8f);
+
+	outcome = ACTIVATED_ITEM;
+	dispensed->remove(1);
+	return dispensed;
+}

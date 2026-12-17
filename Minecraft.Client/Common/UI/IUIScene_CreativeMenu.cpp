@@ -474,6 +474,22 @@ void IUIScene_CreativeMenu::staticCtor()
         ITEM_AUX(Tile::concrete_powder_Id, 6)  // Magenta
         ITEM_AUX(Tile::concrete_powder_Id, 5)  // Orange
         ITEM_AUX(Tile::concrete_powder_Id, 0)  // White
+		ITEM_AUX(Tile::glazed_terracotta_Id + 0, 0) // neoLegacy - white glazed terracotta
+		ITEM_AUX(Tile::glazed_terracotta_Id + 0, 1) // neoLegacy - orange glazed terracotta
+		ITEM_AUX(Tile::glazed_terracotta_Id + 0, 2) // neoLegacy - magenta glazed terracotta
+		ITEM_AUX(Tile::glazed_terracotta_Id + 0, 3) // neoLegacy - light_blue glazed terracotta
+		ITEM_AUX(Tile::glazed_terracotta_Id + 1, 0) // neoLegacy - yellow glazed terracotta
+		ITEM_AUX(Tile::glazed_terracotta_Id + 1, 1) // neoLegacy - lime glazed terracotta
+		ITEM_AUX(Tile::glazed_terracotta_Id + 1, 2) // neoLegacy - pink glazed terracotta
+		ITEM_AUX(Tile::glazed_terracotta_Id + 1, 3) // neoLegacy - gray glazed terracotta
+		ITEM_AUX(Tile::glazed_terracotta_Id + 2, 0) // neoLegacy - silver glazed terracotta
+		ITEM_AUX(Tile::glazed_terracotta_Id + 2, 1) // neoLegacy - cyan glazed terracotta
+		ITEM_AUX(Tile::glazed_terracotta_Id + 2, 2) // neoLegacy - purple glazed terracotta
+		ITEM_AUX(Tile::glazed_terracotta_Id + 2, 3) // neoLegacy - blue glazed terracotta
+		ITEM_AUX(Tile::glazed_terracotta_Id + 3, 0) // neoLegacy - brown glazed terracotta
+		ITEM_AUX(Tile::glazed_terracotta_Id + 3, 1) // neoLegacy - green glazed terracotta
+		ITEM_AUX(Tile::glazed_terracotta_Id + 3, 2) // neoLegacy - red glazed terracotta
+		ITEM_AUX(Tile::glazed_terracotta_Id + 3, 3) // neoLegacy - black glazed terracotta
 
 
 	// Decoration
@@ -769,6 +785,22 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM_AUX(Tile::copper_chest_Id, 6)
 		ITEM_AUX(Tile::copper_chest_Id, 7)
 		ITEM(Tile::ender_chest_Id)
+		ITEM_AUX(Tile::shulker_box_Id, 0)	// neoLegacy - white shulker box
+		ITEM_AUX(Tile::shulker_box_Id, 1)	// neoLegacy - orange shulker box
+		ITEM_AUX(Tile::shulker_box_Id, 2)	// neoLegacy - magenta shulker box
+		ITEM_AUX(Tile::shulker_box_Id, 3)	// neoLegacy - light_blue shulker box
+		ITEM_AUX(Tile::shulker_box_Id, 4)	// neoLegacy - yellow shulker box
+		ITEM_AUX(Tile::shulker_box_Id, 5)	// neoLegacy - lime shulker box
+		ITEM_AUX(Tile::shulker_box_Id, 6)	// neoLegacy - pink shulker box
+		ITEM_AUX(Tile::shulker_box_Id, 7)	// neoLegacy - gray shulker box
+		ITEM_AUX(Tile::shulker_box_Id, 8)	// neoLegacy - silver shulker box
+		ITEM_AUX(Tile::shulker_box_Id, 9)	// neoLegacy - cyan shulker box
+		ITEM_AUX(Tile::shulker_box_Id, 10)	// neoLegacy - purple shulker box
+		ITEM_AUX(Tile::shulker_box_Id, 11)	// neoLegacy - blue shulker box
+		ITEM_AUX(Tile::shulker_box_Id, 12)	// neoLegacy - brown shulker box
+		ITEM_AUX(Tile::shulker_box_Id, 13)	// neoLegacy - green shulker box
+		ITEM_AUX(Tile::shulker_box_Id, 14)	// neoLegacy - red shulker box
+		ITEM_AUX(Tile::shulker_box_Id, 15)	// neoLegacy - black shulker box
 		ITEM(Tile::crafting_table_Id)
         ITEM(Tile::complex_table_Id)
 		ITEM(Tile::furnace_Id)
@@ -1088,6 +1120,7 @@ void IUIScene_CreativeMenu::staticCtor()
 
 
 		ITEM(Item::fire_charge_Id)
+		ITEM(Item::magical_fire_charge_Id)	// neoLegacy - immediately after the vanilla Fire Charge; Creative-only, Magic Fire itself has no item
 		ITEM(Item::shears_Id)
 		ITEM(Item::fishing_rod_Id)
 		ITEM(Item::platinum_hatchet_Id)
@@ -1188,6 +1221,7 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Item::prismarine_shard_Id)
 		ITEM(Item::netherwart_seeds_Id)
 		ITEM(Item::chorus_fruit_popped_Id)
+		ITEM(Item::shulker_shell_Id)	// neoLegacy
 		ITEM(Item::wheat_seeds_Id)
 		ITEM(Item::melon_seeds_Id)
 		ITEM(Item::pumpkin_seeds_Id)
@@ -1230,7 +1264,6 @@ void IUIScene_CreativeMenu::staticCtor()
 		ITEM(Item::unusual_dust_Id)
 		ITEM(Item::illusionary_dust_Id)
 		ITEM(Item::lost_candle_Id)
-		ITEM(Item::magical_fire_charge_Id)	// neoLegacy - after the Lost Candle, as in the mod tab; Creative-only, Magic Fire itself has no item
 		ITEM(Item::goat_horn_Id)
 
 		// Brewing (TODO)

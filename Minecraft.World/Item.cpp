@@ -404,6 +404,7 @@ Item* Item::prismarine_crystal = nullptr;
 Item* Item::prismarine_shard = nullptr;
 
 Item* Item::elytra = nullptr;
+Item* Item::shulker_shell = nullptr;
 Item* Item::chorus_fruit = nullptr;
 Item* Item::chorus_fruit_popped = nullptr;
 Item* Item::end_crystal = nullptr;
@@ -931,6 +932,7 @@ void Item::staticCtor()
 	Item::armor_stand = (new ArmorStandItem(160))							->setBaseItemTypeAndMaterial(eBaseItemType_HangingItem,eMaterial_cloth)->setIconName(L"armorStand")->setDescriptionId(IDS_ITEM_ARMOR_STAND)->setUseDescriptionId(IDS_DESC_ARMOR_STAND);
 	Item::prismarine_crystal = (new Item(154))->setIconName(L"prismarineCrystal")->setDescriptionId(IDS_ITEM_PRISMARINE_CRYSTAL)->setUseDescriptionId(IDS_ITEM_PRISMARINE_CRYSTAL_DESC);
 	Item::prismarine_shard = (new Item(153))->setIconName(L"prismarineShard")->setDescriptionId(IDS_ITEM_PRISMARINE_SHARD)->setUseDescriptionId(IDS_ITEM_PRISMARINE_SHARD_DESC);
+	Item::shulker_shell = (new Item(shulker_shell_Id - 256))->setBaseItemTypeAndMaterial(eBaseItemType_undefined, eMaterial_purpur)->setIconName(L"shulker_shell")->setDescriptionId(IDS_ITEM_SHULKER_SHELL)->setUseDescriptionId(IDS_DESC_SHULKER_SHELL);
 	Item::elytra = (new ElytraItem())->setBaseItemTypeAndMaterial(eBaseItemType_chestplate, eMaterial_cloth)->setIconName(L"elytra")->setDescriptionId(IDS_ITEM_ELYTRA)->setUseDescriptionId(IDS_ITEM_ELYTRA);
 	Item::chorus_fruit = static_cast<FoodItem*>((new ChorusFruitItem(chorus_fruit_Id - 256, 4, FoodConstants::FOOD_SATURATION_LOW))->setIconName(L"chorus_fruit")->setDescriptionId(IDS_ITEM_CHORUS_FRUIT)->setUseDescriptionId(IDS_DESC_ITEM_CHORUS_FRUIT))->setCanAlwaysEat();
 	Item::chorus_fruit_popped = (new Item(chorus_fruit_popped_Id - 256))->setBaseItemTypeAndMaterial(eBaseItemType_undefined, eMaterial_purpur)->setIconName(L"chorus_fruit_popped")->setDescriptionId(IDS_ITEM_CHORUS_FRUIT_POPPED)->setUseDescriptionId(IDS_DESC_ITEM_CHORUS_FRUIT_POPPED);
@@ -1589,6 +1591,7 @@ const int Item::ender_pearl_Id		;
 const int Item::blaze_rod_Id			;
 const int Item::ghast_tear_Id			;
 const int Item::gold_nugget_Id		;
+const int Item::shulker_shell_Id;
 const int Item::netherwart_seeds_Id;
 const int Item::potion_Id			;
 const int Item::glass_bottle_Id		;

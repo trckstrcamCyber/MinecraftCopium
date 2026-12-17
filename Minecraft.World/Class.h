@@ -369,6 +369,7 @@ enum eINSTANCEOF
 		eTYPE_COPPEROXIDATIONTILEENTITY		= eTYPE_TILEENTITY | 0x1b, // neoLegacy - Copper Age (oxidation workaround, 2026-11-20)
 		eTYPE_THEENDGATEWAYTILEENTITY		= eTYPE_TILEENTITY | 0x1c, // TU46 - The End (upstream 0x14 collides with CONCRETECOLOR)
 		eTYPE_HELLFIRETROPHYTILEENTITY	= eTYPE_TILEENTITY | 0x1d, // neoLegacy - HellFire trophy (placeable, 2026-11-30)
+		eTYPE_SHULKERBOXTILEENTITY			= eTYPE_TILEENTITY | 0x1e, // neoLegacy - Shulker Box
 		
 		eTYPE_DISPENSERTILEENTITY			= eTYPE_TILEENTITY | BIT_DISPENSERTILEENTITY,
 			eTYPE_DROPPERTILEENTITY			= eTYPE_DISPENSERTILEENTITY | 0x1,
@@ -643,6 +644,7 @@ public:
 		classes->push_back( SUBCLASS(eTYPE_SHELFTILEENTITY				)->addParent( eTYPE_TILEENTITY			) ); // neoLegacy - Copper Age (Phase 6)
 		classes->push_back( SUBCLASS(eTYPE_COPPEROXIDATIONTILEENTITY		)->addParent( eTYPE_TILEENTITY			) ); // neoLegacy - Copper Age (oxidation workaround, 2026-11-20)
 		classes->push_back( SUBCLASS(eTYPE_THEENDGATEWAYTILEENTITY		)->addParent( eTYPE_TILEENTITY			) ); // TU46 - The End
+		classes->push_back( SUBCLASS(eTYPE_SHULKERBOXTILEENTITY		)->addParent( eTYPE_TILEENTITY			) ); // neoLegacy
 		classes->push_back( SUBCLASS(eTYPE_HELLFIRETROPHYTILEENTITY		)->addParent( eTYPE_TILEENTITY			) ); // neoLegacy - HellFire trophy (placeable, 2026-11-30)
 		classes->push_back( SUBCLASS(eTYPE_DISPENSERTILEENTITY			)->addParent( eTYPE_TILEENTITY			) );
 		classes->push_back( SUBCLASS(eTYPE_DROPPERTILEENTITY			)->addParent( eTYPE_DISPENSERTILEENTITY ) );

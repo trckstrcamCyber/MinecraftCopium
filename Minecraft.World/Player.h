@@ -68,6 +68,7 @@ private:
 protected:
 	static const int FLAG_HIDE_CAPE = 1;
 	static const int FLAG_ELYTRA_FLYING = 2; // bit 2 of DATA_PLAYER_FLAGS_ID
+	static const int FLAG_AUTO_SPIN_ATTACK = 3; // neoLegacy - bit 3 of DATA_PLAYER_FLAGS_ID: riptide spin
 
 
 public:
@@ -106,6 +107,15 @@ public:
 	float impulseImpactY;
 	void startFireworkBoost(shared_ptr<ItemInstance> firework);
 	bool isElytraFlying();
+
+	// neoLegacy - Riptide spin attack (Java startAutoSpinAttack): for `autoSpinAttackTicks` ticks the player spins, and the first
+	// mob they touch is hit with a normal melee attack. Counted on both sides; the flag is synched so other players see the spin.
+	int autoSpinAttackTicks;
+	void startAutoSpinAttack(int ticks);
+	bool isAutoSpinAttack();
+private:
+	void checkAutoSpinAttack();
+public:
 	virtual void setElytraFlying(bool flying);
 
 	virtual void onElytraKineticDamage(float damage);

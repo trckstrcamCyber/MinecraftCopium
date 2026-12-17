@@ -364,6 +364,8 @@ bool PistonBaseTile::triggerEvent(Level *level, int x, int y, int z, int param1,
 					int reaction = Tile::tiles[twoTile]->getPistonPushReaction();
 					canPull = reaction == Material::PUSH_NORMAL || reaction == Material::PUSH_SLIME
 						|| twoTile == Tile::piston_Id || twoTile == Tile::sticky_piston_Id;
+					// neoLegacy - Java: glazed terracotta can be pushed but never pulled
+					if (Tile::isGlazedTerracottaId(twoTile)) canPull = false;
 				}
 
 				if (!canPull)
@@ -586,6 +588,8 @@ namespace
 		static bool isSticky(int tile) { return isSlime(tile) || isJelly(tile); }
 		static bool canStickToEachOther(int a, int b)
 		{
+			// neoLegacy - Java: nothing sticks to glazed terracotta
+			if (Tile::isGlazedTerracottaId(a) || Tile::isGlazedTerracottaId(b)) return false;
 			// Java: honey and slime blocks never stick to each other, which is what lets two flying-machine halves sit side by side
 			if (isJelly(a) && isSlime(b)) return false;
 			if (isSlime(a) && isJelly(b)) return false;

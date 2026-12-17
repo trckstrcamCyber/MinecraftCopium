@@ -19,6 +19,7 @@ public:
 	static const EnchantmentCategory *firearm; // neoLegacy - MAC-10 only
 	static const EnchantmentCategory *mace;		// neoLegacy - Mace only (Density, Breach, Wind Burst)
 	static const EnchantmentCategory *crossbow;	// neoLegacy - Crossbow only (Quick Charge, Multishot, Piercing, Torched)
+	static const EnchantmentCategory *trident;	// neoLegacy - tridents only (Loyalty, Channeling, Riptide, Impaling)
 
 	bool canEnchant(Item *item) const;
 };

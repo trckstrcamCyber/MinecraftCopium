@@ -107,6 +107,12 @@ public :
 	static Enchantment *breach;
 	static Enchantment *windBurst;
 
+	// neoLegacy - trident enchantments (TridentEnchantments.h)
+	static Enchantment *loyalty;
+	static Enchantment *channeling;
+	static Enchantment *riptide;
+	static Enchantment *impaling;
+
 	const int id;
 
 	static void staticCtor();

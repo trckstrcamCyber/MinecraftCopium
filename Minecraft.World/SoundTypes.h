@@ -592,6 +592,12 @@ enum eSOUND_TYPE
 	// neoLegacy - Super Gel Block (file: Windows64Media/Sound/Minecraft/block/super_gel/bounce.ogg, the jumping castle's bounce.ogg)
 	eSoundType_BLOCK_SUPER_GEL_BOUNCE,
 
+	// neoLegacy - Shulker Box open/close. Distinct events so licensed or
+	// original box audio can replace the placeholder later; for now the
+	// names table aliases the existing in-repo entity shulker sounds.
+	eSoundType_BLOCK_SHULKER_BOX_OPEN,
+	eSoundType_BLOCK_SHULKER_BOX_CLOSE,
+
 	eSoundType_MAX
 };
 

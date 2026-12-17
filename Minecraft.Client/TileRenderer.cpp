@@ -1030,6 +1030,17 @@ bool TileRenderer::tesselateInWorld( Tile* tt, int x, int y, int z, int forceDat
 			downFlip = downFlips[imageTop];
 		}
 	}
+	// neoLegacy - glazed terracotta turns its top and bottom pattern (data bits 2-3: 0 north, 1 east, 2 south, 3 west)
+	if (tt != nullptr && Tile::isGlazedTerracottaId(tt->id))
+	{
+		int glData = (forceData == -1) ? level->getData(x, y, z) : forceData;
+		int compass = (glData >> 2) & 3;
+		static const int upFlips[4]   = { FLIP_NONE, FLIP_CW,  FLIP_180, FLIP_CCW };
+		static const int downFlips[4] = { FLIP_NONE, FLIP_CCW, FLIP_180, FLIP_CW  };
+		observerFlipReset.active = true;
+		upFlip = upFlips[compass];
+		downFlip = downFlips[compass];
+	}
 	int	shape = tt->getRenderShape();
 	tt->updateShape( level, x, y, z, forceData, forceEntity );
 	// AP - now that the culling is done earlier we don't need to call setShape until later on (only for SHAPE_BLOCK)

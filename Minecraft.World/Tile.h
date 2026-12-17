@@ -645,6 +645,11 @@ public:
     static const int hellfire_trophy_Id = 2359;	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
     static const int bone_torch_Id = 2360;	// neoLegacy - Bone Torch
     static const int super_gel_block_Id = 2361;	// neoLegacy - Super Gel Block
+    // neoLegacy - Glazed Terracotta: four ids (201..204), four colours each
+    static const int glazed_terracotta_Id = 201;
+    static const int glazed_terracotta_last_Id = 204;
+    static const int shulker_box_Id = 205;	// neoLegacy - Shulker Box (colour in data)
+    static bool isGlazedTerracottaId(int id) { return id >= glazed_terracotta_Id && id <= glazed_terracotta_last_Id; }
 
     // neoLegacy - Jelly Block (honey-block behaviour, see JellyBlockTile.h). Uses a free vanilla-range id: extended ids (2304+) have crashed before.
     static const int jelly_block_Id = 210;
@@ -977,6 +982,8 @@ public:
     static Tile* concrete_stairs;			// all 16 colors (color = tile entity / item aux)
     static HalfSlabTile* concrete_slab_half;	// all 16 colors
     static HalfSlabTile* concrete_slab_full;	// all 16 colors
+    static Tile* glazedTerracotta[4];	// neoLegacy
+    static Tile* shulkerBox;			// neoLegacy
     static Tile* complexTable;	// neoLegacy - Complex Table
     static Tile* jellyBlock;	// neoLegacy - Jelly Block
     static Tile* boneTorch;	// neoLegacy - Bone Torch

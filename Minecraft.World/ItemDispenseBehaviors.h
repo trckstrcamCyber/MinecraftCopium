@@ -115,3 +115,9 @@ class TntDispenseBehavior : public DefaultDispenseItemBehavior
 protected:
 	virtual shared_ptr<ItemInstance> execute(BlockSource *source, shared_ptr<ItemInstance> dispensed, eOUTCOME &outcome);
 };
+
+class ShulkerBoxDispenseBehavior : public DefaultDispenseItemBehavior
+{
+public:
+	virtual shared_ptr<ItemInstance> execute(BlockSource *source, shared_ptr<ItemInstance> dispensed, eOUTCOME &outcome);
+};

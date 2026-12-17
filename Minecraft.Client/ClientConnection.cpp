@@ -23,6 +23,7 @@
 #include "../Minecraft.World/net.minecraft.world.entity.boss.enderdragon.h"
 #include "../Minecraft.World/net.minecraft.world.entity.monster.h"
 #include "../Minecraft.World/net.minecraft.world.level.tile.entity.h"
+#include "../Minecraft.World/ShulkerBoxTileEntity.h"
 #include "../Minecraft.World/net.minecraft.world.item.h"
 #include "../Minecraft.World/net.minecraft.world.item.trading.h"
 #include "../Minecraft.World/net.minecraft.world.level.tile.h"
@@ -3173,6 +3174,20 @@ void ClientConnection::handleContainerOpen(shared_ptr<ContainerOpenPacket> packe
 			}
 
 			if( player->openContainer(std::make_shared<SimpleContainer>(chestString, packet->title, packet->customName, packet->size)))
+			{
+				player->containerMenu->containerId = packet->containerId;
+			}
+			else
+			{
+				failed = true;
+			}
+		}
+		break;
+	case ContainerOpenPacket::SHULKER_BOX:	// neoLegacy
+		{
+			shared_ptr<ShulkerBoxTileEntity> box = std::make_shared<ShulkerBoxTileEntity>();
+			if (packet->customName) box->setCustomName(packet->title);
+			if (player->openContainer(box))
 			{
 				player->containerMenu->containerId = packet->containerId;
 			}

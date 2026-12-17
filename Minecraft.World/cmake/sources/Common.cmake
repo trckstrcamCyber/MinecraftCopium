@@ -809,6 +809,8 @@ set(_MINECRAFT_WORLD_COMMON_NET_MINECRAFT_WORLD_ENTITY_ANIMAL
   "${CMAKE_CURRENT_SOURCE_DIR}/MaceItem.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/MaceEnchantments.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/MaceEnchantments.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/TridentEnchantments.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/TridentEnchantments.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/Goat.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/Goat.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/GoatRamGoal.cpp"
@@ -2291,6 +2293,16 @@ set(_MINECRAFT_WORLD_COMMON_NET_MINECRAFT_WORLD_LEVEL_TILE
   "${CMAKE_CURRENT_SOURCE_DIR}/SlimeTile.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/SuperGelTile.cpp"	# neoLegacy - Super Gel Block (super bounce, 2026-12-02)
   "${CMAKE_CURRENT_SOURCE_DIR}/SuperGelTile.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/GlazedTerracottaTile.cpp"	# neoLegacy - glazed terracotta / shulker box
+  "${CMAKE_CURRENT_SOURCE_DIR}/GlazedTerracottaTile.h"	# neoLegacy - glazed terracotta / shulker box
+  "${CMAKE_CURRENT_SOURCE_DIR}/GlazedTerracottaTileItem.cpp"	# neoLegacy - glazed terracotta / shulker box
+  "${CMAKE_CURRENT_SOURCE_DIR}/GlazedTerracottaTileItem.h"	# neoLegacy - glazed terracotta / shulker box
+  "${CMAKE_CURRENT_SOURCE_DIR}/ShulkerBoxTile.cpp"	# neoLegacy - glazed terracotta / shulker box
+  "${CMAKE_CURRENT_SOURCE_DIR}/ShulkerBoxTile.h"	# neoLegacy - glazed terracotta / shulker box
+  "${CMAKE_CURRENT_SOURCE_DIR}/ShulkerBoxTileEntity.cpp"	# neoLegacy - glazed terracotta / shulker box
+  "${CMAKE_CURRENT_SOURCE_DIR}/ShulkerBoxTileEntity.h"	# neoLegacy - glazed terracotta / shulker box
+  "${CMAKE_CURRENT_SOURCE_DIR}/ShulkerBoxTileItem.cpp"	# neoLegacy - glazed terracotta / shulker box
+  "${CMAKE_CURRENT_SOURCE_DIR}/ShulkerBoxTileItem.h"	# neoLegacy - glazed terracotta / shulker box
   "${CMAKE_CURRENT_SOURCE_DIR}/SmoothStoneBrickTile.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/SmoothStoneBrickTile.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/SnowTile.cpp"

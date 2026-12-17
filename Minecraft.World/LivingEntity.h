@@ -106,6 +106,7 @@ public:
 	// neoLegacy - Freezing (the Frostbite's effect, Java powder-snow style): builds up while the effect is active, then fully frozen = damage.
 	static const int FREEZE_FULL_TICKS = 140;	// 7 seconds to freeze solid
 	int freezeTicks;
+	int loyalKillerId;	// neoLegacy - Loyalty: entity id of the player whose loyal trident killed this mob (-1 = none); its XP is paid out at that player's feet. Public like freezeTicks: TridentItem::captureLoyalDrops writes it.
 	bool isFreezeImmune();
 	void updateFreezing();
 	bool isFullyFrozen() const { return freezeTicks >= FREEZE_FULL_TICKS; }

@@ -17,6 +17,7 @@
 #include "Difficulty.h"
 #include "SharedMonsterAttributes.h"
 #include "Shulker.h"
+#include "net.minecraft.world.item.h"
 
 
 Shulker::ShulkerAttackGoal::ShulkerAttackGoal(Shulker *shulker) : Goal(), shulker(shulker), attackTime(0)
@@ -550,4 +551,12 @@ void Shulker::readAdditionalSaveData(CompoundTag *tag)
 	{
 		setAttachPosition(tag->getInt(L"APX"), tag->getInt(L"APY"), tag->getInt(L"APZ"));
 	}
+}
+
+// neoLegacy - Java: 50% chance of one shell, +6.25% per Looting level
+void Shulker::dropDeathLoot(bool wasKilledByPlayer, int playerBonusLevel)
+{
+	Monster::dropDeathLoot(wasKilledByPlayer, playerBonusLevel);
+	if (random->nextFloat() < 0.5f + 0.0625f * playerBonusLevel)
+		spawnAtLocation(Item::shulker_shell_Id, 1);
 }

@@ -8,6 +8,7 @@
 #include "EnchantmentHelper.h"
 #include "MaceItem.h"
 #include "CrossbowItem.h"
+#include "TridentItem.h"
 #include "EnchantmentCategory.h"
 
 Random EnchantmentHelper::random;
@@ -537,6 +538,11 @@ unordered_map<int, EnchantmentInstance *> *EnchantmentHelper::getAvailableEnchan
 		{
 			// neoLegacy - Crossbow: its own four plus Looting, Unbreaking and Mending (see CrossbowItem::isEnchantmentAllowed)
 			if (!CrossbowItem::isEnchantmentAllowed(e)) continue;
+		}
+		else if (TridentItem::isTrident(itemInstance) && !isBook)
+		{
+			// neoLegacy - Trident: Loyalty, Channeling, Riptide, Impaling, Unbreaking (see TridentItem::isEnchantmentAllowed)
+			if (!TridentItem::isEnchantmentAllowed(e)) continue;
 		}
 		else if (!e->category->canEnchant(item) && !isBook)
 		{

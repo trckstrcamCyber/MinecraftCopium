@@ -776,6 +776,7 @@ void PreStitchedTextureMap::loadUVs()
 		// neoLegacy - Tiered tridents (items.png row 31, cols 1-2 were free).
 		ADD_ICON(31, 1, L"rose_gold_trident");
 		ADD_ICON(31, 2, L"trident");
+		ADD_ICON(16, 14, L"shulker_shell");	// neoLegacy
 		ADD_ICON(24, 5, L"iron_trident");
 		ADD_ICON(24, 6, L"copper_trident");
 		ADD_ICON(24, 7, L"diamond_trident");
@@ -1427,6 +1428,56 @@ void PreStitchedTextureMap::loadUVs()
 		ADD_ICON(31, 14, L"stripped_dark_oak_log_top");
 		// neoLegacy - Jelly Block (terrain.png row 31, col 15)
 		ADD_ICON(31, 15, L"jelly_block");
+
+		// neoLegacy - rows 60-62: glazed terracotta, then shulker box tops and sides (Java colour order)
+		ADD_ICON(60, 0, L"glazed_terracotta_white");
+		ADD_ICON(60, 1, L"glazed_terracotta_orange");
+		ADD_ICON(60, 2, L"glazed_terracotta_magenta");
+		ADD_ICON(60, 3, L"glazed_terracotta_light_blue");
+		ADD_ICON(60, 4, L"glazed_terracotta_yellow");
+		ADD_ICON(60, 5, L"glazed_terracotta_lime");
+		ADD_ICON(60, 6, L"glazed_terracotta_pink");
+		ADD_ICON(60, 7, L"glazed_terracotta_gray");
+		ADD_ICON(60, 8, L"glazed_terracotta_silver");
+		ADD_ICON(60, 9, L"glazed_terracotta_cyan");
+		ADD_ICON(60, 10, L"glazed_terracotta_purple");
+		ADD_ICON(60, 11, L"glazed_terracotta_blue");
+		ADD_ICON(60, 12, L"glazed_terracotta_brown");
+		ADD_ICON(60, 13, L"glazed_terracotta_green");
+		ADD_ICON(60, 14, L"glazed_terracotta_red");
+		ADD_ICON(60, 15, L"glazed_terracotta_black");
+		ADD_ICON(61, 0, L"shulker_top_white");
+		ADD_ICON(61, 1, L"shulker_top_orange");
+		ADD_ICON(61, 2, L"shulker_top_magenta");
+		ADD_ICON(61, 3, L"shulker_top_light_blue");
+		ADD_ICON(61, 4, L"shulker_top_yellow");
+		ADD_ICON(61, 5, L"shulker_top_lime");
+		ADD_ICON(61, 6, L"shulker_top_pink");
+		ADD_ICON(61, 7, L"shulker_top_gray");
+		ADD_ICON(61, 8, L"shulker_top_silver");
+		ADD_ICON(61, 9, L"shulker_top_cyan");
+		ADD_ICON(61, 10, L"shulker_top_purple");
+		ADD_ICON(61, 11, L"shulker_top_blue");
+		ADD_ICON(61, 12, L"shulker_top_brown");
+		ADD_ICON(61, 13, L"shulker_top_green");
+		ADD_ICON(61, 14, L"shulker_top_red");
+		ADD_ICON(61, 15, L"shulker_top_black");
+		ADD_ICON(62, 0, L"shulker_side_white");
+		ADD_ICON(62, 1, L"shulker_side_orange");
+		ADD_ICON(62, 2, L"shulker_side_magenta");
+		ADD_ICON(62, 3, L"shulker_side_light_blue");
+		ADD_ICON(62, 4, L"shulker_side_yellow");
+		ADD_ICON(62, 5, L"shulker_side_lime");
+		ADD_ICON(62, 6, L"shulker_side_pink");
+		ADD_ICON(62, 7, L"shulker_side_gray");
+		ADD_ICON(62, 8, L"shulker_side_silver");
+		ADD_ICON(62, 9, L"shulker_side_cyan");
+		ADD_ICON(62, 10, L"shulker_side_purple");
+		ADD_ICON(62, 11, L"shulker_side_blue");
+		ADD_ICON(62, 12, L"shulker_side_brown");
+		ADD_ICON(62, 13, L"shulker_side_green");
+		ADD_ICON(62, 14, L"shulker_side_red");
+		ADD_ICON(62, 15, L"shulker_side_black");
 
 		// =================================================================
 		// neoLegacy - Copper Age (Phase 3). Copper + rose-gold block icons.

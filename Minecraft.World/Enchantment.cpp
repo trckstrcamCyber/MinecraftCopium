@@ -28,6 +28,8 @@
 #include "CurseEnchantments.h"
 #include "FirearmEnchantment.h"
 #include "MaceEnchantments.h"
+#include "TridentEnchantments.h"
+#include "TridentItem.h"
 #include "MaceItem.h"
 #include "CrossbowItem.h"
 
@@ -71,6 +73,10 @@ Enchantment *Enchantment::lavaWalker = nullptr;
 Enchantment *Enchantment::density = nullptr;	// neoLegacy - Mace
 Enchantment *Enchantment::breach = nullptr;
 Enchantment *Enchantment::windBurst = nullptr;
+Enchantment *Enchantment::loyalty = nullptr;	// neoLegacy - tridents
+Enchantment *Enchantment::channeling = nullptr;
+Enchantment *Enchantment::riptide = nullptr;
+Enchantment *Enchantment::impaling = nullptr;
 
 // weapon
 Enchantment *Enchantment::damageBonus = nullptr;
@@ -185,6 +191,12 @@ void Enchantment::staticCtor()
 	density = new DensityEnchantment(25, FREQ_UNCOMMON);
 	breach = new BreachEnchantment(26, FREQ_RARE);
 	windBurst = new WindBurstEnchantment(27, FREQ_RARE);
+
+	// neoLegacy - trident enchantments (ids 28-31 are the last free slots of the melee block). Rarity = Java's weights.
+	loyalty = new LoyaltyEnchantment(28, FREQ_UNCOMMON);
+	channeling = new ChannelingEnchantment(29, FREQ_VERY_RARE);
+	riptide = new RiptideEnchantment(30, FREQ_RARE);
+	impaling = new ImpalingEnchantment(31, FREQ_RARE);
 
 	// neoLegacy curses
 	hookOfMuddyWaters = new HookOfMuddyWatersEnchantment(66, FREQ_VERY_RARE);
@@ -304,6 +316,11 @@ bool Enchantment::canEnchant(shared_ptr<ItemInstance> item)
 	}
 	// neoLegacy - the Crossbow only takes the enchantments in CrossbowItem::isEnchantmentAllowed
 	if (CrossbowItem::isCrossbow(item) && !CrossbowItem::isEnchantmentAllowed(this))
+	{
+		return false;
+	}
+	// neoLegacy - a trident only takes the enchantments in TridentItem::isEnchantmentAllowed (Java's list)
+	if (TridentItem::isTrident(item) && !TridentItem::isEnchantmentAllowed(this))
 	{
 		return false;
 	}
@@ -574,6 +591,22 @@ int Enchantment::getEnchantmentIdByCanonicalName(const std::wstring &name)
     if (lower == L"mending")
     {
         return Enchantment::mending ? Enchantment::mending->id : 70;
+    }
+    if (lower == L"loyalty")
+    {
+        return Enchantment::loyalty ? Enchantment::loyalty->id : 28;
+    }
+    if (lower == L"channeling")
+    {
+        return Enchantment::channeling ? Enchantment::channeling->id : 29;
+    }
+    if (lower == L"riptide")
+    {
+        return Enchantment::riptide ? Enchantment::riptide->id : 30;
+    }
+    if (lower == L"impaling")
+    {
+        return Enchantment::impaling ? Enchantment::impaling->id : 31;
     }
 
     return -1;

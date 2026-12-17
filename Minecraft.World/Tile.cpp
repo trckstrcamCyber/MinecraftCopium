@@ -57,6 +57,10 @@
 #include "ComplexTableTile.h"	// neoLegacy - Complex Table
 #include "JellyBlockTile.h"	// neoLegacy - Jelly Block
 #include "SuperGelTile.h"	// neoLegacy - Super Gel Block (super bounce, 2026-12-02)
+#include "GlazedTerracottaTile.h"
+#include "GlazedTerracottaTileItem.h"
+#include "ShulkerBoxTile.h"
+#include "ShulkerBoxTileItem.h"
 #include "BlackStoneWallTile.h"
 #include "Facing.h"
 
@@ -412,6 +416,8 @@ ProcessorTile *Tile::refiner = nullptr;	// neoLegacy - Refiner
 Tile *Tile::concrete_stairs = nullptr;
 HalfSlabTile *Tile::concrete_slab_half = nullptr;
 HalfSlabTile *Tile::concrete_slab_full = nullptr;
+Tile *Tile::glazedTerracotta[4] = {};
+Tile *Tile::shulkerBox = nullptr;
 Tile *Tile::complexTable = nullptr;	// neoLegacy - Complex Table
 Tile *Tile::jellyBlock = nullptr;	// neoLegacy - Jelly Block
 Tile *Tile::boneTorch = nullptr;	// neoLegacy - Bone Torch
@@ -1043,6 +1049,38 @@ void Tile::staticCtor()
         (new WoolTileItem(concrete_Id - 256))
         ->setDescriptionId(IDS_TILE_CONCRETE)
         ->setUseDescriptionId(IDS_DESC_CONCRETE);
+
+    // neoLegacy - Glazed Terracotta (smelted from stained clay)
+    for (int i = 0; i < 4; ++i)
+    {
+        const int id = glazed_terracotta_Id + i;
+        Tile::glazedTerracotta[i] = (new GlazedTerracottaTile(id))
+            ->setBaseItemTypeAndMaterial(Item::eBaseItemType_structblock, Item::eMaterial_clay)
+            ->setDestroyTime(1.4f)
+            ->setSoundType(Tile::SOUND_STONE)
+            ->setIconName(L"glazed_terracotta_white")
+            ->setDescriptionId(IDS_TILE_GLAZED_TERRACOTTA_WHITE)
+            ->sendTileData()
+            ->setUseDescriptionId(IDS_DESC_GLAZED_TERRACOTTA);
+        Item::items[id] =
+            (new GlazedTerracottaTileItem(id - 256))
+            ->setDescriptionId(IDS_TILE_GLAZED_TERRACOTTA_WHITE)
+            ->setUseDescriptionId(IDS_DESC_GLAZED_TERRACOTTA);
+    }
+
+    // neoLegacy - Shulker Box
+    Tile::shulkerBox = (new ShulkerBoxTile(shulker_box_Id))
+        ->setBaseItemTypeAndMaterial(Item::eBaseItemType_chest, Item::eMaterial_wood)
+        ->setDestroyTime(2.0f)
+        ->setSoundType(Tile::SOUND_STONE)
+        ->setIconName(L"shulker_top_purple")
+        ->setDescriptionId(IDS_CONTAINER_SHULKER_BOX)
+        ->sendTileData()
+        ->setUseDescriptionId(IDS_DESC_SHULKER_BOX);
+    Item::items[shulker_box_Id] =
+        (new ShulkerBoxTileItem(shulker_box_Id - 256))
+        ->setDescriptionId(IDS_CONTAINER_SHULKER_BOX)
+        ->setUseDescriptionId(IDS_DESC_SHULKER_BOX);
 
     // neoLegacy - Complex Table: Workbench clone, blue-tinted via getColor()
     // override (same icons as crafting_table, no new texture needed), opens
@@ -2680,3 +2718,7 @@ const int Tile::soul_anchor_Id;
 const int Tile::hellfire_trophy_Id;	// neoLegacy - HellFire trophy (placeable, 2026-11-30)
 const int Tile::bone_torch_Id;
 const int Tile::super_gel_block_Id;
+
+const int Tile::glazed_terracotta_Id;
+const int Tile::glazed_terracotta_last_Id;
+const int Tile::shulker_box_Id;

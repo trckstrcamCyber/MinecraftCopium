@@ -106,6 +106,7 @@ void Player::_init()
 	m_elytraFallProtectTicks = 0;
 	m_elytraMaxY = 0.0f;
 	m_fireworkBoostTicks = 0;
+	autoSpinAttackTicks = 0;	// neoLegacy - riptide
 	m_elytraRocketCooldown = 0;
 	ignoreFallFromImpulse = false;
 	impulseImpactY = 0.0f;
@@ -1126,6 +1127,17 @@ void Player::aiStep()
 	}
 
 
+
+	// neoLegacy - Riptide spin attack: count it down, hit what we touch, and clear the synched flag when it ends
+	if (autoSpinAttackTicks > 0)
+	{
+		autoSpinAttackTicks--;
+		if (!level->isClientSide)
+		{
+			checkAutoSpinAttack();
+			if (autoSpinAttackTicks <= 0) setPlayerFlag(FLAG_AUTO_SPIN_ATTACK, false);
+		}
+	}
 
 	LivingEntity::aiStep();
 
@@ -3349,6 +3361,38 @@ void Player::onElytraKineticDamage(float damage)
 void Player::onElytraFallDamage(int amount)
 {
 	hurt(DamageSource::fall, (float)amount);
+}
+
+void Player::startAutoSpinAttack(int ticks)
+{
+	autoSpinAttackTicks = ticks;
+	if (!level->isClientSide) setPlayerFlag(FLAG_AUTO_SPIN_ATTACK, true);
+}
+
+bool Player::isAutoSpinAttack()
+{
+	// the local copy counts down on its own; other clients only know the synched flag
+	return autoSpinAttackTicks > 0 || getPlayerFlag(FLAG_AUTO_SPIN_ATTACK);
+}
+
+// Java checkAutoSpinAttack: the first mob inside the (slightly grown) bounding box takes a normal melee hit with the held trident;
+// the hit ends the spin and bounces the player back a little. Server side only.
+void Player::checkAutoSpinAttack()
+{
+	vector<shared_ptr<Entity> > *list = level->getEntities(shared_from_this(), bb->grow(0.2, 0.2, 0.2));
+	if (list == nullptr) return;
+	for (auto& e : *list)
+	{
+		if (e == nullptr || e->removed || !e->isPickable() || !e->instanceof(eTYPE_LIVINGENTITY)) continue;
+
+		attack(e);
+		xd *= -0.2;
+		yd *= -0.2;
+		zd *= -0.2;
+		autoSpinAttackTicks = 0;
+		break;
+	}
+	delete list;
 }
 
 void Player::setElytraFlying(bool flying)

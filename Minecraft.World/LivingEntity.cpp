@@ -86,6 +86,7 @@ void LivingEntity::_init()
 
 	lastHurtByPlayer = nullptr;
 	lastHurtByPlayerTime = 0;
+	loyalKillerId = -1;
 	dead = false;
 	noActionTime = 0;
 	oRun = run = 0.0f;
@@ -413,11 +414,23 @@ void LivingEntity::tickDeath()
 #else
 				int xpCount = this->getExperienceReward(lastHurtByPlayer);
 #endif
+				// neoLegacy - Loyalty: the orbs appear at the killer's feet instead of where the mob died
+				double orbX = x, orbY = y, orbZ = z;
+				if (loyalKillerId >= 0)
+				{
+					shared_ptr<Entity> killer = level->getEntity(loyalKillerId);
+					if (killer != nullptr && killer->isAlive() && killer->level == level)
+					{
+						orbX = killer->x;
+						orbY = killer->y;
+						orbZ = killer->z;
+					}
+				}
 				while (xpCount > 0)
 				{
 					int newCount = ExperienceOrb::getExperienceValue(xpCount);
 					xpCount -= newCount;
-					level->addEntity(std::make_shared<ExperienceOrb>(level, x, y, z, newCount));
+					level->addEntity(std::make_shared<ExperienceOrb>(level, orbX, orbY, orbZ, newCount));
 				}
 			}
 		}

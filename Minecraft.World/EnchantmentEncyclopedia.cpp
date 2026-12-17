@@ -65,6 +65,12 @@ static const EncyDescriptionEntry kDescriptions[] =
 	{ 26, L"The mace ignores 15% of the target's armor per level, up to 60%." },
 	{ 27, L"A mace smash launches you back up (about 7, 11 or 17 blocks) and the fall does not hurt." },
 
+	// tridents
+	{ 28, L"A thrown trident flies back to you, faster per level, even from the void or lava, with its kills' loot." },
+	{ 29, L"In a thunderstorm, a thrown trident that hits a mob under open sky calls down lightning." },
+	{ 30, L"Instead of throwing, launches you forward in water or rain: harder per level." },
+	{ 31, L"Extra damage to mobs in water or rain: +2.5 per level." },
+
 	// tools
 	{ 32, L"Mines blocks faster." },
 	{ 33, L"Blocks drop themselves instead of their usual items." },
@@ -144,6 +150,7 @@ enum EncyProbe
 	ENCY_PROBE_FIREARM,
 	ENCY_PROBE_MACE,		// neoLegacy - Mace
 	ENCY_PROBE_CROSSBOW,	// neoLegacy - Crossbow
+	ENCY_PROBE_TRIDENT,		// neoLegacy - Trident
 	ENCY_PROBE_COUNT
 };
 
@@ -167,6 +174,7 @@ static int encyProbeItemId(int probe)
 	case ENCY_PROBE_FIREARM:		return Item::mac10_Id;
 	case ENCY_PROBE_MACE:		return Item::mace_Id;
 	case ENCY_PROBE_CROSSBOW:	return Item::crossbow_Id;
+	case ENCY_PROBE_TRIDENT:	return Item::trident_Id;
 	}
 	return 0;
 }
@@ -219,6 +227,7 @@ static wstring encyDescribeFits(const bool fits[ENCY_PROBE_COUNT])
 	if (fits[ENCY_PROBE_FIREARM])		parts.push_back(L"Firearm");
 	if (fits[ENCY_PROBE_MACE])			parts.push_back(L"Mace");
 	if (fits[ENCY_PROBE_CROSSBOW])		parts.push_back(L"Crossbow");
+	if (fits[ENCY_PROBE_TRIDENT])		parts.push_back(L"Trident");
 
 	wstring result;
 	for (size_t i = 0; i < parts.size(); ++i)
@@ -236,6 +245,7 @@ enum EncySection
 	ENCY_SECTION_MELEE,
 	ENCY_SECTION_TOOLS,
 	ENCY_SECTION_BOWS,
+	ENCY_SECTION_TRIDENTS,
 	ENCY_SECTION_FISHING,
 	ENCY_SECTION_FIREARMS,
 	ENCY_SECTION_GENERAL,
@@ -252,6 +262,7 @@ static const wchar_t *encySectionTitle(int section)
 	case ENCY_SECTION_MELEE:		return L"Melee";
 	case ENCY_SECTION_TOOLS:		return L"Tools";
 	case ENCY_SECTION_BOWS:		return L"Bows & Crossbows";
+	case ENCY_SECTION_TRIDENTS:	return L"Tridents";
 	case ENCY_SECTION_FISHING:	return L"Fishing";
 	case ENCY_SECTION_FIREARMS:	return L"Firearms";
 	case ENCY_SECTION_GENERAL:	return L"General";
@@ -272,6 +283,7 @@ static int encyChooseSection(Enchantment *e, const bool fits[ENCY_PROBE_COUNT])
 	if (fits[ENCY_PROBE_FIREARM] && matched == 1) return ENCY_SECTION_FIREARMS;
 	if (fits[ENCY_PROBE_HELMET] || fits[ENCY_PROBE_CHESTPLATE] || fits[ENCY_PROBE_LEGGINGS] || fits[ENCY_PROBE_BOOTS]) return ENCY_SECTION_ARMOR;
 	if (fits[ENCY_PROBE_SWORD] || fits[ENCY_PROBE_ZORO] || fits[ENCY_PROBE_MACE]) return ENCY_SECTION_MELEE;
+	if (fits[ENCY_PROBE_TRIDENT]) return ENCY_SECTION_TRIDENTS;	// only the trident-only enchantments get here (the broad ones were sent to General above)
 	if (fits[ENCY_PROBE_AXE] || fits[ENCY_PROBE_PICKAXE] || fits[ENCY_PROBE_SHOVEL] || fits[ENCY_PROBE_HOE] || fits[ENCY_PROBE_SHEARS]) return ENCY_SECTION_TOOLS;
 	if (fits[ENCY_PROBE_BOW] || fits[ENCY_PROBE_CROSSBOW]) return ENCY_SECTION_BOWS;
 	if (fits[ENCY_PROBE_ROD]) return ENCY_SECTION_FISHING;

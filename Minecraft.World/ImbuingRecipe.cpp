@@ -14,8 +14,9 @@ static bool isEnchantment(Enchantment *enchantment, int id)
 	return enchantment != nullptr && enchantment->id == id;
 }
 
-// The mod's imbuing_levels data map, for the enchantments this build has (Impaling, Loyalty, Riptide
-// and Sweeping Edge do not exist here). Anything not listed -- curses, Mending, Silk Touch, Infinity,
+// The mod's imbuing_levels data map, for the enchantments this build has (Sweeping Edge does not
+// exist here). The trident four are capped at their vanilla maxima (Loyalty III, Channeling I,
+// Riptide III, Impaling V) pending Cameron's decision on mod-faithful caps. Anything not listed -- curses, Mending, Silk Touch, Infinity,
 // the neoLegacy customs -- returns 0 and cannot be imbued.
 int ImbuingRecipe::getImbuingMax(int id)
 {
@@ -42,6 +43,10 @@ int ImbuingRecipe::getImbuingMax(int id)
 	if (isEnchantment(Enchantment::density, id)) return 5;
 	if (isEnchantment(Enchantment::breach, id)) return 5;
 	if (isEnchantment(Enchantment::windBurst, id)) return 5;
+	if (isEnchantment(Enchantment::loyalty, id)) return 3;
+	if (isEnchantment(Enchantment::channeling, id)) return 1;
+	if (isEnchantment(Enchantment::riptide, id)) return 3;
+	if (isEnchantment(Enchantment::impaling, id)) return 5;
 	return 0;
 }
 

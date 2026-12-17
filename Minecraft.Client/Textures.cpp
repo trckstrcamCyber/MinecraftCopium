@@ -439,6 +439,7 @@ const wchar_t *Textures::preLoaded[TN_COUNT] =
 	L"mob/trident/rose_gold_trident",	// TN_MOB_TRIDENT_ROSE_GOLD
 	L"mob/trident/diamond_trident",		// TN_MOB_TRIDENT_DIAMOND
 	L"mob/trident/netherite_trident",	// TN_MOB_TRIDENT_NETHERITE
+	L"mob/trident/trident_riptide",		// TN_MOB_TRIDENT_RIPTIDE
 };
 
 Textures::Textures(TexturePackRepository *skins, Options *options)

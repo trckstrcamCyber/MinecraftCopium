@@ -67,6 +67,9 @@ private:
 	bool isSolidAt(int x, int y, int z);
 	void snapToAttachPosition();
 
+public:
+	virtual void dropDeathLoot(bool wasKilledByPlayer, int playerBonusLevel);	// neoLegacy - shulker shell
+
 protected:
 	virtual void defineSynchedData();
 	virtual void registerAttributes();
