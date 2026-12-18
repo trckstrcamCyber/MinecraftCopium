@@ -1775,6 +1775,8 @@ source_group("net/minecraft/world/level/levelgen/flat" FILES ${_MINECRAFT_WORLD_
 set(_MINECRAFT_WORLD_COMMON_NET_MINECRAFT_WORLD_LEVEL_LEVELGEN_STRUCTURE
   "${CMAKE_CURRENT_SOURCE_DIR}/BlockGenMethods.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/BlockGenMethods.h"
+  "${CMAKE_CURRENT_SOURCE_DIR}/BetterMineshaftPiece.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/BetterMineshaftPiece.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/BoundingBox.cpp"
   "${CMAKE_CURRENT_SOURCE_DIR}/BoundingBox.h"
   "${CMAKE_CURRENT_SOURCE_DIR}/MineShaftFeature.cpp"

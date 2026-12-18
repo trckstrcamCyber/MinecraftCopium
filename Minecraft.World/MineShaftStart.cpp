@@ -11,6 +11,35 @@ bool isMesaBiome(Biome* biome)
 		|| biome == Biome::mesaBryce || biome == Biome::mesaPlateauFM || biome == Biome::mesaPlateauM;
 }
 
+int getBetterMineshaftTheme(Biome* biome)
+{
+	if (biome == Biome::desert || biome == Biome::desertHills || biome == Biome::desertM)
+		return BetterMineshaftPiece::THEME_DESERT;
+	if (biome == Biome::savanna || biome == Biome::savannaPlateau || biome == Biome::savannaM || biome == Biome::savannaPlateauM)
+		return BetterMineshaftPiece::THEME_ACACIA;
+	if (biome == Biome::iceFlats || biome == Biome::iceMountains || biome == Biome::iceSpikes || biome == Biome::frozenOcean || biome == Biome::frozenRiver)
+		return BetterMineshaftPiece::THEME_ICE;
+	if (biome == Biome::coldTaiga || biome == Biome::coldTaigaHills || biome == Biome::coldTaigaM)
+		return BetterMineshaftPiece::THEME_SPRUCE_SNOWY;
+	if (biome == Biome::taiga || biome == Biome::taigaHills || biome == Biome::taigaM || biome == Biome::megaTaiga || biome == Biome::megaTaigaHills || biome == Biome::redwoodTaiga || biome == Biome::redwoodTaigaHills)
+		return BetterMineshaftPiece::THEME_SPRUCE;
+	if (biome == Biome::jungle || biome == Biome::jungleHills || biome == Biome::jungleEdge || biome == Biome::jungleM || biome == Biome::jungleEdgeM || biome == Biome::bambooJungle || biome == Biome::bambooJungleHills)
+		return BetterMineshaftPiece::THEME_JUNGLE;
+	if (biome == Biome::mushroomIsland || biome == Biome::mushroomIslandShore)
+		return BetterMineshaftPiece::THEME_MUSHROOM;
+	if (biome == Biome::swampland || biome == Biome::swamplandM || biome == Biome::roofedForest || biome == Biome::roofedForestM)
+		return BetterMineshaftPiece::THEME_OVERGROWN;
+	if (biome == Biome::extremeHills || biome == Biome::extremeHills_plus || biome == Biome::extremeHillsM || biome == Biome::extremeHills_plusM || biome == Biome::smallerExtremeHills || biome == Biome::stoneBeach)
+		return BetterMineshaftPiece::THEME_DRIPSTONE;
+	if (biome == Biome::mesaBryce)
+		return BetterMineshaftPiece::THEME_RED_DESERT;
+	if (isMesaBiome(biome))
+		return BetterMineshaftPiece::THEME_MESA;
+	if (biome == Biome::flowerForest || biome == Biome::birchForest || biome == Biome::birchForestHills || biome == Biome::birchForestM || biome == Biome::birchForestHillsM)
+		return BetterMineshaftPiece::THEME_LUSH;
+	return BetterMineshaftPiece::THEME_OAK;
+}
+
 bool isMesaTerrainBlock(int block)
 {
 	return block == Tile::stone_Id || block == Tile::dirt_Id || block == Tile::sand_Id
@@ -53,34 +82,50 @@ bool hasMesaTerrainAboveOrBelow(Level* level, BoundingBox* pieceBox, BoundingBox
 MineShaftStart::MineShaftStart()
 {
 	mesaWood = false;
+	betterMineshaft = false;
+	betterMineshaftTheme = BetterMineshaftPiece::THEME_OAK;
 }
 
 MineShaftStart::MineShaftStart(Level *level, Random *random, int chunkX, int chunkZ) : StructureStart(chunkX, chunkZ)
 {
 	Biome* biome = level->getBiome((chunkX << 4) + 8, (chunkZ << 4) + 8);
+	betterMineshaft = true;
+	betterMineshaftTheme = getBetterMineshaftTheme(biome);
 	mesaWood = isMesaBiome(biome);
-	MineShaftPieces::MineShaftRoom *mineShaftRoom = new MineShaftPieces::MineShaftRoom(0, random, (chunkX << 4) + 2, (chunkZ << 4) + 2, mesaWood);
-	pieces.push_back(mineShaftRoom);
-	mineShaftRoom->addChildren(mineShaftRoom, &pieces, random);
 
+	const int centerX = (chunkX << 4) + 8;
+	const int centerZ = (chunkZ << 4) + 8;
+	// Keep the starting chamber below the actual surface. This also lets
+	// mineshafts descend toward the seabed in shallow coastal/ocean biomes.
+	const int surfaceY = level->getHeightmap(centerX, centerZ);
+	int solidGroundY = surfaceY - 1;
+	while (solidGroundY > 1 && level->getMaterial(centerX, solidGroundY, centerZ)->isLiquid())
+		--solidGroundY;
+	int maxRoomY = 41;
+	if (solidGroundY > 0)
+		maxRoomY = min(maxRoomY, solidGroundY - 12);
+	maxRoomY = max(8, maxRoomY);
+	const int minRoomY = max(8, min(18, maxRoomY - 10));
+	const int roomY = minRoomY + random->nextInt(maxRoomY - minRoomY + 1);
+	const int direction = Direction::Plane::getRandomFace(random);
+	const int entryTopY = min(Level::maxBuildHeight - 1, surfaceY + 1);
+	BoundingBox* entryBox = new BoundingBox(centerX - 4, roomY, centerZ - 4,
+	                                        centerX + 4, max(roomY + 6, entryTopY), centerZ + 4);
+	BetterMineshaftPiece* entry = new BetterMineshaftPiece(BetterMineshaftPiece::KIND_ENTRY, 0,
+		betterMineshaftTheme, entryBox, centerX, centerZ, roomY, direction);
+	pieces.push_back(entry);
+	entry->addChildren(entry, &pieces, random);
 	calculateBoundingBox();
-	if (mesaWood)
-	{
-		const int yShift = level->getSeaLevel() - boundingBox->y1 + boundingBox->getYSpan() / 2 + 5;
-		boundingBox->move(0, yShift, 0);
-		for (auto& piece : pieces)
-		{
-			piece->getBoundingBox()->move(0, yShift, 0);
-		}
-	}
-	else
-	{
-		moveBelowSeaLevel(level, random, 10);
-	}
 }
 
 void MineShaftStart::postProcess(Level *level, Random *random, BoundingBox *chunkBB)
 {
+	if (betterMineshaft)
+	{
+		StructureStart::postProcess(level, random, chunkBB);
+		return;
+	}
+
 	if (!mesaWood)
 	{
 		StructureStart::postProcess(level, random, chunkBB);
@@ -121,10 +166,14 @@ void MineShaftStart::postProcess(Level *level, Random *random, BoundingBox *chun
 void MineShaftStart::addAdditonalSaveData(CompoundTag *tag)
 {
 	tag->putBoolean(L"Mesa", mesaWood);
+	tag->putBoolean(L"BetterMineshaft", betterMineshaft);
+	tag->putInt(L"BetterMineshaftTheme", betterMineshaftTheme);
 }
 
 void MineShaftStart::readAdditonalSaveData(CompoundTag *tag)
 {
+	betterMineshaft = tag->contains(L"BetterMineshaft") && tag->getBoolean(L"BetterMineshaft");
+	betterMineshaftTheme = tag->contains(L"BetterMineshaftTheme") ? tag->getInt(L"BetterMineshaftTheme") : BetterMineshaftPiece::THEME_OAK;
 	mesaWood = tag->getBoolean(L"Mesa");
 	if (!tag->contains(L"Mesa") && !pieces.empty())
 	{

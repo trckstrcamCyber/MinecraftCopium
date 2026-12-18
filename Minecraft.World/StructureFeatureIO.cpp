@@ -38,6 +38,7 @@ void StructureFeatureIO::staticCtor()
 	setStartId(eStructureStart_FirecallerHut, FirecallerHutFeature::HutStart::Create, L"FirecallerHut");
 	setPieceId(eStructurePiece_PyreheartSanctumPiece, PyreheartSanctumFeature::SanctumPiece::Create, L"PyreheartSanctumPiece");
 	setPieceId(eStructurePiece_EndCityPiece, EndCityPieces::EndCityPiece::Create, L"ECP");
+	setPieceId(eStructurePiece_BetterMineshaftPiece, BetterMineshaftPiece::Create, L"BetterMineshaftPiece");
 
 	OceanMonumentPieces::loadStatic();
 	MineShaftPieces::loadStatic();

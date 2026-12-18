@@ -13,6 +13,8 @@ private:
 
 public:
 	static void loadStatic();
+	// Shared loot table used by the native Better Mineshafts room pieces.
+	static WeighedTreasureArray getSmallTreasureItems() { return smallTreasureItems; }
 
 private:
 	static StructurePiece *createRandomShaftPiece(list<StructurePiece *> *pieces, Random *random, int footX, int footY, int footZ, int direction, int genDepth, bool mesaWood);

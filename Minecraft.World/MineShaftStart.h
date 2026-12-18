@@ -6,6 +6,8 @@ class MineShaftStart : public StructureStart
 {
 private:
 	bool mesaWood;
+	bool betterMineshaft;
+	int betterMineshaftTheme;
 
 public:
 	static StructureStart *Create() { return new MineShaftStart(); }

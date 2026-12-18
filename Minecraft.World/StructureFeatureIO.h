@@ -105,6 +105,7 @@ enum EStructurePiece
 	eStructurePiece_IllagerStructurePiece,
 	eStructurePiece_PyreheartSanctumPiece,
 	eStructurePiece_FirecallerHutPiece,	// neoLegacy - appended, never renumber
+	eStructurePiece_BetterMineshaftPiece,	// native YUNG's Better Mineshafts port - append only
 };
 
 class StructureFeatureIO

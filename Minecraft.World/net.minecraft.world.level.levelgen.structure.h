@@ -5,6 +5,7 @@
 #include "MineShaftFeature.h"
 #include "MineShaftPieces.h"
 #include "MineShaftStart.h"
+#include "BetterMineshaftPiece.h"
 #include "NetherBridgeFeature.h"
 #include "NetherBridgePieces.h"
 #include "StrongholdFeature.h"
