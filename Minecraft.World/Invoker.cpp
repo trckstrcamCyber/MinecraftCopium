@@ -1,4 +1,5 @@
 #include "stdafx.h"
+#include "net.minecraft.world.h"	// app / IDS_INVOKER for getAName(), as in HellFireBoss.cpp
 #include "RaidGoals.h"
 #include "Random.h"
 #include "AABB.h"
@@ -292,7 +293,6 @@ Invoker::Invoker(Level *level) : SpellcasterIllager(level)
 	areaDamageCooldown = 0;
 	teleportCooldown = 0;
 	fangAoeCooldown = 0;
-	shielded = false;
 
 	goalSelector.addGoal(0, new FloatGoal(this));
 	goalSelector.addGoal(1, new SpellcasterCastingSpellGoal(this));
@@ -352,18 +352,18 @@ bool Invoker::hurt(DamageSource *source, float dmg)
 	{
 		if (source->isProjectile())
 		{
-			if (shielded) return false;
+			if (isShielded()) return false;
 			if (random->nextInt(2) == 0)
 			{
 				playSound(eSoundType_MOB_INVOKER_SHIELD_CREATE, 1.0f, 0.8f + random->nextFloat() * 0.4f);
-				shielded = true;
+				setShielded(true);
 				return false;
 			}
 		}
-		else if (shielded && random->nextInt(3) == 0)
+		else if (isShielded() && random->nextInt(3) == 0)
 		{
 			playSound(eSoundType_MOB_INVOKER_SHIELD_BREAK, 1.0f, 0.8f + random->nextFloat() * 0.4f);
-			shielded = false;
+			setShielded(false);
 		}
 	}
 	return SpellcasterIllager::hurt(source, dmg);
@@ -400,6 +400,12 @@ void Invoker::dropDeathLoot(bool wasKilledByPlayer, int playerBonusLevel)
 	if (playerBonusLevel > 0) emeralds += random->nextInt(playerBonusLevel * 2 + 1);
 	for (int i = 0; i < emeralds; i++) spawnAtLocation(Item::emerald_Id, 1);
 	spawnAtLocation(Item::primal_essence_Id, 1);
+}
+
+wstring Invoker::getAName()
+{
+	if (hasCustomName()) return getCustomName();
+	return app.GetString(IDS_INVOKER);
 }
 
 int Invoker::getCastingSoundId() { return eSoundType_MOB_INVOKER_CAST; }

@@ -7,12 +7,9 @@
 //  - links with undead within 10 blocks: they get Strength and Speed, stop burning and share its target (every undead within 30 blocks is told its target),
 //    and while any are near it is shielded: it takes half damage.
 // Drops emeralds, and now and then a skeleton skull or zombie head, when a player kills it. Joins raids from wave 5 on.
-// (The mod draws a glowing armor layer while it is shielded; there is no such layer here yet, so the shield is only felt, not seen.)
+// (The mod draws a glowing armor layer while it is shielded; here the client draws a pale glow aura instead.)
 class Necromancer : public SpellcasterIllager
 {
-private:
-	bool shielded;	// server only
-
 public:
 	eINSTANCEOF GetType() { return eTYPE_NECROMANCER; }
 	static Entity *create(Level *level) { return new Necromancer(level); }

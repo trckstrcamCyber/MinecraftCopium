@@ -109,7 +109,6 @@ Necromancer::Necromancer(Level *level) : SpellcasterIllager(level)
 	registerAttributes();
 	setHealth(getMaxHealth());
 	xpReward = Enemy::XP_REWARD_LARGE;
-	shielded = false;
 
 	goalSelector.addGoal(0, new FloatGoal(this));
 	goalSelector.addGoal(1, new SpellcasterCastingSpellGoal(this));
@@ -167,7 +166,7 @@ void Necromancer::newServerAiStep()
 			}
 			delete found;
 		}
-		if (now % 20 == 0) shielded = undead > 0;
+		if (now % 20 == 0) setShielded(undead > 0);
 	}
 
 	if (target != nullptr && now % 10 == 0)
@@ -189,7 +188,7 @@ void Necromancer::newServerAiStep()
 // shielded: half damage
 bool Necromancer::hurt(DamageSource *source, float dmg)
 {
-	return SpellcasterIllager::hurt(source, shielded ? dmg / 2.0f : dmg);
+	return SpellcasterIllager::hurt(source, isShielded() ? dmg / 2.0f : dmg);
 }
 
 // the mod's loot table: 0-1 emeralds, and a 2.5% chance each (3.5% with Looting I, +1% per further level) of a skeleton skull and of a zombie head, all only when a player kills it

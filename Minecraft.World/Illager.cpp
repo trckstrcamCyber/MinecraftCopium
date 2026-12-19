@@ -53,6 +53,19 @@ bool Illager::isStunned()
 	return (getEntityData()->getByte(DATA_FLAGS_ID) & FLAG_STUNNED) != 0;
 }
 
+bool Illager::isShielded()
+{
+	return (getEntityData()->getByte(DATA_FLAGS_ID) & FLAG_SHIELDED) != 0;
+}
+
+// read-modify-write, like makeCaptain(): every other bit in the byte must survive
+void Illager::setShielded(bool shielded)
+{
+	byte flags = getEntityData()->getByte(DATA_FLAGS_ID);
+	byte wanted = shielded ? static_cast<byte>(flags | FLAG_SHIELDED) : static_cast<byte>(flags & ~FLAG_SHIELDED);
+	if (flags != wanted) getEntityData()->set(DATA_FLAGS_ID, wanted);
+}
+
 bool Illager::isCelebrating()
 {
 	return (getEntityData()->getByte(DATA_FLAGS_ID) & FLAG_CELEBRATING) != 0;

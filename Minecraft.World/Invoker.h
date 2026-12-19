@@ -1,5 +1,6 @@
 #pragma once
 #include "SpellcasterIllager.h"
+#include "BossMob.h"
 
 // neoLegacy - Invoker, from the Illager Invasion mod: the illager boss. 250 health, hovers (it falls slowly), never despawns, and its hit blinds for 5 seconds (it hits for 8).
 // It keeps away from players and has five spells:
@@ -10,8 +11,9 @@
 //  - the Evoker's fangs: a ring around it up close, three lines of fangs at range.
 // A projectile hit sometimes (50%) puts up a shield that makes it immune to projectiles until a hit in melee breaks it (1 in 3).
 // Drops 3-5 emeralds (+Looting) and a Primal Essence when a player kills it. Joins raids on waves 5 and 7, one at a time.
-// Not here yet: the boss health bar and the glowing layers the mod draws (gold eyes, shield armor).
-class Invoker : public SpellcasterIllager
+// The boss health bar is wired through BossMob (see IllagerRenderer::render); while its shield is up the client draws a gold glow aura.
+// Not here yet: the glowing layers the mod draws (gold eyes, shield armor).
+class Invoker : public SpellcasterIllager, public BossMob
 {
 public:
 	eINSTANCEOF GetType() { return eTYPE_INVOKER; }
@@ -31,8 +33,11 @@ public:
 	virtual bool removeWhenFarAway();
 	virtual void dropDeathLoot(bool wasKilledByPlayer, int playerBonusLevel);
 
-private:
-	bool shielded;	// server only
+	// BossMob (the boss health bar), in the same form as HellFireBoss / WitherBoss
+	virtual float getMaxHealth() { return Monster::getMaxHealth(); }
+	virtual float getHealth() { return Monster::getHealth(); }
+	virtual wstring getAName();
+	virtual int getDimension() { return Entity::dimension; }
 
 protected:
 	virtual void registerAttributes();

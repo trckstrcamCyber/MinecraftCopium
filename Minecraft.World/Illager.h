@@ -13,11 +13,12 @@ public:
 	enum ArmPose { CROSSED, ATTACKING, SPELLCASTING, CELEBRATING, NEUTRAL, BOW_AND_ARROW, CROSSBOW_HOLD, CROSSBOW_CHARGE };
 
 protected:
-	static const int DATA_FLAGS_ID = 16;	// bit 0 (1): aggressive; bits 1 and 2 (2, 4): the Pillager's crossbow is being drawn / is loaded; bit 3 (8): captain; bit 4 (16): celebrating
+	static const int DATA_FLAGS_ID = 16;	// bit 0 (1): aggressive; bits 1 and 2 (2, 4): the Pillager's crossbow is being drawn / is loaded; bit 3 (8): captain; bit 4 (16): celebrating; bit 5 (32): stunned; bit 6 (64): shielded (Invoker / Necromancer)
 	static const int FLAG_AGGRESSIVE = 1;
 	static const int FLAG_CAPTAIN = 8;
 	static const int FLAG_CELEBRATING = 16;
 	static const int FLAG_STUNNED = 32;		// the Basher after its shield broke
+	static const int FLAG_SHIELDED = 64;	// the Invoker's projectile shield / the Necromancer's undead link is up
 
 	// server side only (nothing here is synched or saved): raid and patrol membership
 	bool inRaid;
@@ -47,6 +48,10 @@ public:
 	// celebrating (arms up, jumping, cheering): set by RaidManager when the village fell. Only shows while the illager has no target.
 	bool isCelebrating();
 	bool isStunned();
+
+	// shielded (synched, so the client can draw the aura; set on the server by the Invoker / Necromancer)
+	bool isShielded();
+	void setShielded(bool shielded);
 	void setCelebrating(bool celebrate) { celebrateRaid = celebrate; }
 
 	// patrols (a captain with followers, see RaidManager)

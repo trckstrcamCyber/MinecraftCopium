@@ -370,12 +370,17 @@ void EntityRenderDispatcher::render(shared_ptr<Entity> entity, double x, double 
 		renderer->postRender(entity, x, y, z, rot, a, bRenderPlayerShadow);
 	}
 
-	// neoLegacy - Glowing: a coloured aura through walls (not around the player's own view)
-	if (entity->isGlowing() && entity.get() != cameraEntity.get()) renderGlow(entity, x, y, z, a);
+	// neoLegacy - Glowing: a coloured aura through walls (not around the player's own view). A shielded
+	// Invoker / Necromancer gets the same aura in its shield colour, glowing effect or not.
+	shared_ptr<Illager> glowIllager = dynamic_pointer_cast<Illager>(entity);
+	bool shieldAura = glowIllager != nullptr && glowIllager->isShielded();
+	if ((entity->isGlowing() || shieldAura) && entity.get() != cameraEntity.get()) renderGlow(entity, x, y, z, a);
 }
 
 // Glowing (the Horn of Sight's effect). The Colored Glow Lib mod gives every target its own colour, with a rainbow and animated colours; this follows that idea:
 // the colour comes from what the thing is, so every player sees the same one, and the aura breathes.
+//   gold: a shielded Invoker    pale violet: a shielded Necromancer (the shield colour wins over the rainbow/purple below,
+//   but not over the CMonster highlight)
 //   rainbow: bosses (Wither, Ender Dragon, Invoker) and illager captains    purple: illagers, Ravagers, Witches    green: undead
 //   red: other monsters    yellow: animals    cyan: players    white: anything else
 //   CMonster highlight (glowing amplifier 1): blue for players, red for every mob —
@@ -397,6 +402,11 @@ void EntityRenderDispatcher::renderGlow(shared_ptr<Entity> entity, double x, dou
 	{
 		if (entity->instanceof(eTYPE_PLAYER)) { cr = 0.20f; cg = 0.40f; cb = 1.0f; }
 		else if (entity->instanceof(eTYPE_MOB)) { cr = 1.0f; cg = 0.24f; cb = 0.24f; }	// v3: eTYPE_MOB, not MONSTER — Slime/Ghast/EnderDragon are Enemy but not Monster
+	}
+	else if (illager != nullptr && illager->isShielded())
+	{
+		if (entity->GetType() == eTYPE_INVOKER) { cr = 1.0f; cg = 0.78f; cb = 0.15f; }	// gold
+		else { cr = 0.85f; cg = 0.80f; cb = 1.0f; }										// pale violet
 	}
 	else if (boss || (illager != nullptr && illager->isCaptain()))
 	{
